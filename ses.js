@@ -9,11 +9,11 @@
     tr: {mod: 'Klik Voice', oku: 'Cevapları sesli oku', dinliyor: 'Dinliyorum…', ipucu: 'Bitirince logoya dokun', yaziyor: 'Yazıya döküyorum…',
          dusunuyor: 'Klik düşünüyor…', konusuyor: 'Konuşuyor · susturmak için dokun', duymadi: 'Bir şey duyamadım, tekrar dinliyorum.',
          izin: 'Mikrofon izni gerekiyor.', kapat: 'Kapat', mesgul: 'Önce devam eden yanıt bitsin.',
-         gonder: 'Bitir ve gönder', sustur: 'Sustur', tekrar: 'Tekrar dinle', bitir: 'Sesli modu kapat', erkek: 'Erkek', kadin: 'Kadın', sesSec: 'Klik’in sesi'},
+         gonder: 'Bitir ve gönder', sustur: 'Sustur', tekrar: 'Tekrar dinle', bitir: 'Sesli modu kapat', erkek: 'Erkek', kadin: 'Kadın', sesSec: 'Klik’in sesi', olay: 'Ses algılama', olayIp: 'Tık, alkış, kapı gibi sesleri de yazıya ekler'},
     en: {mod: 'Klik Voice', oku: 'Read replies aloud', dinliyor: 'Listening…', ipucu: 'Tap the logo when you finish', yaziyor: 'Transcribing…',
          dusunuyor: 'Klik is thinking…', konusuyor: 'Speaking · tap to stop', duymadi: 'I heard nothing, listening again.',
          izin: 'Microphone permission is needed.', kapat: 'Close', mesgul: 'Wait for the current reply to finish.',
-         gonder: 'Finish and send', sustur: 'Stop speaking', tekrar: 'Listen again', bitir: 'Close voice mode', erkek: 'Male', kadin: 'Female', sesSec: 'Klik’s voice'}};
+         gonder: 'Finish and send', sustur: 'Stop speaking', tekrar: 'Listen again', bitir: 'Close voice mode', erkek: 'Male', kadin: 'Female', sesSec: 'Klik’s voice', olay: 'Sound detection', olayIp: 'Also writes sounds like clicks, claps and doors'}};
   const en = () => document.documentElement.lang === 'en';
   const tx = k => METIN[en() ? 'en' : 'tr'][k];
   const sakla = (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* gizli sekme */ } };
@@ -57,7 +57,13 @@
     }));
   }
   const sesleriAl = () => kubikTransport.fetch('/api/ses/sesler').then(r => r.ok ? r.json() : null).then(v => v && sesDugmeleri(v.sesler)).catch(() => {});
-  ust.append(rozet, sesSecim, kapat); alt.append(susDugme, bitirDugme);
+  // ses algılama (tık/alkış/kapı): varsayılan kapalı; açıkken mikrofon filtreleri kapanır ki tık sesleri silinmesin
+  const olayDugme = el('button', 'kv-olay', {type: 'button'});
+  let olayAcik = oku('klik.olay') === '1';
+  function olayYaz() { olayDugme.textContent = tx('olay'); olayDugme.title = tx('olayIp'); olayDugme.setAttribute('aria-pressed', olayAcik); }
+  olayDugme.onclick = () => { olayAcik = !olayAcik; sakla('klik.olay', olayAcik ? '1' : '0'); olayYaz(); };
+  olayYaz(); new MutationObserver(olayYaz).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+  ust.append(rozet, sesSecim, olayDugme, kapat); alt.append(susDugme, bitirDugme);
   kat.append(ust, sahne, durumYazi, yazi, cevapYazi, alt); document.body.append(kat);
   const ciz = sahne.getContext('2d');
 
@@ -187,8 +193,8 @@
     kulakKapat();
     try {
       await sesBaglami();
-      // gürültü bastırma/yankı engeli tık sesini siler: kapalı; ses düzeyini sunucu yükseltir
-      mikrofon = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+      // gürültü bastırma/yankı engeli tık sesini siler: ses algılama açıkken kapalı; ses düzeyini sunucu yükseltir
+      mikrofon = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: !olayAcik, noiseSuppression: !olayAcik, autoGainControl: false}});
     } catch { durumYap('hata', tx('izin')); return; }
     const kaynak = ctx.createMediaStreamSource(mikrofon);
     isleyici = ctx.createScriptProcessor(4096, 1, 1);
@@ -213,7 +219,7 @@
     const oran = ctx.sampleRate; mikrofonuKapat(); durumYap('yaziyor');
     const benim = ++sira;
     try {
-      const cevap = await kubikTransport.fetch('/api/ses/stt?dil=' + (en() ? 'en' : 'tr'),
+      const cevap = await kubikTransport.fetch('/api/ses/stt?dil=' + (en() ? 'en' : 'tr') + (olayAcik ? '&olay=1' : ''),
         {method: 'POST', headers: {'X-Kubik-Request': '1', 'Content-Type': 'audio/wav'}, body: wav(parcalar, oran)});
       const veri = await cevap.json().catch(() => ({}));
       if (!cevap.ok) throw new Error(typeof veri.detail === 'string' ? veri.detail : `STT ${cevap.status}`);

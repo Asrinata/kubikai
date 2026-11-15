@@ -50,3 +50,7 @@ html[data-plan=max] .kv-tus[data-ikon=gonder]{background:var(--klik-parlak,#6b5c
 @media (prefers-reduced-motion:reduce){.klik-voice{animation:none}}
 @media (max-width:760px){.gonder-yigin{gap:4px}.ses-dugme{width:30px;height:28px}
   .kv-sahne{min-height:240px}.kv-tus{width:54px;height:54px}}
+/* ses algılama anahtarı (varsayılan kapalı) */
+.kv-olay{border:1px solid #232328;background:#0b0b0d;color:#8b8b94;font:600 12px/1 inherit;padding:9px 12px;border-radius:999px;cursor:pointer;margin:0 10px 0 auto}
+.kv-olay[aria-pressed=true]{background:#f1f1f3;color:#000;border-color:#f1f1f3}
+html[data-plan=max] .kv-olay[aria-pressed=true]{background:var(--klik-parlak,#6b5cff);color:#fff;border-color:transparent}
