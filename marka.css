@@ -324,16 +324,16 @@ html[data-brand=klik] .composer.hepsi-tavan{border-color:transparent!important;
 html[data-brand=klik] .ayar-uclar i{cursor:pointer;padding:4px 0}
 html[data-brand=klik] .ayar-uclar i.kapali{cursor:not-allowed}
 
-/* telefon: çipler 2x2 ızgara (hepsi görünür), + ve gönder sağda alt alta; dokunma hedefleri büyük */
+/* telefon: çipler tek satır, yana kayar (yazı kutusu ekranın yarısını yemesin); + ve gönder yığını sağda */
 @media (max-width:760px){
-  html[data-brand=klik] .composer-controls{display:grid!important;grid-template-columns:minmax(0,1fr) 44px;grid-auto-rows:auto;gap:8px;align-items:stretch}
-  html[data-brand=klik] .ayar-cipler{grid-column:1;grid-row:1/span 2;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible;padding:0;margin:0;-webkit-mask:none;mask:none}
-  html[data-brand=klik] .ayar-cip{height:46px;padding:0 12px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-width:0;border-radius:14px}
-  html[data-brand=klik] .ayar-cip span{font-size:10.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  html[data-brand=klik] .ayar-cip b{font-size:13px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  html[data-brand=klik] .ayar-cip[data-pc]{grid-column:1/-1}
-  html[data-brand=klik] .composer-controls .attach-file{grid-column:2;grid-row:1;width:44px;height:46px}
-  html[data-brand=klik] .composer-controls .send-button,html[data-brand=klik] .composer-controls #stop{grid-column:2;grid-row:2;width:44px!important;height:46px!important;border-radius:14px!important}
+  html[data-brand=klik] .composer-controls{display:grid!important;grid-template-columns:minmax(0,1fr) 40px auto;gap:8px;align-items:center}
+  html[data-brand=klik] .ayar-cipler{grid-column:1;grid-row:1;display:flex;gap:6px;overflow-x:auto;padding:0 20px 0 0;margin:0;scroll-snap-type:x proximity}
+  html[data-brand=klik] .ayar-cip{height:46px;padding:0 12px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;border-radius:14px;scroll-snap-align:start}
+  html[data-brand=klik] .ayar-cip span{font-size:10.5px;line-height:1.2}
+  html[data-brand=klik] .ayar-cip b{font-size:13px;line-height:1.25}
+  html[data-brand=klik] .composer-controls .attach-file{grid-column:2;grid-row:1;width:40px;height:46px}
+  html[data-brand=klik] .composer-controls .gonder-yigin{grid-column:3;grid-row:1}
+  html[data-brand=klik] .composer-controls .send-button,html[data-brand=klik] .composer-controls #stop{width:64px!important;height:40px!important;border-radius:14px!important}
   html[data-brand=klik] .ayar-serit{padding:14px 14px 6px;margin:2px 0 10px}
   html[data-brand=klik] .ayar-serit input[type=range]{height:30px!important;--yuvarlak:30px}
   html[data-brand=klik] .ayar-serit input[type=range]::-webkit-slider-thumb{width:30px;height:30px}
@@ -400,3 +400,13 @@ html[data-brand=klik][data-plan=max] .account-settings:hover{color:#a597ff}
   html[data-brand=klik] .sidebar{transition:transform .22s cubic-bezier(.3,.7,.2,1)!important}
   html[data-brand=klik] .sidebar.open{box-shadow:0 0 0 100vmax rgba(0,0,0,.55),20px 0 60px rgba(0,0,0,.6)!important}
 }
+
+/* yan menü alt bağlantıları: tek tip (eskiden 3 farklı boy/renk), gri, dokunmaya yeterli yükseklik */
+html[data-brand=klik] .sidebar-bottom>:is(a,.side-links,.privacy-link):not([hidden]){display:flex;align-items:center;gap:6px;min-height:30px;margin:0;padding:0 6px;
+  font:500 12px/1.2 'Space Grotesk',Inter,sans-serif!important;color:#8b8b94!important;text-decoration:none;background:none!important;border:0!important;text-align:left}
+html[data-brand=klik] .sidebar-bottom .side-links a{color:inherit!important;font:inherit!important;text-decoration:none}
+html[data-brand=klik] .sidebar-bottom>:is(a,.privacy-link):hover,html[data-brand=klik] .sidebar-bottom .side-links a:hover{color:var(--ink)!important}
+
+/* bağlantı yok bandı (pwa.js) */
+.notice.cevrimdisi{position:fixed;top:0;left:0;right:0;z-index:80;margin:0;padding:10px 16px;text-align:center;font-size:13px;background:#1e0f11;color:#ff8c8c;border-bottom:1px solid #3a1a1d}
+.notice.cevrimdisi[hidden]{display:none}

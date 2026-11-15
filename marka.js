@@ -10,11 +10,16 @@
   // <head>'de, defer olmadan yüklenir: son bilinen marka sayfa çizilmeden uygulanır (titreme olmasın). Varsayılan Klik.
   const sakli = (() => { try { return localStorage.getItem('kubik.marka'); } catch { return null; } })();
   kok.dataset.brand = sakli === 'kubik' ? 'kubik' : 'klik';
+  // telefonda durum çubuğu rengi: Klik siyah, eski Kübik krem
+  const durumRengi = m => document.querySelector('meta[name=theme-color]')?.setAttribute('content', m === 'kubik' ? '#f8f7f3' : '#000000');
+  durumRengi(kok.dataset.brand);
   try { const p = localStorage.getItem('kubik.plan'); if (p) kok.dataset.plan = p; } catch { /* gizli sekme */ }
 
   const cevir = t => t.replace(/Kübik/g, 'Klik').replace(/KÜBİK/g, 'KLİK').replace(/Küp/g, 'Pixel');   // Klik'te para birimi Pixel
   function metinDegistir(n) {
-    if (/Kübik|KÜBİK|Küp/.test(n.nodeValue) && !n.parentElement?.closest(HARIC)) n.nodeValue = cevir(n.nodeValue);
+    const e = n.parentElement;
+    // mesajlarda yalnız model etiketi ve düğmeler çevrilir ("Kübik 2.0" etiketi Klik'te de görünüyordu); mesaj metni dokunulmaz
+    if (/Kübik|KÜBİK|Küp/.test(n.nodeValue) && (!e?.closest(HARIC) || e.closest('#messages .message-label, #messages .message-actions, #messages .welcome'))) n.nodeValue = cevir(n.nodeValue);
   }
   function agacDegistir(el) {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -62,7 +67,7 @@
     let s;
     try { s = await iste('/status'); } catch { return; }
     const marka = s.brand === 'kubik' ? 'kubik' : 'klik';
-    kok.dataset.brand = marka;
+    kok.dataset.brand = marka; durumRengi(marka);
     try { localStorage.setItem('kubik.marka', marka); } catch { /* gizli sekme */ }
     kok.dataset.hesap = s.accounts_enabled === false ? 'kapali' : 'acik';
     if (marka === 'klik') klikYap();
