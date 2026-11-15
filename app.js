@@ -11,7 +11,7 @@ const T = {
     settings:'Ayarlar', stop:'Durdur', footnote:'Kübik hata yapabilir. Önemli bilgileri kaynaklarıyla kontrol et.', built_on:'Kübik 2.0 şu açık modellerle çalışır:', privacy_title:'Gizlilik, çerezler ve koşullar', privacy_link:'Gizlilik ve koşullar', delete_title:'Hesabımı ve verilerimi sil', delete_help:'Sohbetlerin, hafızan, dosyaların ve Code projelerin kalıcı olarak silinir. Geri alınamaz.', password_ph:'Parolan', delete_button:'Kalıcı olarak sil', delete_confirm:'Hesabın ve tüm verilerin kalıcı olarak silinecek. Emin misin?', quality:'Verimlilik',
     quality_help:'Hız ile doğruluk arasındaki denge. Ultra Reliable her soruyu birkaç kez çözüp en tutarlı cevabı seçer.', q_efficient:'Verimli (en hızlı)',
     q_reliable:'Güvenilir (kontrol turu)', q_ultrareliable:'Ultra Reliable', multitask:'Yapay zeka multitask',
-    multitask_help:'Kübik 2.0 bir soruyu kaç modele sorsun? Cevaplar karşılaştırılır, en iyisi seçilir. Çok model = daha yavaş.', old_models:'Eski modeller', old_models_help:'Model seçicide eski modelleri de göster: Kübik 1.0, Apex 5.5, Kübik 3.0 ve diğerleri tek tek.', surprises:'Sürprizler', surprises_help:'Gizli oyunlar ve efektler: /snake, çift tıkla bit dalgası, ekran koruyucu… Kapatınca hiçbiri çalışmaz.', m_auto:'Otomatik',
+    multitask_help:'Kübik 2.0 bir soruyu kaç modele sorsun? Cevaplar karşılaştırılır, en iyisi seçilir. Çok model = daha yavaş.', old_models:'Eski modeller', old_models_help:'Model seçicide eski modelleri de göster: Kübik 1.0, Apex 5.5, Kübik 3.0 ve diğerleri tek tek.', past_chats:'Geçmiş sohbetleri oku', past_chats_help:'Cevaplamadan önce diğer sohbetlerindeki ilgili kısımlara bakar; daha önce konuştuklarınızı hatırlar.', surprises:'Sürprizler', surprises_help:'Gizli oyunlar ve efektler: /snake, çift tıkla bit dalgası, ekran koruyucu… Kapatınca hiçbiri çalışmaz.', m_auto:'Otomatik',
     m_cok_az:'Çok az (1 YZ)', m_az:'Az (2 YZ)', m_orta:'Orta (3 YZ)', m_fazla:'Fazla (4 YZ)', m_cok_fazla:'Çok fazla (5 YZ)', m_ultraai:'UltraAI (6 YZ)', m_hepsi:'Hepsi',
     language:'Dil', language_help:'Arayüz ve cevap dili.', plans:'Planlar', plans_help:'Planlar parayla değil Küp ile alınır ve 30 gün sürer. Günlük haklar her gece yarısı yenilenir.', kup:'Küp', buy:'Al', need_kup:'Küp yetmiyor', days_left:'gün kaldı', earn_title:'Küp nasıl kazanılır?', earn_welcome:'Hesap açınca', earn_daily:'Her gün ilk mesajında', earn_message:'Her mesaj (günde en fazla 20)', earn_teach:'Onaylanan her “Düzelt ve öğret”', earn_feedback:'Yanıtlara 👍/👎 (günde en fazla 4)', earn_buy:'1000 Küp ve üstü her alışverişte geri', earn_invite:'Davet ettiğin arkadaş kayıt olunca (ikinize de Max+)', earn_note:'Küp parayla satın alınamaz, devredilemez ve nakde çevrilemez.', bought:'Plan alındı!', buy_confirm:'Küp ile 30 günlük alınsın mı? Başka bir planın varsa onun yerine geçer.', kup_admin:'Küp yönetimi', grant:'Küp ver', grant_user:'Kullanıcı adı', grant_amount:'Miktar', pack_locked:'Paket gerekir', files:'Proje dosyaları', session:'5 saatlik oturum', weekly:'Haftalık', resets_in:'sonra yenilenir', resets_at:'yenilenir', refill:'Token yenile', refill_help:'5 saatlik limitini hemen sıfırlar (haftalık limit aynı kalır).', refilled:'Oturum yenilendi!', work_share:'Bu linki paylaş; yazanlara yapay zekâ senin talimatlarınla cevap verir.', copy:'Kopyala', copied:'Kopyalandı', work_auto:'Yapay zekâ cevaplasın', work_write:'Mesaj yaz…', work_settings:'Work ayarları', work_title:'Görünen ad', save:'Kaydet', work_requests:'Work istekleri', work_buy:'Kübik Work', work_help:'WhatsApp gibi: sana yazanlara yapay zekâ cevap verir, sen istediğin an araya girersin.', work_request:'Work isteği gönder', work_requested:'İsteğin gönderildi', work_open:'Work açık', work_need_max:'Max ve üstü planlarda istenebilir', work_empty:'Henüz kimse yazmadı. Linkini paylaş!', work_pick:'Soldan bir sohbet seç.', you:'Sen', no_requests_w:'Bekleyen Work isteği yok.', refresh:'Yenile', download:'İndir', no_files:'Henüz dosya yok. Kübik dosya oluşturunca burada görünür.',
     members:'Plan sahipleri', hibernating_banner:'Sunucu uyku modunda. Sohbete devam etmek için sohbet penceresine bir şey yaz.', hibernating:'uyku modunda',
@@ -28,7 +28,7 @@ const T = {
     settings:'Settings', stop:'Stop', footnote:'Kübik can make mistakes. Check important information with its sources.', built_on:'Kübik 2.0 runs on these open models:', privacy_title:'Privacy, cookies and terms', privacy_link:'Privacy and terms', delete_title:'Delete my account and data', delete_help:'Your chats, memory, files and Code projects are permanently deleted. This cannot be undone.', password_ph:'Your password', delete_button:'Delete permanently', delete_confirm:'Your account and all your data will be permanently deleted. Are you sure?', quality:'Efficiency',
     quality_help:'Balance between speed and accuracy. Ultra Reliable solves each question several times and picks the most consistent answer.', q_efficient:'Efficient (fastest)',
     q_reliable:'Reliable (review pass)', q_ultrareliable:'Ultra Reliable', multitask:'AI multitask',
-    multitask_help:'How many models should Kübik 2.0 ask? Answers are compared and the best one wins. More models = slower.', old_models:'Old models', old_models_help:'Also list older models one by one in the model picker: Kübik 1.0, Apex 5.5, Kübik 3.0 and more.', surprises:'Surprises', surprises_help:'Hidden games and effects: /snake, double-click bit wave, screensaver… When off, none of them run.', m_auto:'Automatic',
+    multitask_help:'How many models should Kübik 2.0 ask? Answers are compared and the best one wins. More models = slower.', old_models:'Old models', old_models_help:'Also list older models one by one in the model picker: Kübik 1.0, Apex 5.5, Kübik 3.0 and more.', past_chats:'Read past chats', past_chats_help:'Before answering, looks at related parts of your other chats so it remembers what you talked about.', surprises:'Surprises', surprises_help:'Hidden games and effects: /snake, double-click bit wave, screensaver… When off, none of them run.', m_auto:'Automatic',
     m_cok_az:'Very few (1 AI)', m_az:'Few (2 AI)', m_orta:'Medium (3 AI)', m_fazla:'Many (4 AI)', m_cok_fazla:'Very many (5 AI)', m_ultraai:'UltraAI (6 AI)', m_hepsi:'All',
     language:'Language', language_help:'Interface and reply language.', plans:'Plans', plans_help:'Plans are bought with Küp, not money, and last 30 days. Daily limits reset every midnight.', kup:'Küp', buy:'Buy', need_kup:'Not enough Küp', days_left:'days left', earn_title:'How to earn Küp', earn_welcome:'When you sign up', earn_daily:'Your first message each day', earn_message:'Each message (max 20 a day)', earn_teach:'Each approved “Correct and teach”', earn_feedback:'Rating a reply 👍/👎 (max 4 a day)', earn_buy:'Back on every purchase of 1000 Küp or more', earn_invite:'When a friend you invite signs up (Max+ for both)', earn_note:'Küp cannot be bought with money, transferred or cashed out.', bought:'Plan bought!', buy_confirm:'Buy for 30 days with Küp? It replaces any other plan you have.', kup_admin:'Küp management', grant:'Give Küp', grant_user:'Username', grant_amount:'Amount', pack_locked:'Pack required', files:'Project files', session:'5-hour session', weekly:'Weekly', resets_in:'until reset', resets_at:'resets', refill:'Refill tokens', refill_help:'Resets your 5-hour limit right away (weekly limit stays).', refilled:'Session refilled!', work_share:'Share this link; the AI answers with your instructions.', copy:'Copy', copied:'Copied', work_auto:'AI replies', work_write:'Write a message…', work_settings:'Work settings', work_title:'Display name', save:'Save', work_requests:'Work requests', work_buy:'Kübik Work', work_help:'Like WhatsApp: the AI answers people who message you, and you can step in any time.', work_request:'Request Work', work_requested:'Request sent', work_open:'Work is on', work_need_max:'Available to request on Max and above', work_empty:'Nobody has written yet. Share your link!', work_pick:'Pick a chat on the left.', you:'You', no_requests_w:'No pending Work requests.', refresh:'Refresh', download:'Download', no_files:'No files yet. Files Kübik creates appear here.',
     members:'Plan holders', hibernating_banner:'Server is hibernating. To continue chatting, write something in the chat window.', hibernating:'hibernating',
@@ -162,10 +162,38 @@ function addMessage(role, text, sources = [], extra = {}) {
       $('#terminalOutput').textContent = extra.command_log.map((entry, i) =>
         `[${i + 1}] $ ${entry.command}\n${entry.output}${entry.exit_code ? `\nÇıkış kodu: ${entry.exit_code}` : ''}`
       ).join('\n\n');
+      const fark = dosyaFarki(extra.command_log.map(e => e.diff || '').join('\n'));
+      if (fark) row.append(fark);
     }
   }
   decorateMessage(row, role, text, extra);
   $('#messages').append(row); $('#messages').scrollTop = $('#messages').scrollHeight;
+}
+// diff -ruN çıktısı -> dosya başına açılır kutu; eklenen satır yeşil, silinen kırmızı
+function dosyaFarki(ham) {
+  const dosyalar = [];
+  for (const satir of ham.split('\n')) {
+    if (!satir || satir.startsWith('diff ')) continue;
+    const ikili = satir.match(/^Binary files .+ and \.\/(.+) differ$/);
+    if (ikili) { dosyalar.push({ad: ikili[1], satirlar: [[' ', lang === 'en' ? 'Binary file changed' : 'İkili dosya değişti']], arti: 0, eksi: 0}); continue; }
+    if (satir.startsWith('--- ')) { dosyalar.push({ad: satir.slice(4).split('\t')[0].replace(/^\.klik_once\//, ''), satirlar: [], arti: 0, eksi: 0}); continue; }
+    const d = dosyalar[dosyalar.length - 1]; if (!d) continue;
+    if (satir.startsWith('+++ ')) continue;          // ad '---' satırından (silinen dosyada +++ tarafı boş)
+    if (satir[0] === '+') d.arti++; else if (satir[0] === '-') d.eksi++;
+    d.satirlar.push([satir[0] || ' ', satir.slice(1)]);
+  }
+  if (!dosyalar.length) return null;
+  const kutu = node('div', 'dosya-farki');
+  kutu.append(node('div', 'fark-baslik', (lang === 'en' ? 'Changed files' : 'Değişen dosyalar') + ` · ${dosyalar.length}`));
+  for (const d of dosyalar) {
+    const ac = node('details', 'fark-dosya'), ozet = node('summary');
+    ozet.append(node('span', 'fark-ad', d.ad || '?'), node('span', 'fark-arti', '+' + d.arti), node('span', 'fark-eksi', '−' + d.eksi));
+    const pre = node('pre', 'fark-satirlar');
+    for (const [tur, metin] of d.satirlar.slice(0, 400)) pre.append(node('span', tur === '+' ? 'f-arti' : tur === '-' ? 'f-eksi' : tur === '@' ? 'f-yer' : 'f-ayni', (tur === '@' ? '@' : tur) + metin + '\n'));
+    if (d.satirlar.length > 400) pre.append(node('span', 'f-yer', `… +${d.satirlar.length - 400}\n`));
+    ac.append(ozet, pre); kutu.append(ac);
+  }
+  return kutu;
 }
 async function refreshAccount() {
   account = await api('/me');
@@ -189,16 +217,25 @@ async function refreshAccount() {
   $('#quota').style.whiteSpace = 'pre-line';
 }
 async function refreshConversations() {
-  const rows = await api('/conversations'); $('#conversationList').replaceChildren();
+  const query = ($('#conversationSearch')?.value || '').trim();
+  // 2+ harf: sunucu mesaj içeriğinde de arar (başlıkta yoksa eşleşen cümle altta görünür)
+  const rows = await api('/conversations' + (query.length >= 2 ? '?q=' + encodeURIComponent(query) : '')); $('#conversationList').replaceChildren();
   const visible = rows.filter(row => row.mode === mode);
   const empty = node('div', 'empty-list', visible.length ? '' : 'İlk sohbetin burada görünecek.'); empty.id = 'conversationEmpty'; empty.hidden = Boolean(visible.length); $('#conversationList').append(empty);
+  let caption = null;
   for (const row of visible) {
-    const entry = node('div', 'conversation-entry');
+    if (row.pinned && !caption) { caption = node('div', 'conversation-caption', lang === 'en' ? 'Pinned' : 'Sabitlenenler'); $('#conversationList').append(caption); }
+    if (!row.pinned && caption && !caption.done) { caption.done = true; $('#conversationList').append(node('div', 'conversation-caption', lang === 'en' ? 'Recent' : 'Son sohbetler')); }
+    const entry = node('div', 'conversation-entry' + (row.pinned ? ' pinned' : ''));
     const button = node('button', row.id === current ? 'conversation-open active' : 'conversation-open', row.title); button.title = row.title;
+    if (row.snippet) button.append(node('small', 'conversation-snippet', row.snippet));
+    const pin = node('button', 'conversation-pin'); pin.type = 'button';
+    pin.title = row.pinned ? (lang === 'en' ? 'Unpin' : 'Sabitlemeyi kaldır') : (lang === 'en' ? 'Pin to top' : 'Üste sabitle'); pin.setAttribute('aria-label', pin.title); pin.setAttribute('aria-pressed', Boolean(row.pinned));
+    pin.onclick = async () => { try { await api('/conversations/' + row.id, {method:'PATCH', body:{pinned: !row.pinned}}); await refreshConversations(); } catch (error) { toast(error.message); } };
     button.onclick = async () => { if (job) return toast('Önce devam eden yanıtı durdur.'); try { const data = await api('/conversations/' + row.id); current = row.id; updateWorkspaceLabel(); $('#messages').replaceChildren(); renderHistory(data); refreshConversations(); $('.sidebar').classList.remove('open'); } catch (error) { toast(error.message); } };
     const remove = node('button', 'conversation-delete', '×'); remove.type = 'button'; remove.title = 'Sohbeti ve dosyalarını sil'; remove.setAttribute('aria-label', row.title + ' sohbetini sil');
     remove.onclick = async () => { if (job) return toast('Önce devam eden yanıtı durdur.'); if (!confirm('Bu sohbet, mesajları ve ona ait proje dosyaları kalıcı olarak silinsin mi?')) return; try { await api('/conversations/' + row.id, {method:'DELETE'}); if (current === row.id) { current = null; welcome(); } await refreshConversations(); toast('Sohbet ve bağlı dosyaları silindi.'); } catch (error) { toast(error.message); } };
-    entry.append(button, remove); $('#conversationList').append(entry);
+    entry.append(button, pin, remove); $('#conversationList').append(entry);
   }
   filterConversations();
 }
@@ -206,13 +243,14 @@ function filterConversations() {
   const query = ($('#conversationSearch')?.value || '').trim().toLocaleLowerCase('tr-TR');
   let shown = 0;
   document.querySelectorAll('#conversationList .conversation-entry').forEach(entry => {
-    const match = entry.querySelector('.conversation-open').textContent.toLocaleLowerCase('tr-TR').includes(query);
+    const match = query.length >= 2 || entry.querySelector('.conversation-open').textContent.toLocaleLowerCase('tr-TR').includes(query);
     entry.hidden = !match; if (match) shown++;
   });
   const empty = $('#conversationEmpty');
   if (empty) { empty.hidden = shown > 0; empty.textContent = query ? 'Eşleşen sohbet bulunamadı.' : 'İlk sohbetin burada görünecek.'; }
 }
-$('#conversationSearch')?.addEventListener('input', filterConversations);
+let aramaZamani = null;
+$('#conversationSearch')?.addEventListener('input', () => { filterConversations(); clearTimeout(aramaZamani); aramaZamani = setTimeout(() => refreshConversations().catch(() => {}), 250); });
 async function refreshSite() {
   try {
     siteStatus = await api('/status');
@@ -363,7 +401,7 @@ async function sendTurn(message, extras = {}) {
   $('#send').disabled = true; $('#modelPicker').disabled = true;
   try {
     $('#hibernation').hidden = true; $('#commandHint').hidden = true;
-    const started = await api('/chat', {method:'POST',body:{message, conversation_id:current, mode, model_id:selectedModel, effort:$('#effort').value, search_effort:$('#searchEffort').value, quality:$('#quality').value, multitask:$('#multitask').value, language:lang, attachment_ids:editing?[]:pendingAttachments.map(a=>a.id), pc_mode:pc.mode&&pc.mode!=='kapali'?pc.mode:'', ...extras}});
+    const started = await api('/chat', {method:'POST',body:{message, conversation_id:current, mode, model_id:selectedModel, effort:$('#effort').value, search_effort:$('#searchEffort').value, quality:$('#quality').value, multitask:$('#multitask').value, language:lang, past_chats:store.get('kubik.gecmis','1')!=='0', attachment_ids:editing?[]:pendingAttachments.map(a=>a.id), pc_mode:pc.mode&&pc.mode!=='kapali'?pc.mode:'', ...extras}});
     current=started.conversation_id; job=started.job_id; started.at=Date.now(); $('#modelPicker').disabled=true;
     if(editing) $('#messages').replaceChildren();
     addMessage('user',message,[],{attachments:editing?[]:pendingAttachments});
@@ -457,6 +495,19 @@ function renderHistory(data,lastResult=null){
   $('#messages').replaceChildren();
   if(!data.messages.length){welcome();return;}
   for(const message of data.messages)addMessage(message.role,message.content,message.sources,{message_id:message.id,attachments:message.attachments,model_id:message.model_id,...(lastResult&&message.id===lastResult.assistant_message_id?lastResult:{})});
+  const son=data.messages[data.messages.length-1];
+  if(son.role==='assistant'&&yarimKaldi(son.content)){
+    const actions=[...document.querySelectorAll('#messages .message.assistant .message-actions')].pop();
+    const devam=node('button','devam-et',lang==='en'?'Continue':'Devam et');devam.type='button';
+    devam.onclick=()=>sendTurn(lang==='en'?'Continue exactly where you left off, without repeating.':'Kaldığın yerden, tekrar etmeden devam et.');
+    actions?.prepend(devam);
+  }
+}
+// cevap yarıda kesilmiş mi: kapanmamış kod bloğu ya da uzun metnin cümle bitmeden sonlanması
+function yarimKaldi(metin){
+  const m=(metin||'').replace(/<secenekler[\s\S]*?<\/secenekler>/gi,'').trim();
+  if((m.match(/```/g)||[]).length%2)return true;
+  return m.length>350&&!/[.!?…:)\]"'`»*|>\d]$/.test(m);
 }
 function openMessageEditor(kind,id,text){
   if(job)return toast('Önce devam eden yanıtı durdur.');
@@ -486,17 +537,46 @@ function commandList() { return ['kubik2', ...(siteStatus.models || []).filter(m
 $('#accountSettings').onclick = () => $('#openSettings').click();
 $('#oldModels').checked = store.get('kubik-eski-modeller', '0') === '1';
 $('#surprizAcik').checked = store.get('kubik.surpriz-kapali', '0') !== '1';
+$('#gecmisOku').checked = store.get('kubik.gecmis', '1') !== '0';
+$('#gecmisOku').onchange = () => store.set('kubik.gecmis', $('#gecmisOku').checked ? '1' : '0');
 $('#surprizAcik').onchange = () => store.set('kubik.surpriz-kapali', $('#surprizAcik').checked ? '0' : '1');
 $('#oldModels').onchange = () => { store.set('kubik-eski-modeller', $('#oldModels').checked ? '1' : '0'); refreshSite(); };
 $('#openSettings').onclick = () => { $('#commandsHelp').textContent = t('commands_help') + ' ' + commandList().map(c => '/' + c + '/').join('  '); $('#settingsDialog').showModal(); };
 $('#closeSettings').onclick = () => $('#settingsDialog').close();
+// yazı komutları: seçince yazı kutusuna kalıp girer (sunucuya komut gitmez, model düz metin görür)
+const YAZI_KOMUTLARI = () => lang === 'en' ? [
+  ['kod', 'Write working code', 'Write complete, working code for this: '],
+  ['web', 'Search the web (deep) for this message', ''],
+  ['ozet', 'Summarize a text', 'Summarize this briefly:\n'],
+  ['cevir', 'Translate (EN ↔ TR)', 'Translate this into Turkish (if it is Turkish, into English):\n'],
+  ['acikla', 'Explain simply', 'Explain this simply, step by step: '],
+] : [
+  ['kod', 'Çalışan kod yazdır', 'Bunun için eksiksiz ve çalışan kod yaz: '],
+  ['web', 'Bu mesajda derin web araması', ''],
+  ['ozet', 'Metni özetlet', 'Şu metni kısaca özetle:\n'],
+  ['cevir', 'Çevir (TR ↔ EN)', 'Şunu İngilizceye çevir (İngilizceyse Türkçeye):\n'],
+  ['acikla', 'Basitçe açıklat', 'Bunu basitçe, adım adım açıkla: '],
+];
+const sade = m => m.toLocaleLowerCase('tr-TR').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ı/g, 'i');
+function yaziKomutu([ad, , kalip]) {
+  if (ad === 'web') { const s = $('#searchEffort'); if (s && !s.closest('[hidden]')) { s.value = 'deep'; s.dispatchEvent(new Event('change', {bubbles: true})); toast(lang === 'en' ? 'Web search: deep' : 'Web araması: Derin'); } }
+  $('#prompt').value = kalip; $('#commandHint').hidden = true; $('#prompt').focus(); $('#prompt').dispatchEvent(new Event('input'));
+}
 $('#prompt').addEventListener('input', () => {
   const value = $('#prompt').value, hint = $('#commandHint');
-  if (!/^\/[\w.-]*$/.test(value)) { hint.hidden = true; return; }
-  const typed = value.slice(1).toLowerCase(), matches = commandList().filter(c => c.startsWith(typed));
-  hint.replaceChildren(node('span', '', t('commands') + ':'), ...matches.map(c => { const b = node('button', '', '/' + c + '/'); b.type = 'button'; b.onclick = () => { $('#prompt').value = '/' + c + '/ '; hint.hidden = true; $('#prompt').focus(); }; return b; }));
-  hint.hidden = !matches.length;
+  if (!/^\/[\p{L}\d.-]*$/u.test(value)) { hint.hidden = true; return; }
+  const typed = sade(value.slice(1)), matches = commandList().filter(c => c.startsWith(typed));
+  const yazi = YAZI_KOMUTLARI().filter(([ad]) => ad.startsWith(typed));
+  const satirlar = [...yazi.map(k => { const b = node('button', 'komut', ''); b.type = 'button'; b.append(node('b', '', '/' + (lang === 'en' ? k[0] : {ozet: 'özet', cevir: 'çevir', acikla: 'açıkla'}[k[0]] || k[0])), node('span', '', k[1])); b.onclick = () => yaziKomutu(k); return b; }),
+    ...matches.map(c => { const b = node('button', 'komut', ''); b.type = 'button'; b.append(node('b', '', '/' + c + '/'), node('span', '', lang === 'en' ? 'Ask only this model' : 'Yalnız bu modele sor')); b.onclick = () => { $('#prompt').value = '/' + c + '/ '; hint.hidden = true; $('#prompt').focus(); }; return b; })];
+  hint.replaceChildren(...satirlar);
+  hint.hidden = !satirlar.length;
 });
+$('#prompt').addEventListener('keydown', event => {      // komut listesi açıkken Enter ilk komutu seçer, Esc kapatır
+  const hint = $('#commandHint'); if (hint.hidden) return;
+  if (event.key === 'Escape') { hint.hidden = true; event.stopPropagation(); }
+  else if (event.key === 'Enter' && !event.shiftKey && /^\/[\p{L}\d.-]*$/u.test($('#prompt').value)) { const ilk = hint.querySelector('button'); if (ilk) { event.preventDefault(); event.stopImmediatePropagation(); ilk.click(); } }
+}, true);
 async function renderPlans() {
   const tiers = siteStatus.tiers || {}, packs = siteStatus.packs || {}, cards = $('#planCards'); cards.replaceChildren();
   const guest = account?.role === 'guest', balance = account?.kup ?? 0;
