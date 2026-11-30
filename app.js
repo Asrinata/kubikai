@@ -136,6 +136,8 @@ function addMessage(role, text, sources = [], extra = {}) {
     const regex = /```([\w+-]*)\n?([\s\S]*?)```/g; let end = 0, match;
     while ((match = regex.exec(text))) {
       if (match.index > end) row.append(node('div', 'message-text', text.slice(end, match.index)));
+      // Remi: ```slides ve ```model3d blokları kod yerine slayt / 3D görünümü olur (tavi.js)
+      const ozel = window.taviCiz?.(match[1].toLowerCase(), match[2]); if (ozel) { row.append(ozel); end = regex.lastIndex; continue; }
       const pre = node('pre'); pre.append(node('code', '', match[2])); row.append(pre);
       const actions = node('div', 'code-actions'), copy = node('button', '', 'Kopyala');
       const code = match[2], language = match[1].toLowerCase();
@@ -264,7 +266,10 @@ async function refreshSite() {
     const solo = (siteStatus.models || []).filter(m => m.solo && m.installed);
     // Ayarlar > Get old models: eski modeller de seçicide tek tek görünür
     const old = store.get('kubik-eski-modeller', '0') === '1' ? (siteStatus.models || []).filter(m => !m.solo && m.installed) : [];
-    const saved = store.get('kubik-model-v3', 'kubik-2.0');
+    // Remi: şimdilik varsayılan model Qwen3.5 9B (kuruluysa), seçicide en üstte
+    const qwen = (siteStatus.models || []).find(m => m.id.startsWith('x-qwen') && m.installed);
+    if (qwen && !solo.some(m => m.id === qwen.id)) solo.unshift(qwen);
+    const saved = store.get('kubik-model-v4', qwen ? qwen.id : 'kubik-2.0');
     selectedModel = [...solo, ...old].some(m => m.id === saved) ? saved : 'kubik-2.0';
     const picker = $('#modelPicker'), sleeping = !!siteStatus.hibernating;
     const option = node('option', '', (sleeping ? '❄ ' : '') + modelName('kubik-2.0') + (sleeping ? ' · ' + t('hibernating') : ''));
@@ -296,7 +301,7 @@ async function refreshSite() {
 $('#modelPicker').onchange = () => {
   if (job) { $('#modelPicker').value = selectedModel; return toast('Önce devam eden yanıtı durdur.'); }
   selectedModel = $('#modelPicker').value;
-  store.set('kubik-model-v3', selectedModel);
+  store.set('kubik-model-v4', selectedModel);
   refreshSite();
 };
 async function enter() { await refreshAccount(); $('#auth').hidden = true; $('#workspace').hidden = false; applyLanguage(); welcome(); await refreshConversations(); await refreshSite(); dispatchEvent(new Event('kubik:enter')); }
@@ -304,31 +309,6 @@ $('#authToggle').onclick = () => { registerMode = !registerMode; $('#authTitle')
 $('#authForm').onsubmit = async event => { event.preventDefault(); $('#authError').textContent = ''; if (registerMode && !$('#termsAccept').checked) { $('#authError').textContent = 'Kayıt olmak için kullanım koşullarını ve KVKK metnini onaylaman gerekiyor.'; return; } $('#authSubmit').disabled = true; try { await api('/auth/' + (registerMode ? 'register' : 'login'), {method:'POST', body:{username:$('#username').value, password:$('#password').value, access_key:$('#accessKey').value.trim(), invite:registerMode && typeof inviteCode === 'function' ? inviteCode() : ''}}); $('#password').value = ''; await enter(); } catch(error) { $('#authError').textContent = error.message; } finally { $('#authSubmit').disabled = false; } };
 $('#logout').onclick = async () => { await api('/auth/logout', {method:'POST'}); kubikTransport.clearToken(); location.reload(); };
 $('#newChat').onclick = () => { if (job) return toast('Önce devam eden yanıtı durdur.'); current = null; updateWorkspaceLabel(); welcome(); refreshConversations(); if (!matchMedia('(max-width:760px)').matches) $('#prompt').focus(); };   // telefonda klavye kendiliğinden açılmasın
-// Code'a geçiş: hiper uzay. Yıldızlar ortadan kenarlara hızlanarak çizgi olur.
-function warp(veil, duration) {
-  const canvas = node('canvas'), ctx = canvas.getContext('2d'), w = innerWidth, h = innerHeight, cx = w / 2, cy = h / 2;
-  canvas.width = w; canvas.height = h; veil.append(canvas);
-  const stars = Array.from({length: 320}, () => ({a: Math.random() * Math.PI * 2, d: Math.random() * 40 + 2, s: Math.random() * .6 + .4}));
-  const start = performance.now(); let done = false;
-  return new Promise(resolve => {
-    function frame(now) {
-      const p = Math.min(1, (now - start) / duration), speed = 2 + p * p * 70;
-      ctx.fillStyle = `rgba(7,8,14,${.35 + p * .4})`; ctx.fillRect(0, 0, w, h);
-      for (const star of stars) {
-        const from = star.d; star.d += speed * star.s * (star.d / 60 + .2);
-        if (star.d > Math.hypot(w, h)) star.d = Math.random() * 20 + 2;
-        const cos = Math.cos(star.a), sin = Math.sin(star.a);
-        ctx.strokeStyle = `rgba(${190 + 60 * p | 0},${205 + 40 * p | 0},255,${.4 + p * .6})`; ctx.lineWidth = .6 + p * 1.6;
-        ctx.beginPath(); ctx.moveTo(cx + cos * from, cy + sin * from); ctx.lineTo(cx + cos * star.d, cy + sin * star.d); ctx.stroke();
-      }
-      if (p > .82) { ctx.fillStyle = `rgba(200,215,255,${(p - .82) * 3})`; ctx.fillRect(0, 0, w, h); }
-      // süre dolunca geçiş devam eder ama yıldızlar perde kapanana kadar akmaya devam eder (son karede donmasın)
-      if (p >= 1 && !done) { done = true; setTimeout(() => canvas.remove(), 600); resolve(); }
-      if (canvas.isConnected) requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  });
-}
 async function changeMode(next) {
   if (job) return toast('Önce devam eden yanıtı durdur.');
   if (next === 'code' && account?.role === 'guest') return toast('Code için hesap oluşturman gerekiyor.');
@@ -339,7 +319,7 @@ async function changeMode(next) {
   veil.style.setProperty('--y', origin ? origin.y + origin.height / 2 + 'px' : '50%');
   veil.className = 'mode-transition to-' + next;
   void veil.offsetWidth; veil.classList.add('active');
-  await (still ? delay(0) : next === 'code' ? warp(veil, 760) : delay(420));
+  await delay(still ? 0 : 260);
   mode = next; $('#mode').value = mode; current = null;
   document.body.classList.toggle('code-theme', mode === 'code');
   document.querySelectorAll('[data-mode]').forEach(button => { button.classList.toggle('selected', button.dataset.mode === mode); button.setAttribute('aria-pressed', String(button.dataset.mode === mode)); });
@@ -401,7 +381,7 @@ async function sendTurn(message, extras = {}) {
   $('#send').disabled = true; $('#modelPicker').disabled = true;
   try {
     $('#hibernation').hidden = true; $('#commandHint').hidden = true;
-    const started = await api('/chat', {method:'POST',body:{message, conversation_id:current, mode, model_id:selectedModel, effort:$('#effort').value, search_effort:$('#searchEffort').value, quality:$('#quality').value, multitask:$('#multitask').value, language:lang, past_chats:store.get('kubik.gecmis','1')!=='0', attachment_ids:editing?[]:pendingAttachments.map(a=>a.id), pc_mode:pc.mode&&pc.mode!=='kapali'?pc.mode:'', ...extras}});
+    const started = await api('/chat', {method:'POST',body:{message, tool:window.taviTool?.()||'', conversation_id:current, mode, model_id:selectedModel, effort:$('#effort').value, search_effort:$('#searchEffort').value, quality:$('#quality').value, multitask:$('#multitask').value, language:lang, past_chats:store.get('kubik.gecmis','1')!=='0', attachment_ids:editing?[]:pendingAttachments.map(a=>a.id), pc_mode:pc.mode&&pc.mode!=='kapali'?pc.mode:'', ...extras}});
     current=started.conversation_id; job=started.job_id; started.at=Date.now(); $('#modelPicker').disabled=true;
     if(editing) $('#messages').replaceChildren();
     addMessage('user',message,[],{attachments:editing?[]:pendingAttachments});
@@ -536,10 +516,8 @@ $('#language').onchange = () => { lang = $('#language').value; store.set('kubik-
 function commandList() { return ['kubik2', ...(siteStatus.models || []).filter(m => m.installed).map(m => m.command || m.id)]; }
 $('#accountSettings').onclick = () => $('#openSettings').click();
 $('#oldModels').checked = store.get('kubik-eski-modeller', '0') === '1';
-$('#surprizAcik').checked = store.get('kubik.surpriz-kapali', '0') !== '1';
 $('#gecmisOku').checked = store.get('kubik.gecmis', '1') !== '0';
 $('#gecmisOku').onchange = () => store.set('kubik.gecmis', $('#gecmisOku').checked ? '1' : '0');
-$('#surprizAcik').onchange = () => store.set('kubik.surpriz-kapali', $('#surprizAcik').checked ? '0' : '1');
 $('#oldModels').onchange = () => { store.set('kubik-eski-modeller', $('#oldModels').checked ? '1' : '0'); refreshSite(); };
 $('#openSettings').onclick = () => { $('#commandsHelp').textContent = t('commands_help') + ' ' + commandList().map(c => '/' + c + '/').join('  '); $('#settingsDialog').showModal(); };
 $('#closeSettings').onclick = () => $('#settingsDialog').close();

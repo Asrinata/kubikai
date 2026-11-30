@@ -27,7 +27,7 @@
     betik.async = true;
     betik.onload = () => {
       google.accounts.id.initialize({client_id: s.google_client_id, callback: girisYap, ux_mode: 'popup', itp_support: true});
-      const koyu = document.documentElement.dataset.brand !== 'kubik';
+      const koyu = false;      // Remi beyaz: Google düğmesi de açık renk
       google.accounts.id.renderButton(yer, {theme: koyu ? 'filled_black' : 'outline', size: 'large', shape: 'rectangular',
         text: 'continue_with', locale: 'tr', logo_alignment: 'center', width: Math.min(Math.max(form.clientWidth, 240), 400)});
     };

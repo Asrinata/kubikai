@@ -11,15 +11,19 @@
   const sakli = (() => { try { return localStorage.getItem('kubik.marka'); } catch { return null; } })();
   kok.dataset.brand = sakli === 'kubik' ? 'kubik' : 'klik';
   // telefonda durum çubuğu rengi: Klik siyah, eski Kübik krem
-  const durumRengi = m => document.querySelector('meta[name=theme-color]')?.setAttribute('content', m === 'kubik' ? '#f8f7f3' : '#000000');
+  const durumRengi = m => document.querySelector('meta[name=theme-color]')?.setAttribute('content', m === 'kubik' ? '#f8f7f3' : '#ffffff');
   durumRengi(kok.dataset.brand);
   try { const p = localStorage.getItem('kubik.plan'); if (p) kok.dataset.plan = p; } catch { /* gizli sekme */ }
 
-  const cevir = t => t.replace(/Kübik/g, 'Klik').replace(/KÜBİK/g, 'KLİK').replace(/Küp/g, 'Pixel');   // Klik'te para birimi Pixel
+  // Görünen ad Remi (eski adlar Kübik ve Klik); para birimi Pixel
+  // Remi ünlüyle biter: Kübik'e -> Remi'ye, Kübik'i -> Remi'yi, Kübik'in -> Remi'nin, Kübik'le -> Remi'yle
+  const EK = {e: 'ye', a: 'ye', i: 'yi', 'ı': 'yi', in: 'nin', 'ın': 'nin', le: 'yle', la: 'yle', de: 'de', te: 'de', den: 'den', ten: 'den'};
+  const cevir = t => t.replace(/(?:Kübik|Klik)(['’])(in|ın|le|la|den|ten|de|te|e|a|i|ı)(?![a-zçğıöşü])/g, (_, k, ek) => 'Remi' + k + EK[ek])
+    .replace(/Kübik|Klik/g, 'Remi').replace(/KÜBİK|KLİK/g, 'REMI').replace(/Küp/g, 'Pixel');
   function metinDegistir(n) {
     const e = n.parentElement;
     // mesajlarda yalnız model etiketi ve düğmeler çevrilir ("Kübik 2.0" etiketi Klik'te de görünüyordu); mesaj metni dokunulmaz
-    if (/Kübik|KÜBİK|Küp/.test(n.nodeValue) && (!e?.closest(HARIC) || e.closest('#messages .message-label, #messages .message-actions, #messages .welcome'))) n.nodeValue = cevir(n.nodeValue);
+    if (/Kübik|KÜBİK|Klik|KLİK|Küp/.test(n.nodeValue) && (!e?.closest(HARIC) || e.closest('#messages .message-label, #messages .message-actions, #messages .welcome'))) n.nodeValue = cevir(n.nodeValue);
   }
   function agacDegistir(el) {
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -27,7 +31,7 @@
     while (w.nextNode()) liste.push(w.currentNode);
     liste.forEach(metinDegistir);
     const nitelikler = ['placeholder', 'title', 'aria-label'];
-    el.querySelectorAll?.('[placeholder*="Kübik"],[title*="Kübik"],[aria-label*="Kübik"],[placeholder*="Küp"],[title*="Küp"]').forEach(x =>
+    el.querySelectorAll?.('[placeholder*="Kübik"],[title*="Kübik"],[aria-label*="Kübik"],[placeholder*="Klik"],[title*="Klik"],[aria-label*="Klik"],[placeholder*="Küp"],[title*="Küp"]').forEach(x =>
       nitelikler.forEach(a => { const v = x.getAttribute(a); if (v) x.setAttribute(a, cevir(v)); }));
   }
   function klikYap() {
@@ -38,14 +42,14 @@
     new MutationObserver(kayitlar => kayitlar.forEach(k => {
       if (k.type === 'attributes') {          // app.js dil değişince placeholder/title'ı sonradan yazıyor
         const v = k.target.getAttribute(k.attributeName);
-        if (v && /Kübik|KÜBİK|Küp/.test(v)) k.target.setAttribute(k.attributeName, cevir(v));
+        if (v && /Kübik|KÜBİK|Klik|Küp/.test(v)) k.target.setAttribute(k.attributeName, cevir(v));
         return;
       }
       k.addedNodes.forEach(n => { if (n.nodeType === 3) metinDegistir(n); else if (n.nodeType === 1) agacDegistir(n); });
     })).observe(document.body, {childList: true, subtree: true, attributes: true,
                                 attributeFilter: ['placeholder', 'title', 'aria-label']});
     const ikon = document.querySelector('link[rel="icon"]') || Object.assign(document.createElement('link'), {rel: 'icon'});
-    ikon.href = new URL('logo/klik.svg', betik).href;
+    ikon.href = new URL('logo/remi.svg', betik).href;
     document.head.append(ikon);
   }
   function hesaplarKapali() {
