@@ -206,3 +206,6 @@ html.tavi:is(#t,html):is(#v,html) .auth-form-area{box-shadow:none!important;bord
 .tv-logo .tv-i{position:relative}
 .tv-logo .tv-i::after{content:'';position:absolute;left:50%;top:.02em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:#ff5a3c}
 .tv-logo .tv-i{margin-left:-6px}
+/* kenar çubuğu: yeni menü satırlarıyla sohbet listesi 0 yüksekliğe düşüp alt kutunun altında kalıyordu */
+html.tavi:is(#t,html):is(#v,html) .sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d6d6db transparent}
+html.tavi:is(#t,html):is(#v,html) #conversationList{min-height:180px}
