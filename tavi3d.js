@@ -3,6 +3,7 @@
 import * as THREE from './vendor/three.module.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {STLExporter} from './vendor/STLExporter.js';
+import {GLTFLoader} from './vendor/GLTFLoader.js';
 
 const RENK = /^#[0-9a-f]{6}$/i;
 const sayi = (v, d, en, ust) => { v = Number(v); return Number.isFinite(v) ? Math.min(ust, Math.max(en, v)) : d; };
@@ -33,11 +34,11 @@ export function grup(veri) {
   return g;
 }
 
-function sahne(veri, izgara) {
+function sahne(g, izgara) {
   const sc = new THREE.Scene();
   sc.add(new THREE.HemisphereLight(0xffffff, 0xc4c8d2, 2.1));
   const isik = new THREE.DirectionalLight(0xffffff, 2.3); isik.position.set(1, -1.6, 2.2); sc.add(isik);
-  const g = grup(veri); sc.add(g);
+  sc.add(g);
   const kutu = new THREE.Box3().setFromObject(g), olcu = new THREE.Vector3(), orta = new THREE.Vector3();
   if (kutu.isEmpty()) kutu.set(new THREE.Vector3(-5, -5, 0), new THREE.Vector3(5, 5, 10));
   kutu.getSize(olcu); kutu.getCenter(orta);
@@ -61,18 +62,16 @@ function cizici(kap) {
   return r;
 }
 
-// Şablon kartı için tek kare: çizip resme çevirir, WebGL bağlamını bırakır (çok kart = çok bağlam olmasın)
-export function mini(kap, veri) {
-  const w = kap.clientWidth || 240, h = kap.clientHeight || 160;
-  const {sc, kamera} = sahne(veri, false), r = cizici(kap);
-  r.setSize(w, h); kamera.aspect = w / h; kamera.updateProjectionMatrix(); r.render(sc, kamera);
-  const img = new Image(); img.alt = ''; img.src = r.domElement.toDataURL('image/png');
-  r.domElement.remove(); r.dispose(); r.forceContextLoss();
-  kap.append(img);
+export function goster(kap, veri) { return gosterGrup(kap, grup(veri)); }
+
+// Yapay zekâ üretimi (TripoSR) GLB: köşe renkli tek mesh, mm ve Z yukarı (uret.py öyle kaydeder)
+export async function gosterGlb(kap, tampon) {
+  const gltf = await new GLTFLoader().parseAsync(tampon, '');
+  return gosterGrup(kap, gltf.scene);
 }
 
-export function goster(kap, veri) {
-  const {sc, g, kamera, orta, olcu} = sahne(veri, true), r = cizici(kap);
+function gosterGrup(kap, grupNesne) {
+  const {sc, g, kamera, orta, olcu} = sahne(grupNesne, true), r = cizici(kap);
   const kontrol = new OrbitControls(kamera, r.domElement);
   kontrol.target.copy(orta); kontrol.enableDamping = true; kontrol.autoRotate = true; kontrol.autoRotateSpeed = 1.4;
   kontrol.addEventListener('start', () => { kontrol.autoRotate = false; kap.dispatchEvent(new Event('tavi3d-durdu')); });
@@ -97,5 +96,5 @@ export function goster(kap, veri) {
   };
 }
 
-window.tavi3d = {goster, mini};
+window.tavi3d = {goster, gosterGlb};
 dispatchEvent(new Event('tavi3d-hazir'));

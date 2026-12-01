@@ -190,3 +190,19 @@ html.tavi:is(#t,html):is(#v,html) dialog{background:#fff!important;color:var(--i
 html.tavi:is(#t,html):is(#v,html) dialog::backdrop{background:rgba(20,20,30,.28)!important}
 html.tavi:is(#t,html):is(#v,html) dialog :is(h2,h3,b,strong){color:var(--ink)!important}
 html.tavi:is(#t,html):is(#v,html) .setting-row{border-color:var(--line)!important}html.tavi:is(#t,html):is(#v,html) .auth-story :is(*::before,*::after){background:none!important;box-shadow:none!important}
+
+/* yapay zekâ 3D kartı */
+.tv-uret .tv-3d{display:flex;flex-direction:column;gap:12px;padding:20px;text-align:center}
+.tv-uret-durum{display:flex;flex-direction:column;gap:4px;max-width:440px;position:relative;z-index:1}
+.tv-uret-durum b{color:var(--ink);font-size:15px}
+.tv-uret-durum span{color:var(--muted);font-size:13px;line-height:1.5}
+.tv-uret-on{width:180px;height:180px;object-fit:cover;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.tv-video{width:100%;height:100%;object-fit:contain;background:#000;border-radius:0}
+
+/* giriş: Klik'ten kalan koyu hale ve kenar gölgesi (pseudo-element :is() içinde geçersiz, ayrı yazılmalı) */
+html.tavi:is(#t,html):is(#v,html) .auth-story>div::before{content:none!important;background:none!important}
+html.tavi:is(#t,html):is(#v,html) .auth-form-area{box-shadow:none!important;border-left:1px solid var(--line)!important}
+/* logo: noktası turuncu normal i */
+.tv-logo .tv-i{position:relative}
+.tv-logo .tv-i::after{content:'';position:absolute;left:50%;top:.02em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:#ff5a3c}
+.tv-logo .tv-i{margin-left:-6px}

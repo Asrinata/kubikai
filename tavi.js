@@ -12,6 +12,7 @@
     yeni: ikon('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
     slayt: ikon('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
     kup: ikon('<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/>'),
+    video: ikon('<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'),
     ara: ikon('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
     kod: ikon('<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>'),
     kapat: ikon('<path d="M6 6l12 12M18 6 6 18"/>'),
@@ -21,6 +22,7 @@
   const ARAC = {
     slides: {ad: 'Slaytlar', ikon: IKON.slayt, ipucu: 'Fikrini çarpıcı slaytlara dönüştür…'},
     model3d: {ad: '3D Make', ikon: IKON.kup, ipucu: '3D yazıcıda basılacak bir şey tarif et…'},
+    video: {ad: 'Video', ikon: IKON.video, ipucu: 'Videosunu görmek istediğin sahneyi anlat…'},
   };
   let arac = '';
   window.taviTool = () => arac;
@@ -43,6 +45,7 @@
   const MENU = [
     {arac: 'slides', ad: 'Slaytlar', ikon: IKON.slayt},
     {arac: 'model3d', ad: '3D Make', ikon: IKON.kup, rozet: 'Yeni'},
+    {arac: 'video', ad: 'Video', ikon: IKON.video, rozet: 'Yeni'},
     {is: 'arastirma', ad: 'Derin Araştırma', ikon: IKON.ara},
     {is: 'kod', ad: 'Code', ikon: IKON.kod},
   ];
@@ -82,7 +85,7 @@
     const w = $('#messages .welcome'); if (!w) return;
     const kod = typeof mode !== 'undefined' && mode === 'code';
     w.replaceChildren();
-    const logo = el('div', 'tv-logo'); logo.append(el('span', '', 'remi'));
+    const logo = el('div', 'tv-logo'); logo.append(el('span', '', 'rem'), el('span', 'tv-i', 'ı'));
     if (kod) logo.append(el('sup', '', 'CODE'));
     w.append(logo);
   }
@@ -96,12 +99,6 @@
   ana(); bosMu();
 
   /* --------------------------------------------------------- şablon galerisi */
-  const ORNEK3D = {
-    'Telefon standı': {parts: [{shape: 'box', size: [80, 70, 6], pos: [0, 0, 3]}, {shape: 'box', size: [80, 6, 90], pos: [0, 18, 40], rot: [-20, 0, 0]}, {shape: 'box', size: [80, 12, 14], pos: [0, -24, 10]}]},
-    'Kalemlik': {parts: [{shape: 'cylinder', size: [70, 70, 4], pos: [0, 0, 2], color: '#5b8cff'}, {shape: 'torus', size: [70, 70, 4], pos: [0, 0, 100], color: '#5b8cff'}, {shape: 'cylinder', size: [66, 66, 98], pos: [0, 0, 51], color: '#dfe6ff'}]},
-    'Deniz feneri': {parts: [{shape: 'cylinder', size: [60, 60, 10], pos: [0, 0, 5], color: '#8a8f99'}, {shape: 'cone', size: [44, 44, 90], pos: [0, 0, 55], color: '#f4f4f6'}, {shape: 'cylinder', size: [30, 30, 12], pos: [0, 0, 70], color: '#e5484d'}, {shape: 'cylinder', size: [24, 24, 16], pos: [0, 0, 104], color: '#ffd166'}, {shape: 'cone', size: [30, 30, 14], pos: [0, 0, 119], color: '#e5484d'}]},
-    'Kablo tutucu': {parts: [{shape: 'box', size: [90, 24, 6], pos: [0, 0, 3], color: '#2b2d31'}, {shape: 'torus', size: [22, 22, 5], pos: [-28, 0, 14], rot: [90, 0, 0], color: '#2b2d31'}, {shape: 'torus', size: [22, 22, 5], pos: [0, 0, 14], rot: [90, 0, 0], color: '#2b2d31'}, {shape: 'torus', size: [22, 22, 5], pos: [28, 0, 14], rot: [90, 0, 0], color: '#2b2d31'}]},
-  };
   const GALERI = {
     onerilen: {ad: 'Önerilen', kartlar: [
       {b: 'Bir fikri projeye dönüştür', a: 'İlk adımdan birlikte başlayalım', p: 'Bir fikri projeye dönüştürmek için nereden başlamalıyım?'},
@@ -115,7 +112,12 @@
       {b: 'Pastel', tema: 'pastel', p: 'Pastel temayla 8 slaytlık bir sunum hazırla: '},
       {b: 'Kağıt', tema: 'kagit', p: 'Kağıt temasıyla 8 slaytlık bir sunum hazırla: '},
     ]},
-    model3d: {ad: '3D', arac: 'model3d', kartlar: Object.keys(ORNEK3D).map(ad => ({b: ad, model: ad, p: `3D yazıcıda basılabilecek bir ${ad.toLocaleLowerCase('tr')} tasarla.`}))},
+    video: {ad: 'Video', arac: 'video', kartlar: [
+      {b: 'Doğa', a: 'Gün batımında dalgalar', p: 'Gün batımında kayalara vuran dalgaların kısa videosunu üret.'},
+      {b: 'Hayvan', a: 'Kelebek kovalayan kedi', p: 'Bahçede kelebek kovalayan yavru bir kedinin kısa videosunu üret.'},
+      {b: 'Şehir', a: 'Yağmurlu gece sokağı', p: 'Neon ışıklı, yağmurlu bir gece sokağında yavaş kamera hareketiyle kısa bir video üret.'},
+      {b: 'Ürün', a: 'Dönen bir kahve fincanı', p: 'Beyaz zeminde yavaşça dönen bir kahve fincanının kısa ürün videosunu üret.'},
+    ]},
     arastirma: {ad: 'Araştırma', is: 'arastirma', kartlar: [
       {b: 'Güncel durum raporu', a: 'Kaynaklı, maddeli özet', p: 'Bu konunun güncel durumunu kaynaklarıyla araştır ve özetle: '},
       {b: 'Karşılaştırma', a: 'Artı / eksi tablosu', p: 'Şu seçenekleri araştırıp artı ve eksileriyle karşılaştır: '},
@@ -137,7 +139,6 @@
     g.kartlar.forEach(k => {
       const kart = el('button', 'tv-kart'); kart.type = 'button';
       if (k.tema) { const on = el('div', 'tv-on tema-' + k.tema); on.append(el('b', '', k.b), el('i'), el('i')); kart.append(on); }
-      if (k.model) { const on = el('div', 'tv-on tv-on3d'); kart.append(on); requestAnimationFrame(() => cizMini(on, ORNEK3D[k.model])); }
       kart.append(el('strong', '', k.b));
       if (k.a) kart.append(el('small', '', k.a));
       kart.onclick = () => {
@@ -159,7 +160,6 @@
 
   /* --------------------------------------------------------- 3D */
   const hazir3d = f => window.tavi3d ? f(window.tavi3d) : addEventListener('tavi3d-hazir', () => f(window.tavi3d), {once: true});
-  function cizMini(kap, veri) { hazir3d(t => { try { t.mini(kap, veri); } catch { kap.classList.add('hata'); } }); }
 
   function json(kod) {
     try { return JSON.parse(kod); } catch { /* küçük modeller sondaki virgülü unutmuyor ama fazla koyuyor */ }
@@ -184,6 +184,92 @@
     alan.addEventListener('tavi3d-durdu', () => { donuyor = false; don.textContent = 'Döndür'; });
     don.onclick = () => { donuyor = !donuyor; sahne?.donder(donuyor); don.textContent = donuyor ? 'Döndürmeyi durdur' : 'Döndür'; };
     stl.onclick = () => sahne?.stl(veri.name);
+    return kutu;
+  }
+
+  /* --------------------------------------------------------- yapay zekâ 3D (```uret3d -> Pi'de Z-Image + TripoSR) */
+  const ADIM_AD = {sirada: 'Sırada bekliyor', bellek_bekleniyor: 'Sunucuda bellek boşalması bekleniyor', gorsel: 'Görsel çiziliyor (1/2)',
+    video: 'Video kareleri üretiliyor',
+    yukleniyor: '3D modeli hazırlanıyor (2/2)', arka_plan: 'Arka plan ayıklanıyor (2/2)', model: '3D şekil çıkarılıyor (2/2)',
+    mesh: 'Yüzey oluşturuluyor (2/2)', kaydet: 'Kaydediliyor', sogutma: 'Pi soğuyor, sonra devam edecek'};
+  const sakla = {
+    al: k => { try { return localStorage.getItem(k); } catch { return null; } },
+    yaz: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* gizli sekme */ } },
+  };
+  async function api3d(yol, secenek = {}) {
+    const r = await kubikTransport.fetch('/api/uret3d' + yol, {...secenek,
+      headers: {'X-Kubik-Request': '1', ...(secenek.body ? {'Content-Type': 'application/json'} : {})}});
+    if (!r.ok) { let m = ''; try { m = (await r.json()).detail; } catch { /* düz metin */ } throw new Error(m || 'HTTP ' + r.status); }
+    return r;
+  }
+  function uretKarti(veri, tur = '3d') {
+    const istem = String(veri?.prompt || '').trim().slice(0, 400);
+    if (!istem) return null;
+    const video = tur === 'video', ad = video ? 'Video' : '3D';
+    const kutu = el('div', 'tv-model tv-uret'), alan = el('div', 'tv-3d'), alt = el('div', 'tv-alt');
+    const bilgi = el('span', 'tv-bilgi', `Yapay zekâ ${ad} · ` + istem);
+    const iptal = el('button', 'tv-dugme', 'İptal'), dugme = el('button', 'tv-dugme koyu', `${ad} üret`);
+    iptal.type = dugme.type = 'button'; iptal.hidden = true;
+    const durum = el('div', 'tv-uret-durum');
+    durum.append(el('b', '', video ? 'Kısa video (~1 sn, sessiz)' : 'Gerçekçi 3D model'),
+      el('span', '', video ? 'Sunucuda uzun sürebilir (yaklaşık bir saat). Sayfayı kapatsan da devam eder.'
+        : 'Önce görsel çizilir, sonra 3D’ye çevrilir. Sunucuda yaklaşık 10–20 dakika sürer; sayfayı kapatsan da devam eder.'));
+    alan.append(durum); alt.append(bilgi, el('span', 'tv-bosluk'), iptal, dugme); kutu.append(alan, alt);
+    const anahtar = `remi.uret.${tur}.` + istem;
+    let kimlik = sakla.al(anahtar), sahne = null, saat = null;
+    const kurulu = typeof siteStatus !== 'undefined' && siteStatus ? siteStatus[video ? 'video_ready' : 'uret3d_ready'] : undefined;
+    if (kurulu === false && !kimlik) {
+      dugme.disabled = true; durum.lastChild.textContent = `Yapay zekâ ${ad} üretimi bu sunucuda henüz kurulu değil.`;
+    }
+    const yazDurum = (b, a) => { durum.firstChild.textContent = b; durum.lastChild.textContent = a || ''; };
+    async function bitir() {
+      try {
+        iptal.hidden = true;
+        if (video) {
+          const url = URL.createObjectURL(await (await api3d(`/${kimlik}/video.webm`)).blob());
+          const v = Object.assign(document.createElement('video'), {src: url, controls: true, loop: true, muted: true, autoplay: true, playsInline: true});
+          v.className = 'tv-video'; alan.replaceChildren(v);
+          dugme.textContent = 'İndir'; dugme.disabled = false;
+          dugme.onclick = () => { const a = Object.assign(document.createElement('a'), {href: url, download: 'remi-video.webm'}); document.body.append(a); a.click(); a.remove(); };
+          return;
+        }
+        const tampon = await (await api3d(`/${kimlik}/model.glb`)).arrayBuffer();
+        alan.replaceChildren();
+        await new Promise(r => hazir3d(() => r()));
+        sahne = await window.tavi3d.gosterGlb(alan, tampon);
+        bilgi.textContent += ' · ' + sahne.olcu.join(' × ') + ' mm';
+        dugme.textContent = 'STL indir'; dugme.disabled = false; dugme.onclick = () => sahne.stl(istem.slice(0, 40));
+      } catch (e) { yazDurum(`${ad} açılamadı`, e.message); }
+    }
+    async function izle() {
+      clearTimeout(saat);
+      let d;
+      try { d = await (await api3d('/' + kimlik)).json(); }
+      catch (e) { if (/404/.test(e.message) || /bulunamadı/.test(e.message)) { sakla.yaz(anahtar, null); kimlik = null; dugme.disabled = false; dugme.textContent = `${ad} üret`; yazDurum('Gerçekçi 3D model', 'Önceki üretim artık sunucuda yok (7 gün sonra silinir).'); return; }
+        saat = setTimeout(izle, 15000); return; }
+      if (d.durum === 'bitti') return bitir();
+      if (d.durum === 'hata' || d.durum === 'iptal') {
+        sakla.yaz(anahtar, null); kimlik = null; iptal.hidden = true; dugme.disabled = false; dugme.textContent = 'Tekrar dene';
+        return yazDurum(d.durum === 'iptal' ? 'İptal edildi' : 'Üretilemedi', d.hata);
+      }
+      dugme.disabled = true; dugme.textContent = 'Üretiliyor…'; iptal.hidden = false;
+      const dk = Math.floor(d.gecen / 60), sn = d.gecen % 60;
+      yazDurum(ADIM_AD[d.adim] || d.adim, d.sira ? `Kuyrukta ${d.sira}. sıradasın.` : d.gecen ? `Geçen süre ${dk} dk ${sn} sn` : '');
+      if (d.gorsel && !alan.querySelector('img')) {
+        try { const img = new Image(); img.alt = 'Üretilen görsel'; img.className = 'tv-uret-on';
+          img.src = URL.createObjectURL(await (await api3d(`/${kimlik}/gorsel.png`)).blob()); alan.prepend(img); } catch { /* sonra tekrar */ }
+      }
+      saat = setTimeout(izle, 5000);
+    }
+    dugme.onclick = async () => {
+      dugme.disabled = true;
+      try {
+        const d = await (await api3d('', {method: 'POST', body: JSON.stringify({istem, tur})})).json();
+        kimlik = d.id; sakla.yaz(anahtar, kimlik); izle();
+      } catch (e) { dugme.disabled = false; yazDurum('Başlatılamadı', e.message); }
+    };
+    iptal.onclick = async () => { if (!kimlik) return; try { await api3d(`/${kimlik}/iptal`, {method: 'POST'}); } catch { /* yine de yenile */ } izle(); };
+    if (kimlik) izle();
     return kutu;
   }
 
@@ -248,6 +334,8 @@
   window.taviCiz = (dil, kod) => {
     if (dil === 'slides') return deste(json(kod));
     if (dil === 'model3d') return model(json(kod));
+    if (dil === 'uret3d') return uretKarti(json(kod), '3d');
+    if (dil === 'video') return uretKarti(json(kod), 'video');
     return null;
   };
 })();
