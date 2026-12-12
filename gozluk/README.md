@@ -80,5 +80,5 @@ sesli okunur. Pil azalınca uyarır, telefon gözlükten uzaklaşınca ("gözlü
 
 ## Kasa
 
-3D baskı kasa `Asrinata/Claude` deposunda, `gozluk/kasa` klasöründe. Remi logosundaki kırmızı nokta
+3D baskı kasa bu depoda, [`gozluk/kasa`](kasa) klasöründe (çerçeve varyantları, STL dosyaları, montaj notları). Remi logosundaki kırmızı nokta
 ayrı bir parça (`remi_nokta.stl`); kırmızı filamentle basıp sol sapın cebine yapıştırılır.
