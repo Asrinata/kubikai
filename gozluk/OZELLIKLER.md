@@ -154,4 +154,4 @@ Kamera, ekran ve klasik Bluetooth isteyen özellikler, karşılaştırma için l
 | 97 | Ekranda yol tarifi | 📷 donanım gerekir | Ekran gerekir. |
 | 98 | Bileklikle el hareketi kontrolü | 📷 donanım gerekir | EMG bileklik gerekir. |
 | 99 | Görsel hafıza (“bunu nereye koydum”) | 📷 donanım gerekir | Kamera gerekir; şimdilik sesli hafıza var. |
-| 100 | Işığa göre koyulaşan cam | 📷 donanım gerekir | Fotokromik cam takılabilir. |
+| 100 | Işığa göre koyulaşan cam | 📷 donanım gerekir | Bu gözlükte cam yok. |

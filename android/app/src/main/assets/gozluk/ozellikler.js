@@ -111,6 +111,6 @@ const OZELLIKLER = [
   ['Kamera ve ekran', 'Ekranda yol tarifi', 'donanim', 'Ekran gerekir.'],
   ['Kamera ve ekran', 'Bileklikle el hareketi kontrolü', 'donanim', 'EMG bileklik gerekir.'],
   ['Kamera ve ekran', 'Görsel hafıza (“bunu nereye koydum”)', 'donanim', 'Kamera gerekir; şimdilik sesli hafıza var.'],
-  ['Kamera ve ekran', 'Işığa göre koyulaşan cam', 'donanim', 'Fotokromik cam takılabilir.'],
+  ['Kamera ve ekran', 'Işığa göre koyulaşan cam', 'donanim', 'Bu gözlükte cam yok.'],
 ];
 if (typeof module !== 'undefined') module.exports = OZELLIKLER;
