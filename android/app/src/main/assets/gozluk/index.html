@@ -12,7 +12,7 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .logo{font-family:Georgia,"Times New Roman",serif;font-size:27px;letter-spacing:.3px;color:var(--gl);display:inline-block;line-height:1}
 .logo i{font-style:normal;position:relative}
 .logo i::after{content:"";position:absolute;width:.22em;height:.22em;border-radius:50%;background:var(--k);left:50%;top:.03em;transform:translateX(-50%)}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:baseline;justify-content:space-between;padding:18px 22px 12px;background:#ffffffeb;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:18px 22px 12px;background:#ffffffeb;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 header .alt{font-size:13px;color:var(--gl)}
 main{padding:2px 18px 110px}
 .sayfa{display:none;animation:gir .22s ease}.sayfa.on{display:block}
@@ -20,7 +20,7 @@ main{padding:2px 18px 110px}
 h2{font-size:13px;font-weight:600;color:var(--gl);margin:28px 4px 8px}
 .kart{background:var(--z);border-radius:20px;padding:16px}
 /* ana kart */
-.hero{background:var(--z);border-radius:26px;padding:20px 18px 18px;text-align:center}
+.hero{background:linear-gradient(180deg,#f7f7f9,#efeff2);border-radius:28px;padding:20px 18px 18px;text-align:center}
 .heroUst{display:flex;justify-content:space-between;align-items:center;text-align:left}
 .ad{font-family:Georgia,serif;font-size:22px;line-height:1.15}
 .alt2{font-size:10.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gl);margin-top:4px}
@@ -120,6 +120,36 @@ nav button.on{color:var(--m)}
 .ozKart b{font-size:26px;font-family:Georgia,serif;font-weight:400;line-height:1}
 .ozKart small{display:block;color:var(--gl)}
 .ozKart svg{color:var(--gl)}
+/* başlıktaki hesap düğmesi */
+.basSag{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;border:0;background:var(--z);color:var(--m);font:600 14px system-ui;display:grid;place-items:center;padding:0}
+.avatar.yok{color:var(--gl)}
+/* giriş ekranı */
+.giris{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column;padding:max(56px,8vh) 26px 28px;animation:gir .25s ease;overflow-y:auto}
+.giris .logo{font-size:54px}
+.giris h1{font:600 26px/1.2 system-ui;letter-spacing:-.02em;margin:26px 0 6px}
+.giris p{color:var(--g);margin:0 0 24px}
+.giris label{display:block;font-size:13px;color:var(--g);margin:0 0 6px 2px}
+.giris input{width:100%;border:0;border-radius:14px;background:var(--z);padding:15px 16px;font:inherit;font-size:16px;outline:none;margin-bottom:14px}
+.giris input:focus{box-shadow:0 0 0 2px var(--m)}
+.giris .hata{color:#d92d20;font-size:14px;min-height:20px;margin:-4px 2px 6px}
+.giris .gec{border:0;background:none;color:var(--g);font:inherit;margin-top:14px;padding:8px}
+.giris .kucuk{font-size:12.5px;color:var(--gl);text-align:center;margin-top:auto;padding-top:24px}
+/* hesap kartı */
+.hesap{display:flex;align-items:center;gap:14px;background:var(--z);border-radius:20px;padding:16px;margin-top:6px}
+.hesap .avatar{width:48px;height:48px;font-size:19px;background:#fff}
+.hesap .m{flex:1;min-width:0}.hesap .m small{display:block;color:var(--g);font-size:13px}
+.hesap button.k{border:0;background:#fff;border-radius:99px;padding:9px 14px;font:600 13px system-ui;color:var(--m)}
+.rozet{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--k);margin-left:6px;vertical-align:2px}
+/* kurulum listesi */
+.kurulum{background:var(--z);border-radius:20px;margin-top:14px;overflow:hidden}
+.kurulum .ust{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px;font-weight:600}
+.kurulum .ust small{color:var(--gl);font-weight:500}
+.ilerleme{height:4px;border-radius:9px;background:#e3e3e7;margin:0 16px 6px;overflow:hidden}
+.ilerleme span{display:block;height:100%;background:var(--m);border-radius:9px}
+.kurulum .satir{border-bottom:0;padding:11px 16px}
+.kurulum .nokta{width:22px;height:22px;border-radius:50%;border:1.5px solid #c7c7cc;flex:none}
+.kurulum button{border:0;background:var(--m);color:#fff;border-radius:99px;padding:7px 13px;font:600 12.5px system-ui;flex:none}
 .acil{width:100%;border:0;border-radius:12px;padding:11px 13px;font:inherit;margin-top:8px;background:#fff}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -134,7 +164,7 @@ nav button.on{color:var(--m)}
   <symbol id="i-geri" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-ileri" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
 </svg>
-<header><span class="logo">rem<i>ı</i></span><span class="alt" id="baslikAlt">Gözlük</span></header>
+<header><span class="logo">rem<i>ı</i></span><span class="basSag"><span class="alt" id="baslikAlt">Gözlük</span><button class="avatar yok" id="avatar" aria-label="Hesap" onclick="sekme('ayar')">?</button></span></header>
 <main>
 <!-- ======================= GÖZLÜK ======================= -->
 <section class="sayfa on" id="s-gozluk">
@@ -153,7 +183,7 @@ nav button.on{color:var(--m)}
     <div class="sapDok"><button onclick="Gozluk.sanalDokun(1)">1 dokunuş</button><button onclick="Gozluk.sanalDokun(2)">2 dokunuş</button><button onclick="Gozluk.sanalDokun(3)">3 dokunuş</button></div>
     <p class="ipucu">Ses telefonun hoparlöründen gelir.</p>
   </div>
-  <div id="kurulum"></div>
+  <div class="kurulum" id="kurulum" hidden></div>
   <div class="izgara" id="hizli">
     <button class="dug" onclick="Gozluk.dinle()"><span class="ik"><svg class="i"><use href="#i-mik"/></svg></span>Dinle</button>
     <button class="dug" onclick="Gozluk.testSes()"><span class="ik"><svg class="i"><use href="#i-ses"/></svg></span>Test sesi</button>
@@ -195,6 +225,16 @@ nav button.on{color:var(--m)}
 
 <!-- ======================= AYARLAR ======================= -->
 <section class="sayfa" id="s-ayar">
+  <h2>Hesap</h2>
+  <div class="hesap" id="hesapKart"></div>
+  <div id="gelistirici" hidden>
+    <h2>Geliştirici</h2>
+    <div class="liste">
+      <div class="satir"><div class="m">Test gözlüğü<small>Gerçek gözlük olmadan dene: ses telefondan gelir, sap kumandası ekranda çıkar</small></div>
+        <label class="anah"><input type="checkbox" id="testAnah" onchange="testDegis(this.checked)"><span></span></label></div>
+    </div>
+    <p class="ipucu">Yalnız yönetici hesabında görünür. Telefonu sallamak da test gözlüğünü bulur.</p>
+  </div>
   <h2>Özellikler</h2>
   <div class="liste" id="ozellikler"></div>
   <h2>Dokunma hareketleri</h2>
@@ -234,6 +274,19 @@ nav button.on{color:var(--m)}
     <button class="ana" id="perdeDug" onclick="sanalBaglan()">Bağlan</button>
     <button class="ana ikincil" onclick="perdeKapat()">Şimdi değil</button>
   </div>
+</div>
+<div class="giris" id="giris" hidden>
+  <span class="logo">rem<i>ı</i></span>
+  <h1>Gözlüğüne hoş geldin</h1>
+  <p>Remi hesabınla giriş yap; sesli cevaplar ve daha iyi Türkçe anlama açılsın.</p>
+  <form id="girisForm" onsubmit="event.preventDefault();girisGonder()">
+    <label for="gKullanici">Kullanıcı adı</label><input id="gKullanici" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="gParola">Parola</label><input id="gParola" type="password" autocomplete="current-password" required>
+    <div class="hata" id="gHata"></div>
+    <button class="ana" id="gDug">Giriş yap</button>
+  </form>
+  <button class="gec" onclick="girisKapat(true)">Şimdilik geç</button>
+  <div class="kucuk">Hesabın yok mu? Remi uygulamasından kayıt ol.</div>
 </div>
 <nav>
   <button class="on" data-s="gozluk"><svg class="i"><use href="#i-gozluk"/></svg>Gözlük</button>
@@ -314,15 +367,43 @@ function cihazCiz() {
     <div class="satir"><div class="m">Pil gerilimi<small>${d.mv > 2500 ? (d.mv / 1000).toFixed(2) + ' V' : 'ölçülmüyor (isteğe bağlı bölücü takılı değil)'}</small></div></div>`;
 }
 function kurulumCiz() {
-  const i = J(Gozluk.izinler, {}), d = J(Gozluk.durum, {}); let h = '';
-  if (!d.eslendi) h += `<div class="uyari">Gözlüğü aç, sapa bir kez dokun ve <b>Gözlüğü eşle</b>’ye bas.</div>`;
-  if (!i.anahtar) h += `<div class="uyari"><b>Remi anahtarı yok.</b> Remi’de yönetici paneli → Güvenlik → yeni Kübit anahtarı al; gözlük de onu kullanır.<br><button onclick="Gozluk.remiAc()">Remi’yi aç</button></div>`;
-  if (!i.oturum) h += `<div class="uyari">Remi’nin sesi ve daha iyi Türkçe anlama için Remi uygulamasında <b>bir kez giriş yap</b>.<br><button onclick="Gozluk.remiAc()">Remi’yi aç</button></div>`;
-  if (!i.bildirim) h += `<div class="uyari">Bildirimleri okuması, mesaja cevap vermesi ve müzik kumandası için <b>bildirim erişimi</b> gerekli.<br><button onclick="Gozluk.bildirimIzni()">İzin ver</button></div>`;
-  if (!i.takvim) h += `<div class="uyari">Toplantından 10 dakika önce haber vermesi için takvim izni.<br><button onclick="Gozluk.izinIste('takvim')">İzin ver</button></div>`;
-  if (!i.konum) h += `<div class="uyari">“Neredeyim” ve hava durumu için yaklaşık konum izni.<br><button onclick="Gozluk.izinIste('konum')">İzin ver</button></div>`;
-  $('#kurulum').innerHTML = h;
+  const i = J(Gozluk.izinler, {}), d = J(Gozluk.durum, {}), h = J(Gozluk.hesap, {});
+  const adimlar = [
+    [!!h.oturum, 'Remi hesabına giriş yap', 'Remi’nin sesi ve iyi Türkçe anlama', 'Giriş', 'girisAc()'],
+    [!!i.anahtar, 'Remi anahtarı', 'Remi’de panel → Güvenlik → Kübit anahtarı', 'Aç', 'Gozluk.remiAc()'],
+    [!!i.bildirim, 'Bildirim erişimi', 'Mesajları okuma, cevap, müzik', 'İzin ver', 'Gozluk.bildirimIzni()'],
+    [!!i.takvim, 'Takvim', 'Toplantıdan 10 dk önce haber', 'İzin ver', "Gozluk.izinIste('takvim')"],
+    [!!i.konum, 'Konum', 'Hava durumu ve “neredeyim”', 'İzin ver', "Gozluk.izinIste('konum')"],
+  ];
+  const tamam = adimlar.filter(x => x[0]).length, k = $('#kurulum');
+  k.hidden = tamam === adimlar.length;
+  k.innerHTML = `<div class="ust">Kurulum<small>${tamam}/${adimlar.length}</small></div><div class="ilerleme"><span style="width:${tamam / adimlar.length * 100}%"></span></div>` +
+    adimlar.filter(x => !x[0]).map(([, ad, alt, dug, js]) => `<div class="satir"><span class="nokta"></span><div class="m">${ad}<small>${alt}</small></div><button onclick="${js}">${dug}</button></div>`).join('');
 }
+// ---- hesap
+function girisAc() { $('#gHata').textContent = ''; $('#giris').hidden = false; setTimeout(() => $('#gKullanici').focus(), 250); }
+function girisKapat(gecildi) { $('#giris').hidden = true; if (gecildi) try { localStorage.setItem('girisGecildi', '1'); } catch (e) {} }
+function girisGonder() {
+  const d = $('#gDug'); d.disabled = true; d.innerHTML = '<span class="donen"></span>Giriş yapılıyor…'; $('#gHata').textContent = '';
+  Gozluk.girisYap($('#gKullanici').value, $('#gParola').value);
+}
+window.girisSonuc = r => {
+  const d = $('#gDug'); d.disabled = false; d.textContent = 'Giriş yap';
+  if (!r.ok) { $('#gHata').textContent = r.hata || 'Giriş yapılamadı.'; return; }
+  $('#gParola').value = ''; girisKapat(false); hesapGuncelle(); kurulumCiz();
+};
+function cikis() { if (confirm('Remi hesabından çıkılsın mı?')) { Gozluk.cikisYap(); setTimeout(() => { hesapGuncelle(); kurulumCiz(); }, 100); } }
+function testDegis(ac) { Gozluk.testAc(ac); setTimeout(() => { guncelle(); kurulumCiz(); hesapGuncelle(); }, 600); }
+window.hesapGuncelle = () => {
+  const h = J(Gozluk.hesap, {}), harf = (h.ad || '?')[0].toLocaleUpperCase('tr-TR');
+  const av = $('#avatar'); av.textContent = h.oturum ? harf : '?'; av.classList.toggle('yok', !h.oturum);
+  $('#hesapKart').innerHTML = h.oturum
+    ? `<span class="avatar">${esc(harf)}</span><div class="m"><b>${esc(h.ad || 'Remi hesabı')}</b>${h.admin ? '<span class="rozet">Yönetici</span>' : ''}<small>Remi hesabı · bu telefonda</small></div><button class="k" onclick="cikis()">Çıkış</button>`
+    : `<span class="avatar">?</span><div class="m"><b>Giriş yapılmadı</b><small>Sesli cevaplar için giriş yap</small></div><button class="k" onclick="girisAc()">Giriş yap</button>`;
+  $('#gelistirici').hidden = !(h.oturum && h.admin);
+  $('#testAnah').checked = !!h.test;
+  if (typeof kurulumCiz === 'function') kurulumCiz();
+};
 function listelerCiz() {
   const h = J(Gozluk.hatirlaticilar, []).sort((a, b) => a.zaman - b.zaman);
   $('#hatirlaticilar').innerHTML = h.length ? h.map(o => `<div class="satir"><div class="m">${esc(o.metin)}<small>${gun(o.zaman)} · ${saat(o.zaman)}</small></div>
@@ -397,9 +478,10 @@ function izinCiz() {
     ? '<span class="etiket e-var">Açık</span>' : `<button class="etiket e-yeni" style="border:0" onclick="${k === 'bildirim' ? 'Gozluk.bildirimIzni()' : `Gozluk.izinIste('${k === 'kesin_konum' ? 'konum' : k}')`}">İzin ver</button>`}</div>`).join('');
 }
 window.izinYenile = () => { izinCiz(); kurulumCiz(); };
-window.guncelle = () => { cihazCiz(); listelerCiz(); if ($('#s-remi').classList.contains('on')) sohbetCiz(false); };
-cihazCiz(); kurulumCiz(); listelerCiz(); ayarCiz();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { kurulumCiz(); izinCiz(); guncelle(); } });
+window.guncelle = () => { cihazCiz(); listelerCiz(); $('#testAnah').checked = !!J(Gozluk.hesap, {}).test; if ($('#s-remi').classList.contains('on')) sohbetCiz(false); };
+cihazCiz(); kurulumCiz(); listelerCiz(); ayarCiz(); hesapGuncelle();
+(() => { const h = J(Gozluk.hesap, {}); let gec = null; try { gec = localStorage.getItem('girisGecildi'); } catch (e) {} if (!h.oturum && !gec) girisAc(); })();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { kurulumCiz(); izinCiz(); guncelle(); hesapGuncelle(); } });
 setInterval(cihazCiz, 4000);
 </script>
 </body></html>

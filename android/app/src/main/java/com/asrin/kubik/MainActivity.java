@@ -111,7 +111,8 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("(function(){try{return localStorage.getItem('kubik.token')}catch(e){return null}})()", v -> {
             android.content.SharedPreferences.Editor e = getSharedPreferences(GozlukServis.AYARLAR, MODE_PRIVATE).edit();
             String t = v == null || "null".equals(v) ? null : v.replaceAll("^\"|\"$", "");
-            if (t == null || t.isEmpty()) e.remove(GozlukServis.OTURUM); else e.putString(GozlukServis.OTURUM, t);
+            if (t == null || t.isEmpty()) return;          // gözlük uygulamasında ayrıca giriş yapılmış olabilir
+            e.putString(GozlukServis.OTURUM, t);
             e.apply();
         });
     }

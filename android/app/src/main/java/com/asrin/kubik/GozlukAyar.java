@@ -62,7 +62,7 @@ public class GozlukAyar extends Activity {
         GozlukServis.baslat(this);
     }
     @Override protected void onResume() {
-        super.onResume(); acik = this; yenile();
+        super.onResume(); acik = this; yenile(); hesapYenile();
         SensorManager sm = getSystemService(SensorManager.class);
         Sensor ivme = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
         if (ivme != null) sm.registerListener(salla, ivme, SensorManager.SENSOR_DELAY_GAME);
@@ -77,7 +77,6 @@ public class GozlukAyar extends Activity {
     // ------------------------------------------------------------------ sallayınca deneme gözlüğü (yalnız yönetici)
     private final ArrayDeque<Long> tepeler = new ArrayDeque<>();
     private long sonTepe, sonSallama;
-    private Boolean yonetici;                         // bu açılışta bir kez sorulur
     private final SensorEventListener salla = new SensorEventListener() {
         @Override public void onSensorChanged(SensorEvent e) {
             double g = Math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]) / SensorManager.GRAVITY_EARTH;
@@ -94,20 +93,50 @@ public class GozlukAyar extends Activity {
         if (ayar().getBoolean(GozlukServis.SANAL, false)) return;
         GozlukServis s = GozlukServis.aktif;
         if (s != null && s.bagliMi()) return;          // gerçek gözlük bağlıyken dokunma
-        if (yonetici != null) { if (yonetici) sanalBul(); return; }
+        if (ayar().getBoolean(YONETICI, false)) sanalBul();
+    }
+
+    // ------------------------------------------------------------------ hesap: gözlük uygulamasında giriş
+    static final String KULLANICI = "kullanici", YONETICI = "yonetici";
+    /** Sunucuya JSON gönderir; {kod, govde} döner. */
+    private static JSONObject istek(String yol, String yontem, String govde, String oturum) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(GozlukServis.SUNUCU + "/api" + yol).openConnection();
+        c.setConnectTimeout(8000); c.setReadTimeout(12000); c.setRequestMethod(yontem);
+        c.setRequestProperty("X-Kubik-Request", "1");
+        if (oturum != null) c.setRequestProperty("Authorization", "Bearer " + oturum);
+        if (govde != null) {
+            c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/json");
+            c.getOutputStream().write(govde.getBytes(StandardCharsets.UTF_8));
+        }
+        int kod = c.getResponseCode();
+        String metin;
+        try { metin = new String(GozlukServis.oku(kod < 400 ? c.getInputStream() : c.getErrorStream()), StandardCharsets.UTF_8); } catch (Exception e) { metin = ""; }
+        JSONObject j;
+        try { j = new JSONObject(metin); } catch (Exception e) { j = new JSONObject(); }
+        return j.put("_kod", kod);
+    }
+    /** /api/me ile adı ve yönetici olup olmadığını saklar. Oturum geçersizse siler. */
+    private void hesapYenile() {
         String oturum = ayar().getString(GozlukServis.OTURUM, null);
-        if (oturum == null) return;
+        if (oturum == null) { ayar().edit().remove(KULLANICI).putBoolean(YONETICI, false).apply(); hesapCiz(); return; }
         new Thread(() -> {
-            boolean y = false;
             try {
-                HttpURLConnection c = (HttpURLConnection) new URL(GozlukServis.SUNUCU + "/api/me").openConnection();
-                c.setConnectTimeout(6000); c.setReadTimeout(8000);
-                c.setRequestProperty("Authorization", "Bearer " + oturum); c.setRequestProperty("X-Kubik-Request", "1");
-                if (c.getResponseCode() == 200) y = "admin".equals(new JSONObject(new String(GozlukServis.oku(c.getInputStream()), StandardCharsets.UTF_8)).optString("role"));
-            } catch (Exception ignored) { }
-            boolean sonuc = y;
-            runOnUiThread(() -> { yonetici = sonuc; if (sonuc) sanalBul(); });
+                JSONObject me = istek("/me", "GET", null, oturum);
+                int kod = me.optInt("_kod");
+                if (kod == 401 || kod == 403) ayar().edit().remove(GozlukServis.OTURUM).remove(KULLANICI).putBoolean(YONETICI, false).apply();
+                else if (kod == 200) ayar().edit().putString(KULLANICI, me.optString("username", "")).putBoolean(YONETICI, "admin".equals(me.optString("role"))).apply();
+            } catch (Exception ignored) { }   // ağ yok: son bilineni kullan
+            hesapCiz();
         }).start();
+    }
+    private void hesapCiz() { if (w != null) w.post(() -> w.evaluateJavascript("window.hesapGuncelle && hesapGuncelle()", null)); }
+    /** Test gözlüğü yalnız yönetici hesabında açılır; kapatınca gerçek gözlük varsa ona döner. */
+    private void testAyarla(boolean ac) {
+        if (ac) { if (ayar().getBoolean(YONETICI, false)) sanalBagla(); return; }
+        ayar().edit().putBoolean(GozlukServis.SANAL, false).apply();
+        if (ayar().getString(GozlukServis.ADRES, null) != null) startService(new Intent(this, GozlukServis.class).setAction(GozlukServis.EYLEM_BAGLAN));
+        else stopService(new Intent(this, GozlukServis.class));
+        yenile();
     }
     private void sanalBul() {
         try { getSystemService(android.os.Vibrator.class).vibrate(android.os.VibrationEffect.createOneShot(60, 120)); } catch (Exception ignored) { }
@@ -264,6 +293,47 @@ public class GozlukAyar extends Activity {
             }
             if (izin.length > 0) runOnUiThread(() -> requestPermissions(izin, IZIN + 1));
         }
+        @JavascriptInterface public String hesap() {
+            JSONObject j = new JSONObject();
+            try {
+                j.put("oturum", ayar().getString(GozlukServis.OTURUM, null) != null)
+                 .put("ad", ayar().getString(KULLANICI, "")).put("admin", ayar().getBoolean(YONETICI, false))
+                 .put("test", ayar().getBoolean(GozlukServis.SANAL, false));
+            } catch (Exception ignored) { }
+            return j.toString();
+        }
+        /** Arka planda giriş yapar, sonucu window.girisSonuc({ok, hata}) ile bildirir. */
+        @JavascriptInterface public void girisYap(String kullanici, String parola) {
+            new Thread(() -> {
+                JSONObject sonuc = new JSONObject();
+                try {
+                    String govde = new JSONObject().put("username", kullanici == null ? "" : kullanici.trim()).put("password", parola == null ? "" : parola).put("access_key", "").toString();
+                    JSONObject r = istek("/auth/login", "POST", govde, null);
+                    String token = r.optString("token", "");
+                    if (r.optInt("_kod") == 200 && !token.isEmpty()) {
+                        ayar().edit().putString(GozlukServis.OTURUM, token).putString(KULLANICI, kullanici.trim()).apply();
+                        sonuc.put("ok", true);
+                        runOnUiThread(GozlukAyar.this::hesapYenile);
+                    } else {
+                        Object d = r.opt("detail");
+                        sonuc.put("ok", false).put("hata", d instanceof String ? d : r.optInt("_kod") >= 500 ? "Sunucu şu an kapalı. Biraz sonra dene." : "Kullanıcı adı ya da parola yanlış.");
+                    }
+                } catch (Exception e) {
+                    try { sonuc.put("ok", false).put("hata", "İnternete bağlanılamadı."); } catch (Exception ignored) { }
+                }
+                String js = "window.girisSonuc && girisSonuc(" + sonuc + ")";
+                w.post(() -> w.evaluateJavascript(js, null));
+            }).start();
+        }
+        @JavascriptInterface public void cikisYap() {
+            String oturum = ayar().getString(GozlukServis.OTURUM, null);
+            boolean test = ayar().getBoolean(GozlukServis.SANAL, false);
+            ayar().edit().remove(GozlukServis.OTURUM).remove(KULLANICI).putBoolean(YONETICI, false).apply();
+            if (test) runOnUiThread(() -> testAyarla(false));
+            if (oturum != null) new Thread(() -> { try { istek("/auth/logout", "POST", "{}", oturum); } catch (Exception ignored) { } }).start();
+            hesapCiz();
+        }
+        @JavascriptInterface public void testAc(boolean ac) { runOnUiThread(() -> testAyarla(ac)); }
         @JavascriptInterface public void remiAc() { runOnUiThread(() -> startActivity(new Intent(GozlukAyar.this, MainActivity.class))); }
 
         @JavascriptInterface public String uygulamalar() {
