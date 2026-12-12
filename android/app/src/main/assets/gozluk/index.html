@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Remi Gözlük</title>
+<style>
+:root{--k:#ff5a3c;--m:#111113;--g:#6b6b70;--c:#ececef;--z:#f6f6f7;--y:#1f9d55}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fff;color:var(--m);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.logo{font-family:Georgia,"Times New Roman",serif;font-size:26px;letter-spacing:.2px;position:relative;display:inline-block}
+.logo i{font-style:normal;position:relative}
+.logo i::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--k);left:50%;top:.18em;transform:translateX(-50%)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px}
+header .alt{font-size:13px;color:var(--g)}
+main{padding:6px 16px 110px}
+.sayfa{display:none}.sayfa.on{display:block}
+h2{font-size:13px;font-weight:600;color:var(--g);text-transform:uppercase;letter-spacing:.06em;margin:22px 4px 8px}
+.kart{background:var(--z);border-radius:20px;padding:16px}
+.cihaz{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px 18px}
+.cihaz svg{width:230px;max-width:80%;height:auto;margin:4px 0 10px}
+.ad{font-family:Georgia,serif;font-size:21px}
+.hap{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:99px;background:#fff;font-size:13px;color:var(--g)}
+.hap b{width:8px;height:8px;border-radius:50%;background:#c8c8cc}
+.hap.bagli b{background:var(--y)}
+.pil{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:10px;font-size:13px;color:var(--g)}
+.pil .cubuk{width:28px;height:13px;border:1.6px solid #9a9aa0;border-radius:4px;position:relative;padding:1.5px}
+.pil .cubuk span{display:block;height:100%;border-radius:2px;background:var(--m)}
+.izgara{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.dug{border:0;background:var(--z);border-radius:18px;padding:14px 4px 10px;font:inherit;font-size:12px;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:6px}
+.dug .ik{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px}
+.dug:active{transform:scale(.97)}
+.ana{width:100%;border:0;border-radius:16px;background:var(--m);color:#fff;font:600 16px system-ui;padding:15px;margin-top:14px}
+.ikincil{background:#fff;color:var(--m);border:1px solid var(--c)}
+.liste{background:var(--z);border-radius:20px;overflow:hidden}
+.satir{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #fff}
+.satir:last-child{border-bottom:0}
+.satir .m{flex:1;min-width:0}.satir .m small{display:block;color:var(--g);font-size:12.5px;margin-top:1px}
+.satir select{font:inherit;border:1px solid var(--c);border-radius:10px;padding:6px 8px;background:#fff;max-width:46%}
+.sil{border:0;background:none;color:var(--g);font-size:18px;padding:4px 6px}
+.anah{position:relative;width:46px;height:28px;flex:none}
+.anah input{opacity:0;width:0;height:0}
+.anah span{position:absolute;inset:0;border-radius:99px;background:#d6d6da;transition:.2s}
+.anah span::before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.2s}
+.anah input:checked+span{background:var(--m)}.anah input:checked+span::before{transform:translateX(18px)}
+input[type=range]{width:100%;accent-color:var(--m)}
+.bos{color:var(--g);font-size:14px;padding:14px 16px}
+.uyari{background:#fff4f1;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:14px}
+.uyari button{margin-top:8px;border:0;background:var(--m);color:#fff;border-radius:10px;padding:8px 12px;font:600 13px system-ui}
+/* sohbet */
+.sohbet{display:flex;flex-direction:column;gap:10px;padding-bottom:84px}
+.balon{max-width:84%;padding:11px 14px;border-radius:18px;font-size:15px;white-space:pre-wrap;word-wrap:break-word}
+.ben{align-self:flex-end;background:var(--m);color:#fff;border-bottom-right-radius:6px}
+.remi{align-self:flex-start;background:var(--z);border-bottom-left-radius:6px}
+.zaman{align-self:center;font-size:11.5px;color:var(--g);margin-top:6px}
+.yazi{position:fixed;left:0;right:0;bottom:66px;padding:10px 14px;background:linear-gradient(#fff0,#fff 30%);display:none;gap:8px;align-items:center}
+.yazi.on{display:flex}
+.yazi input{flex:1;border:1px solid var(--c);border-radius:99px;padding:13px 16px;font:inherit;outline:none;background:#fff}
+.yazi button{width:46px;height:46px;border-radius:50%;border:0;background:var(--m);color:#fff;font-size:18px;flex:none}
+.yazi .mik{background:var(--k)}
+.oneri{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.oneri button{flex:none;border:1px solid var(--c);background:#fff;border-radius:99px;padding:8px 12px;font:inherit;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;height:66px;background:#fff;border-top:1px solid var(--c);display:flex}
+nav button{flex:1;border:0;background:none;font:600 12px system-ui;color:#9a9aa0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button.on{color:var(--m)}nav button .ik{font-size:20px;line-height:1}
+.yardim li{margin:6px 0}
+.ipucu{font-size:12.5px;color:var(--g);margin:8px 4px 0}
+</style></head><body>
+<header><span class="logo">rem<i>ı</i></span><span class="alt" id="baslikAlt">Gözlük</span></header>
+<main>
+<!-- ======================= GÖZLÜK ======================= -->
+<section class="sayfa on" id="s-gozluk">
+  <div class="kart cihaz">
+    <svg viewBox="0 0 240 92" aria-hidden="true">
+      <path d="M8 20h224v10H8z" fill="#111113" rx="4"/>
+      <path d="M18 22h88v34c0 16-11 26-27 26H45C29 82 18 72 18 56z" fill="none" stroke="#111113" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M134 22h88v34c0 16-11 26-27 26h-34c-16 0-27-10-27-26z" fill="none" stroke="#111113" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M104 30c6-4 26-4 32 0" fill="none" stroke="#111113" stroke-width="9"/>
+      <circle cx="226" cy="25" r="2.6" fill="#ff5a3c"/>
+    </svg>
+    <div class="ad">Remi Gözlük</div>
+    <div class="hap" id="hap"><b></b><span id="durumYazi">…</span></div>
+    <div class="pil" id="pil" hidden><span class="cubuk"><span id="pilCubuk"></span></span><span id="pilYazi"></span></div>
+    <button class="ana" id="esleDug" hidden onclick="Gozluk.esle()">Gözlüğü eşle</button>
+  </div>
+  <div id="kurulum"></div>
+  <div class="izgara" id="hizli">
+    <button class="dug" onclick="Gozluk.dinle()"><span class="ik">🎙</span>Dinle</button>
+    <button class="dug" onclick="Gozluk.testSes()"><span class="ik">🔊</span>Test sesi</button>
+    <button class="dug" onclick="Gozluk.bul()"><span class="ik">📍</span>Gözlüğü bul</button>
+    <button class="dug" onclick="Gozluk.yenidenBaglan()"><span class="ik">↻</span>Bağlan</button>
+  </div>
+  <h2>Hatırlatıcılar</h2><div class="liste" id="hatirlaticilar"></div>
+  <h2>Notlar</h2><div class="liste" id="notlar"></div>
+  <p class="ipucu">Gözlüğe “not al süt alınacak” ya da “20 dakika sonra çayı hatırlat” demen yeter.</p>
+  <h2>Nasıl kullanılır</h2>
+  <div class="kart yardim"><ul style="margin:0;padding-left:18px">
+    <li><b>Basılı tut, konuş, bırak:</b> Remi dinler ve gözlükten cevap verir.</li>
+    <li><b>Konuşurken bir dokunuş:</b> susturur.</li>
+    <li><b>Arama gelince:</b> bir dokunuş sessize alır, iki dokunuş reddeder.</li>
+    <li><b>Mesaja cevap:</b> “cevap ver geliyorum” de, iki dokunuşla onayla.</li>
+    <li><b>Diğerleri:</b> saat kaç, hava nasıl, neredeyim, bildirimleri oku, sonraki şarkı, çeviri modu İngilizce, telefonumu bul, sesi aç.</li>
+  </ul></div>
+</section>
+
+<!-- ======================= REMİ ======================= -->
+<section class="sayfa" id="s-remi">
+  <div class="oneri" id="oneri"></div>
+  <div class="sohbet" id="sohbet"></div>
+</section>
+
+<!-- ======================= AYARLAR ======================= -->
+<section class="sayfa" id="s-ayar">
+  <h2>Özellikler</h2>
+  <div class="liste" id="ozellikler"></div>
+  <h2>Dokunma hareketleri</h2>
+  <div class="liste" id="dokunmalar"></div>
+  <p class="ipucu">Basılı tutmak her zaman konuşmak içindir. Remi konuşurken tek dokunuş onu susturur.</p>
+  <h2>Ses</h2>
+  <div class="liste">
+    <div class="satir"><div class="m">Hoparlör<small id="sesDeger"></small><input type="range" min="10" max="100" step="5" id="ses"></div></div>
+    <div class="satir"><div class="m">Mikrofon hassasiyeti<small id="mikDeger"></small><input type="range" min="0" max="4" step="1" id="mik"></div></div>
+    <div class="satir"><div class="m">Konuşma hızı<small id="hizDeger"></small><input type="range" min="0.7" max="1.6" step="0.05" id="hiz"></div></div>
+  </div>
+  <h2>Okunacak bildirimler</h2>
+  <div class="liste" id="uygulamalar"></div>
+  <h2>Cihaz</h2>
+  <div class="liste" id="cihazBilgi"></div>
+  <button class="ana ikincil" onclick="Gozluk.esle()">Başka gözlük eşle</button>
+  <button class="ana ikincil" onclick="if(confirm('Gözlük kapansın mı? Açmak için sapa dokun.'))Gozluk.kapat()">Gözlüğü kapat</button>
+  <button class="ana ikincil" onclick="if(confirm('Bu gözlüğün eşlemesi kaldırılsın mı?'))Gozluk.unut()">Eşlemeyi kaldır</button>
+</section>
+</main>
+
+<div class="yazi" id="yazi">
+  <input id="soru" placeholder="Remi’ye sor, cevap gözlükten gelsin…" enterkeyhint="send">
+  <button class="mik" title="Gözlükten dinle" onclick="Gozluk.dinle()">🎙</button>
+  <button onclick="gonder()">↑</button>
+</div>
+<nav>
+  <button class="on" data-s="gozluk"><span class="ik">👓</span>Gözlük</button>
+  <button data-s="remi"><span class="ik">✦</span>Remi</button>
+  <button data-s="ayar"><span class="ik">⚙</span>Ayarlar</button>
+</nav>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const J = (f, v) => { try { return JSON.parse(f()); } catch (e) { return v; } };
+const saat = t => new Date(t).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'});
+const gun = t => new Date(t).toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'});
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.sayfa').forEach(x => x.classList.toggle('on', x.id === 's-' + b.dataset.s));
+  $('#baslikAlt').textContent = {gozluk: 'Gözlük', remi: 'Remi', ayar: 'Ayarlar'}[b.dataset.s];
+  $('#yazi').classList.toggle('on', b.dataset.s === 'remi');
+  if (b.dataset.s === 'remi') sohbetCiz(true);
+});
+
+function cihazCiz() {
+  const d = J(Gozluk.durum, {});
+  $('#esleDug').hidden = !!d.eslendi;
+  $('#hizli').style.display = d.eslendi ? '' : 'none';
+  const hap = $('#hap'); hap.classList.toggle('bagli', !!d.bagli);
+  $('#durumYazi').textContent = !d.eslendi ? 'Eşli değil' : (d.durum || (d.bagli ? 'Bağlı' : 'Bağlantı yok')) + (d.cevirli ? ' · çeviri: ' + d.cevirli : '');
+  const p = d.pil ?? -1; $('#pil').hidden = !(d.bagli && p >= 0);
+  if (p >= 0) { $('#pilCubuk').style.width = p + '%'; $('#pilYazi').textContent = '%' + p; }
+  $('#cihazBilgi').innerHTML = `<div class="satir"><div class="m">Yazılım<small>${esc(d.surum || '—')}</small></div></div>
+    <div class="satir"><div class="m">Pil gerilimi<small>${d.mv > 2500 ? (d.mv / 1000).toFixed(2) + ' V' : 'ölçülmüyor (isteğe bağlı bölücü takılı değil)'}</small></div></div>`;
+}
+function kurulumCiz() {
+  const i = J(Gozluk.izinler, {}), d = J(Gozluk.durum, {}); let h = '';
+  if (!d.eslendi) h += `<div class="uyari">Gözlüğü aç, sapa bir kez dokun ve <b>Gözlüğü eşle</b>’ye bas.</div>`;
+  if (!i.anahtar) h += `<div class="uyari"><b>Remi anahtarı yok.</b> Remi’de yönetici paneli → Güvenlik → yeni Kübit anahtarı al; gözlük de onu kullanır.<br><button onclick="Gozluk.remiAc()">Remi’yi aç</button></div>`;
+  if (!i.oturum) h += `<div class="uyari">Remi’nin sesi ve daha iyi Türkçe anlama için Remi uygulamasında <b>bir kez giriş yap</b>.<br><button onclick="Gozluk.remiAc()">Remi’yi aç</button></div>`;
+  if (!i.bildirim) h += `<div class="uyari">Bildirimleri okuması, mesaja cevap vermesi ve müzik kumandası için <b>bildirim erişimi</b> gerekli.<br><button onclick="Gozluk.bildirimIzni()">İzin ver</button></div>`;
+  if (!i.takvim) h += `<div class="uyari">Toplantından 10 dakika önce haber vermesi için takvim izni.<br><button onclick="Gozluk.izinIste('takvim')">İzin ver</button></div>`;
+  if (!i.konum) h += `<div class="uyari">“Neredeyim” ve hava durumu için yaklaşık konum izni.<br><button onclick="Gozluk.izinIste('konum')">İzin ver</button></div>`;
+  $('#kurulum').innerHTML = h;
+}
+function listelerCiz() {
+  const h = J(Gozluk.hatirlaticilar, []).sort((a, b) => a.zaman - b.zaman);
+  $('#hatirlaticilar').innerHTML = h.length ? h.map(o => `<div class="satir"><div class="m">${esc(o.metin)}<small>${gun(o.zaman)} · ${saat(o.zaman)}</small></div>
+    <button class="sil" onclick="Gozluk.hatirlaticiSil('${o.id}');setTimeout(listelerCiz,150)">✕</button></div>`).join('') : '<div class="bos">Kurulu hatırlatıcı yok.</div>';
+  const n = J(Gozluk.notlar, []);
+  $('#notlar').innerHTML = n.length ? n.map((o, i) => ({o, i})).reverse().map(({o, i}) => `<div class="satir"><div class="m">${esc(o.metin)}<small>${gun(o.t)} · ${saat(o.t)}</small></div>
+    <button class="sil" onclick="Gozluk.notSil(${i});listelerCiz()">✕</button></div>`).join('') : '<div class="bos">Henüz not yok.</div>';
+}
+let sonSohbet = '';
+function sohbetCiz(kaydir) {
+  const g = J(Gozluk.gecmis, []), anahtar = JSON.stringify(g.length && g[g.length - 1]);
+  if (anahtar === sonSohbet && !kaydir) return; sonSohbet = anahtar;
+  let h = '', onceki = 0;
+  for (const o of g) {
+    if (o.t - onceki > 30 * 60 * 1000) h += `<div class="zaman">${gun(o.t)} ${saat(o.t)}</div>`; onceki = o.t;
+    h += `<div class="balon ben">${esc(o.s)}</div><div class="balon remi">${esc(o.c)}</div>`;
+  }
+  $('#sohbet').innerHTML = h || '<div class="bos" style="text-align:center;padding:40px 10px">Gözlükte sapa basılı tutup konuş ya da aşağıya yaz. Konuşmalar burada görünür.</div>';
+  window.scrollTo(0, document.body.scrollHeight);
+}
+const ONERI = ['Hava nasıl?', 'Bugün takvimimde ne var?', 'Bildirimleri oku', '10 dakika sonra çayı hatırlat', 'Notlarımı oku', 'Çeviri modu İngilizce', 'Neredeyim?', 'Neler yapabilirsin?'];
+$('#oneri').innerHTML = ONERI.map(o => `<button>${o}</button>`).join('');
+$('#oneri').onclick = e => { if (e.target.tagName === 'BUTTON') { $('#soru').value = e.target.textContent; gonder(); } };
+function gonder() {
+  const m = $('#soru').value.trim(); if (!m) return;
+  const s = Gozluk.sor(m); $('#soru').value = '';
+  if (s) alert(s);
+}
+$('#soru').addEventListener('keydown', e => { if (e.key === 'Enter') gonder(); });
+
+const OZELLIK = [
+  ['bildirim_oku', 'Bildirimleri sesli oku', 'Seçtiğin uygulamalardan gelen mesajlar gözlükten okunur'],
+  ['arama_anons', 'Arayanı söyle', 'Dokunarak sessize al ya da reddet'],
+  ['takvim_anons', 'Toplantı hatırlatması', 'Etkinlikten 10 dakika önce haber verir'],
+  ['rahatsiz_etme', 'Rahatsız etme', 'Bildirimler okunmaz; hatırlatıcılar ve aramalar devam eder'],
+  ['remi_sesi', 'Remi’nin sesi', 'Kapalıysa telefonun kendi Türkçe sesi kullanılır'],
+  ['sunucu_stt', 'Remi ile konuşma tanıma', 'Kapalıysa Android’in tanıyıcısı (Android 13+)'],
+  ['pil_uyari', 'Düşük pil uyarısı', 'Gözlük pili %15’e inince söyler'],
+  ['unutma', 'Unutma uyarısı', 'Bağlantı uzun süre sonra koparsa telefona bildirim'],
+];
+const EYLEM = [['tekrar', 'Son cevabı tekrarla'], ['dinle', 'Dinle (dokun-konuş)'], ['muzik', 'Müzik oynat/durdur'], ['ozet', 'Saat, pil ve sıradaki etkinlik'], ['bildirim', 'Son bildirimleri oku'], ['yok', 'Hiçbir şey']];
+function ayarCiz() {
+  const a = J(Gozluk.ayarlar, {});
+  $('#ozellikler').innerHTML = OZELLIK.map(([k, ad, alt]) => `<div class="satir"><div class="m">${ad}<small>${alt}</small></div>
+    <label class="anah"><input type="checkbox" ${a[k] ? 'checked' : ''} onchange="Gozluk.anahtar('${k}',this.checked)"><span></span></label></div>`).join('');
+  $('#dokunmalar').innerHTML = [['dokun1', 'Bir dokunuş'], ['dokun2', 'İki dokunuş'], ['dokun3', 'Üç dokunuş']].map(([k, ad]) => `<div class="satir"><div class="m">${ad}</div>
+    <select onchange="Gozluk.secim('${k}',this.value)">${EYLEM.map(([v, t]) => `<option value="${v}" ${a[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('');
+  const ses = $('#ses'), mik = $('#mik'), hiz = $('#hiz');
+  ses.value = a.ses; mik.value = a.mik; hiz.value = a.hiz;
+  const yaz = () => { $('#sesDeger').textContent = '%' + ses.value; $('#mikDeger').textContent = ['çok düşük', 'düşük', 'normal', 'yüksek', 'çok yüksek'][mik.value]; $('#hizDeger').textContent = (+hiz.value).toFixed(2) + '×'; };
+  yaz(); ses.oninput = mik.oninput = hiz.oninput = yaz;
+  ses.onchange = () => Gozluk.ses(+ses.value); mik.onchange = () => Gozluk.mik(+mik.value); hiz.onchange = () => Gozluk.hiz(+hiz.value);
+  const u = J(Gozluk.uygulamalar, []);
+  $('#uygulamalar').innerHTML = u.length ? u.map(o => `<div class="satir"><div class="m">${esc(o.ad)}</div>
+    <label class="anah"><input type="checkbox" ${o.secili ? 'checked' : ''} onchange="Gozluk.uygulamaSec('${o.paket}',this.checked)"><span></span></label></div>`).join('') : '<div class="bos">Desteklenen mesaj uygulaması bulunamadı.</div>';
+}
+window.guncelle = () => { cihazCiz(); listelerCiz(); if ($('#s-remi').classList.contains('on')) sohbetCiz(false); };
+cihazCiz(); kurulumCiz(); listelerCiz(); ayarCiz();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { kurulumCiz(); guncelle(); } });
+setInterval(cihazCiz, 4000);
+</script>
+</body></html>

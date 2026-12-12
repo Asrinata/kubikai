@@ -57,6 +57,13 @@ istenir: bilgisayardaki giriş ekranında "Cube Connect"e basınca birbirine ba�
 telefonda Profil → Cube Connect ile okutunca bilgisayar parolasız giriş yapar (kod 2 dakika geçerli, tek kullanımlık).
 Görüntü telefonda işlenir, sunucuya yalnız okunan sayı gider.
 
+## Remi Gözlük
+
+Ekransız akıllı gözlük için yazılım ve donanım. Telefonda **Remi Gözlük** simgesiyle açılır
+(ya da sitede `KubikApp.gozlukAc()`). Eşleştirme, dokunma hareketleri, bildirim okuma, hatırlatıcılar,
+notlar, çeviri modu ve Remi sohbet geçmişi buradan yönetilir. Gözlük yazılımı ve bağlantılar için
+[`gozluk/README.md`](gozluk/README.md) dosyasına bak.
+
 ## API
 
 Max+ ve üstü planlarda Profil → API platformu'ndan anahtar alınır. Tek dosyalık Python kütüphanesi:

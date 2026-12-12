@@ -31,6 +31,21 @@
     <queries>
         <package android:name="com.whatsapp" />
         <package android:name="com.whatsapp.w4b" />
+        <!-- Remi Gözlük: hangi mesaj uygulamalarının okunacağı listesi -->
+        <package android:name="org.telegram.messenger" />
+        <package android:name="com.google.android.apps.messaging" />
+        <package android:name="com.samsung.android.messaging" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.discord" />
+        <package android:name="com.google.android.gm" />
+        <package android:name="com.microsoft.teams" />
+        <package android:name="com.Slack" />
+        <package android:name="com.google.android.calendar" />
+        <package android:name="com.snapchat.android" />
+        <package android:name="com.twitter.android" />
+        <!-- gözlükten gelen sesi yazıya çevirme ve seslendirme -->
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     </queries>
 
     <application
@@ -70,6 +85,15 @@
         <activity android:name=".KubitKamera" android:exported="false" android:label="Kübit kamera" android:screenOrientation="portrait"
             android:taskAffinity="com.asrin.kubik.kamera" android:excludeFromRecents="true" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
         <service android:name=".KubitServis" android:exported="false" android:foregroundServiceType="connectedDevice" />
+        <!-- Remi Gözlük: ekransız akıllı gözlük (ayrı simge). Ses Bluetooth'tan gelir, telefonun mikrofonu kullanılmaz. -->
+        <activity android:name=".GozlukAyar" android:exported="true" android:label="Remi Gözlük" android:taskAffinity="com.asrin.kubik.gozluk"
+            android:icon="@mipmap/ic_gozluk" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service android:name=".GozlukServis" android:exported="false" android:foregroundServiceType="connectedDevice" />
         <service android:name=".KubitBildirim" android:exported="true" android:label="Kübit anahtarlığı"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>

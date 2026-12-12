@@ -58,6 +58,8 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Kopru(), "KubikApp");   // yalnız Kübik sitesi yüklenir (dış linkler tarayıcıda açılır)
         web.setBackgroundColor(Color.parseColor("#f8f7f3"));
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView v, String adres) { oturumKaydet(); }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest istek) {
                 Uri adres = istek.getUrl();
@@ -87,7 +89,7 @@ public class MainActivity extends Activity {
         });
         Uri gelen = getIntent().getData();
         web.loadUrl(gelen != null ? gelen.toString() : SITE);
-        if (eksikIzinler().isEmpty()) KubitServis.baslat(this);
+        if (eksikIzinler().isEmpty()) { KubitServis.baslat(this); GozlukServis.baslat(this); }
         ekIzinler();
     }
 
@@ -95,6 +97,23 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         konumKaydet();
+    }
+
+    @Override
+    protected void onPause() {
+        oturumKaydet();
+        super.onPause();
+    }
+
+    /** Remi Gözlük, Remi'nin sesini ve konuşma tanımasını bu oturumla kullanır (yalnız Remi sunucusuna gider, telefonda kalır). */
+    private void oturumKaydet() {
+        if (web == null) return;
+        web.evaluateJavascript("(function(){try{return localStorage.getItem('kubik.token')}catch(e){return null}})()", v -> {
+            android.content.SharedPreferences.Editor e = getSharedPreferences(GozlukServis.AYARLAR, MODE_PRIVATE).edit();
+            String t = v == null || "null".equals(v) ? null : v.replaceAll("^\"|\"$", "");
+            if (t == null || t.isEmpty()) e.remove(GozlukServis.OTURUM); else e.putString(GozlukServis.OTURUM, t);
+            e.apply();
+        });
     }
 
     /** Kübit'in hava durumu için son bilinen yaklaşık konum (arka planda konum izni istemeden). */
@@ -122,6 +141,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void kubitBildirimIzni() {   // bildirimler ve müzik kumandası için sistem ayarı
             runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
         }
+        @JavascriptInterface public void gozlukAc() { runOnUiThread(() -> startActivity(new Intent(MainActivity.this, GozlukAyar.class))); }
         @JavascriptInterface public boolean kubitEsli() { return getSharedPreferences(KubitServis.AYARLAR, MODE_PRIVATE).getString(KubitServis.ADRES, null) != null; }
     }
 

@@ -16,12 +16,14 @@ public class KubitBildirim extends NotificationListenerService {
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
         KubitServis servis = KubitServis.aktif;
+        GozlukServis gozluk = GozlukServis.aktif;
         Notification n = sbn.getNotification();
-        if (servis == null || getPackageName().equals(sbn.getPackageName())) return;
+        if ((servis == null && gozluk == null) || getPackageName().equals(sbn.getPackageName())) return;
         boolean arama = Notification.CATEGORY_CALL.equals(n.category);
-        if (arama) {                                  // gelen arama: Kübit'te tam ekran, sol tuş reddeder
+        if (arama) {                                  // gelen arama: Kübit'te tam ekran, sol tuş reddeder; gözlük arayanı söyler
             CharSequence kim = n.extras.getCharSequence(Notification.EXTRA_TITLE);
-            servis.aramaGeldi(n, kim == null ? "" : kim.toString());
+            if (servis != null) servis.aramaGeldi(n, kim == null ? "" : kim.toString());
+            if (gozluk != null) gozluk.aramaGeldi(n, kim == null ? "" : kim.toString());
             return;
         }
         if (!arama && (sbn.isOngoing() || (n.flags & Notification.FLAG_GROUP_SUMMARY) != 0)) return;   // müzik, indirme, özet bildirimleri değil
@@ -34,12 +36,15 @@ public class KubitBildirim extends NotificationListenerService {
             ApplicationInfo ai = pm.getApplicationInfo(uygulama, 0);
             uygulama = String.valueOf(pm.getApplicationLabel(ai));
         } catch (PackageManager.NameNotFoundException ignored) { }
-        servis.bildirimGonder(uygulama, baslik == null ? "" : baslik.toString(), metin == null ? "" : metin.toString());
+        if (servis != null) servis.bildirimGonder(uygulama, baslik == null ? "" : baslik.toString(), metin == null ? "" : metin.toString());
+        if (gozluk != null) gozluk.bildirimGeldi(sbn, uygulama, baslik == null ? "" : baslik.toString(), metin == null ? "" : metin.toString());
     }
 
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn) {
         KubitServis servis = KubitServis.aktif;
-        if (servis != null && Notification.CATEGORY_CALL.equals(sbn.getNotification().category)) servis.aramaBitti();
+        boolean arama = Notification.CATEGORY_CALL.equals(sbn.getNotification().category);
+        if (servis != null && arama) servis.aramaBitti();
+        if (GozlukServis.aktif != null && arama) GozlukServis.aktif.aramaBitti();
     }
 }
