@@ -245,7 +245,7 @@ public class GozlukAyar extends Activity {
                 for (String k : new String[]{"bildirim_oku", "arama_anons", "takvim_anons", "unutma", "pil_uyari", "remi_sesi", "sunucu_stt"}) j.put(k, a.getBoolean(k, true));
                 for (String k : new String[]{"sabah_ozeti", "tel_pil_uyari", "baglam"}) j.put(k, a.getBoolean(k, true));
                 j.put("rahatsiz_etme", a.getBoolean("rahatsiz_etme", false)).put("mola_hatirlat", a.getBoolean("mola_hatirlat", false));
-                j.put("acil_kisi", a.getString("acil_kisi", ""));
+                j.put("acil_kisi", a.getString("acil_kisi", "")).put("acil_sms", a.getBoolean("acil_sms", true)).put("acil_ara", a.getBoolean("acil_ara", true));
                 j.put("dokun1", a.getString("dokun1", "tekrar")).put("dokun2", a.getString("dokun2", "muzik")).put("dokun3", a.getString("dokun3", "ozet"));
                 j.put("ses", a.getInt("ses", 80)).put("mik", a.getInt("mik", 2)).put("hiz", a.getFloat("hiz", 1.05f));
             } catch (Exception ignored) { }
@@ -294,7 +294,9 @@ public class GozlukAyar extends Activity {
                 j.put("konum", izinVar(android.Manifest.permission.ACCESS_COARSE_LOCATION));
                 j.put("kesin_konum", izinVar(android.Manifest.permission.ACCESS_FINE_LOCATION));
                 j.put("mikrofon", izinVar(android.Manifest.permission.RECORD_AUDIO));
-                j.put("rehber", izinVar(android.Manifest.permission.READ_CONTACTS) && izinVar(android.Manifest.permission.CALL_PHONE) && izinVar(android.Manifest.permission.SEND_SMS));
+                j.put("rehber", izinVar(android.Manifest.permission.READ_CONTACTS));
+                j.put("arama", izinVar(android.Manifest.permission.CALL_PHONE));
+                j.put("sms", izinVar(android.Manifest.permission.SEND_SMS));
                 j.put("aramalar", izinVar(android.Manifest.permission.READ_CALL_LOG));
                 j.put("adim", Build.VERSION.SDK_INT < 29 || izinVar(android.Manifest.permission.ACTIVITY_RECOGNITION));
                 j.put("anahtar", getSharedPreferences(KubitServis.AYARLAR, MODE_PRIVATE).getString(KubitServis.ANAHTAR, null) != null);
@@ -308,7 +310,11 @@ public class GozlukAyar extends Activity {
             switch (ne) {
                 case "takvim": izin = new String[]{android.Manifest.permission.READ_CALENDAR}; break;
                 case "mikrofon": izin = new String[]{android.Manifest.permission.RECORD_AUDIO}; break;
-                case "rehber": izin = new String[]{android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.CALL_PHONE, android.Manifest.permission.SEND_SMS}; break;
+                case "rehber": izin = new String[]{android.Manifest.permission.READ_CONTACTS}; break;
+                case "arama": izin = new String[]{android.Manifest.permission.CALL_PHONE}; break;
+                case "sms": izin = new String[]{android.Manifest.permission.SEND_SMS}; break;
+                case "acil": izin = new String[]{android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.CALL_PHONE, android.Manifest.permission.SEND_SMS,
+                        android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}; break;
                 case "aramalar": izin = new String[]{android.Manifest.permission.READ_CALL_LOG}; break;
                 case "adim": izin = Build.VERSION.SDK_INT >= 29 ? new String[]{android.Manifest.permission.ACTIVITY_RECOGNITION} : new String[0]; break;
                 default: izin = new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION};
@@ -370,9 +376,20 @@ public class GozlukAyar extends Activity {
             Set<String> k = ayar().getStringSet(GozlukServis.KAPALI, null);
             Set<String> yeni = new HashSet<>(); if (k != null) yeni.addAll(k);
             if (ac) yeni.remove(Integer.toString(no)); else yeni.add(Integer.toString(no));
-            ayar().edit().putStringSet(GozlukServis.KAPALI, yeni).apply();
+            ayar().edit().putStringSet(GozlukServis.KAPALI, yeni).commit();
+            GozlukServis sv = GozlukServis.aktif; if (sv != null) runOnUiThread(() -> sv.ozellikDegisti(no));
         }
         @JavascriptInterface public void testAc(boolean ac) { runOnUiThread(() -> testAyarla(ac)); }
+        /** Verilmiş izin uygulamadan geri alınamaz: Android'in izin ekranını açar. */
+        @JavascriptInterface public void izinAyarAc(String ne) {
+            runOnUiThread(() -> {
+                try {
+                    if ("bildirim".equals(ne)) startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                    else startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", getPackageName(), null)));
+                } catch (Exception ignored) { }
+                Toast.makeText(GozlukAyar.this, "bildirim".equals(ne) ? "Remi'nin bildirim erişimini kapat" : "İzinler'e gir ve kapatmak istediğini \"İzin verme\" yap", Toast.LENGTH_LONG).show();
+            });
+        }
         @JavascriptInterface public void remiAc() { runOnUiThread(() -> startActivity(new Intent(GozlukAyar.this, MainActivity.class))); }
 
         @JavascriptInterface public String uygulamalar() {

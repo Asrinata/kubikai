@@ -226,6 +226,7 @@ public class GozlukServis extends Service {
     }
     private void yenidenDene() {
         ana.removeCallbacks(yenidenBaglan);
+        if (!ozAcik(76)) { durum("Bağlantı yok · yeniden bağlanma kapalı"); return; }
         ana.postDelayed(yenidenBaglan, bekleme);
         bekleme = Math.min(bekleme * 2, 20_000);
     }
@@ -258,7 +259,7 @@ public class GozlukServis extends Service {
                 try { g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH); } catch (SecurityException ignored) { }
                 abone(kontrolKar); abone(sesUpKar);
                 bagli = true; bagliZaman = System.currentTimeMillis(); bekleme = 3000;
-                yaz("SES:" + ayar().getInt("ses", 80)); yaz("MIK:" + ayar().getInt("mik", 2)); yaz("DURUM");
+                yaz("SES:" + ayar().getInt("ses", 80)); yaz("MIK:" + mikDegeri()); yaz("UYKU:" + (ozAcik(77) ? 1 : 0)); yaz("DURUM");
                 durum("Bağlı");
             });
         }
@@ -319,6 +320,7 @@ public class GozlukServis extends Service {
     // ======================================================================== gözlükten gelenler
     private void satirGeldi(String s) {
         if (s.equals("KAYIT:BASLA")) {
+            if (!ozAcik(1) && !kayitTelefondan) { kayit = null; yaz("DINLEME"); konus("Basılı tut konuş kapalı. Uygulamadan açabilirsin."); return; }
             sustur(false);
             kayit = new ByteArrayOutputStream(); sessizPaket = sesliPaket = 0;
             durum("Dinliyor…");
@@ -367,7 +369,7 @@ public class GozlukServis extends Service {
         if (onayIs != null && System.currentTimeMillis() < onaySonu && "2".equals(n)) { Runnable r = onayIs; onayIs = null; r.run(); return; }
         if (zil != null) { zilDurdur(); return; }
         if (caliyor && "1".equals(n) && ozAcik(9)) { sustur(true); return; }
-        String eylem = ayar().getString("dokun" + n, "1".equals(n) ? "tekrar" : "2".equals(n) ? "muzik" : "ozet");
+        String eylem = !ozAcik(78) ? ("1".equals(n) ? "tekrar" : "2".equals(n) ? "muzik" : "ozet") : ayar().getString("dokun" + n, "1".equals(n) ? "tekrar" : "2".equals(n) ? "muzik" : "ozet");
         switch (eylem) {
             case "dinle": if (ozAcik(10)) dinle(); break;
             case "tekrar": if (ozAcik(7)) konus(sonCevap.isEmpty() ? "Henüz bir şey sormadın. Konuşmak için sapa basılı tut." : sonCevap); break;
@@ -701,7 +703,7 @@ public class GozlukServis extends Service {
         ana.post(() -> {
             bildirimler.addLast(b); while (bildirimler.size() > 10) bildirimler.pollFirst();
             if (!bagli || !acik("bildirim_oku", true) || acik("rahatsiz_etme", false) || aramaVar) return;
-            Set<String> izinli = ayar().getStringSet("okunan_uygulamalar", MESAJ_UYGULAMALARI);
+            Set<String> izinli = ozAcik(87) ? ayar().getStringSet("okunan_uygulamalar", MESAJ_UYGULAMALARI) : MESAJ_UYGULAMALARI;
             if (!izinli.contains(b.paket)) return;
             String s = uygulama + ", " + kim + ": " + kirp(metin, 220);
             if (caliyor || kayit != null) { if (bekleyenKonusma.size() < 3) bekleyenKonusma.add(s); } else konus(s);
@@ -868,7 +870,7 @@ public class GozlukServis extends Service {
         File f = new File(getCacheDir(), "remi_tts.wav");
         String id = "g" + benim;
         tts.setLanguage(dil == null ? TR : dil);
-        tts.setSpeechRate(ayar().getFloat("hiz", 1.05f));
+        tts.setSpeechRate(ozAcik(80) ? ayar().getFloat("hiz", 1.05f) : 1.0f);
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String u) { }
             @Override public void onDone(String u) {
@@ -1045,7 +1047,14 @@ public class GozlukServis extends Service {
         if (t != null) { try { t.stop(); } catch (Exception ignored) { } t.release(); }
     }
     void kapatGozluk() { if (bagli) yaz("KAPAN"); }
-    void mikAyarla(int v) { ayar().edit().putInt("mik", v).apply(); yaz("MIK:" + v); }
+    void mikAyarla(int v) { ayar().edit().putInt("mik", v).apply(); yaz("MIK:" + mikDegeri()); }
+    int mikDegeri() { return ozAcik(79) ? ayar().getInt("mik", 2) : 2; }      // 79 kapalı: varsayılan hassasiyet
+    /** Uygulamada bir özellik değişince gözlüğe gidecek ayarlar. */
+    void ozellikDegisti(int no) {
+        if (no == 77) yaz("UYKU:" + (ozAcik(77) ? 1 : 0));
+        else if (no == 79) yaz("MIK:" + mikDegeri());
+        else if (no == 76 && ozAcik(76) && !bagli) baglan();
+    }
     void sesAyarlaDisaridan(int v) { sesAyarla(v); }
     void hatirlaticiSil(long id) {
         try {

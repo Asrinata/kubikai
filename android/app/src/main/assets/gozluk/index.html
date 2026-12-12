@@ -158,6 +158,8 @@ body.yaziKapali .yazi,body.yaziKapali #oneri{display:none!important}
 body.pilKapali #pil{display:none!important}
 body.bulKapali #hizli .dug:nth-child(3){display:none!important}
 body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
+body.dokunKapali .dokunBlok,body.mikKapali .mikSatir,body.hizKapali .hizSatir,body.silKapali #gecmisSil,body.uygKapali .uygBlok,body.acilKapali .acilBolum{display:none!important}
+#gecmisSil{display:block;margin:0 auto 10px;border:0;background:none;color:var(--gl);font:13px system-ui}
 .veya{display:flex;align-items:center;gap:12px;color:var(--gl);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:16px 0 4px}
 .veya::before,.veya::after{content:"";flex:1;height:1px;background:#e6e6ea}
 .google{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #dadce0}
@@ -235,6 +237,7 @@ body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
 <!-- ======================= REMİ ======================= -->
 <section class="sayfa" id="s-remi">
   <div class="oneri" id="oneri"></div>
+  <button id="gecmisSil" onclick="if(confirm('Konuşma geçmişi silinsin mi?')){Gozluk.gecmisSil();sonSohbet='x';sohbetCiz(true)}">Geçmişi sil</button>
   <div class="sohbet" id="sohbet"></div>
 </section>
 
@@ -253,17 +256,23 @@ body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
   </div>
   <h2>Özellikler</h2>
   <div class="liste" id="ozellikler"></div>
-  <h2>Dokunma hareketleri</h2>
-  <div class="liste" id="dokunmalar"></div>
-  <p class="ipucu">Basılı tutmak her zaman konuşmak içindir. Remi konuşurken tek dokunuş onu susturur.</p>
+  <h2 class="dokunBlok">Dokunma hareketleri</h2>
+  <div class="liste dokunBlok" id="dokunmalar"></div>
+  <p class="ipucu dokunBlok">Basılı tutmak her zaman konuşmak içindir. Remi konuşurken tek dokunuş onu susturur.</p>
   <h2>Ses</h2>
   <div class="liste">
     <div class="satir"><div class="m">Hoparlör<small id="sesDeger"></small><input type="range" min="10" max="100" step="5" id="ses"></div></div>
-    <div class="satir"><div class="m">Mikrofon hassasiyeti<small id="mikDeger"></small><input type="range" min="0" max="4" step="1" id="mik"></div></div>
-    <div class="satir"><div class="m">Konuşma hızı<small id="hizDeger"></small><input type="range" min="0.7" max="1.6" step="0.05" id="hiz"></div></div>
+    <div class="satir mikSatir"><div class="m">Mikrofon hassasiyeti<small id="mikDeger"></small><input type="range" min="0" max="4" step="1" id="mik"></div></div>
+    <div class="satir hizSatir"><div class="m">Konuşma hızı<small id="hizDeger"></small><input type="range" min="0.7" max="1.6" step="0.05" id="hiz"></div></div>
   </div>
-  <h2>Acil durum kişisi</h2>
-  <div class="liste"><div class="satir"><div class="m">“Acil durum” deyince konumunu SMS ile gönderip arar<input class="acil" id="acil" placeholder="Rehberdeki ad ya da numara"></div></div></div>
+  <h2 class="acilBolum">Acil durum</h2>
+  <div class="liste acilBolum" id="acilBlok">
+    <div class="satir"><div class="m">Acil durum kişisi<small>Gözlüğe “acil durum” deyip iki kez dokununca</small><input class="acil" id="acil" placeholder="Rehberdeki ad ya da numara"></div></div>
+    <div class="satir"><div class="m">Konumu SMS ile gönder<small>Kişiye harita bağlantılı konum mesajı</small></div><label class="anah"><input type="checkbox" id="acilSms" onchange="Gozluk.anahtar('acil_sms',this.checked);acilCiz()"><span></span></label></div>
+    <div class="satir"><div class="m">Kişiyi ara<small>Mesajdan sonra telefon kişiyi arar</small></div><label class="anah"><input type="checkbox" id="acilAra" onchange="Gozluk.anahtar('acil_ara',this.checked);acilCiz()"><span></span></label></div>
+    <div class="satir" id="acilIzin"></div>
+  </div>
+  <p class="ipucu acilBolum">Acil durum, SMS ve aramadan ayrı çalışır: “Ali’ye mesaj at”ı kapatsan da acil durum çalışır.</p>
   <h2>Gizlilik</h2>
   <details class="kart yardim kvkk" id="kvkk"><summary>KVKK aydınlatma metni</summary>
     <p>Remi Gözlük kişisel bir projedir. Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında gözlük uygulamasının hangi verileri neden işlediğini anlatır.<br>
@@ -283,8 +292,8 @@ body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
   </details>
   <h2>İzinler</h2>
   <div class="liste" id="izinler"></div>
-  <h2>Okunacak bildirimler</h2>
-  <div class="liste" id="uygulamalar"></div>
+  <h2 class="uygBlok">Okunacak bildirimler</h2>
+  <div class="liste uygBlok" id="uygulamalar"></div>
   <h2>Cihaz</h2>
   <div class="liste" id="cihazBilgi"></div>
   <button class="ana ikincil" onclick="Gozluk.esle()">Başka gözlük eşle</button>
@@ -357,8 +366,8 @@ function ozellikAc() { sekme('ozellik'); ozellikCiz(); }
 // özellik numarası -> Ayarlar'daki anahtar (ikisi aynı şeyi açar/kapatır)
 const OZ_AYAR = {2: 'remi_sesi', 3: 'baglam', 31: 'takvim_anons', 33: 'sabah_ozeti', 35: 'mola_hatirlat', 47: 'bildirim_oku', 49: 'arama_anons', 67: 'tel_pil_uyari', 73: 'pil_uyari', 75: 'unutma'};
 // gözlüğün temeli: kapatılırsa gözlük çalışmaz ya da donanımda sabit
-const OZ_TEMEL = {1: 'Gözlüğün ana işlevi', 76: 'Gözlük yazılımında sabit', 77: 'Gözlük yazılımında sabit', 78: 'Ayarlar’dan değiştirilir', 79: 'Ayarlar’dan değiştirilir',
-  80: 'Ayarlar’dan değiştirilir', 85: 'Gizlilik için hep açık', 86: 'Remi sekmesinden yapılır', 87: 'Ayarlar’dan seçilir', 88: 'Gizlilik için hep açık'};
+// kapatılamayanlar: ses zaten hiç kaydedilmiyor; kayıt ışığı çevredekiler için gizlilik uyarısı
+const OZ_TEMEL = {85: 'Ses hiç kaydedilmez; kapatılacak bir şey yok', 88: 'Çevrendekiler dinlendiğini bilsin diye hep açık'};
 function ozAcikMi(no) {
   if (OZ_AYAR[no]) { const a = J(Gozluk.ayarlar, {}); return !!a[OZ_AYAR[no]]; }
   return !J(Gozluk.kapaliOzellikler, []).includes(String(no));
@@ -379,6 +388,7 @@ function ozUygula() {
   document.body.classList.toggle('yaziKapali', k.has('5'));
   document.body.classList.toggle('pilKapali', k.has('72'));
   document.body.classList.toggle('bulKapali', k.has('74'));
+  for (const [no, sinif] of [[78, 'dokunKapali'], [79, 'mikKapali'], [80, 'hizKapali'], [86, 'silKapali'], [87, 'uygKapali'], [56, 'acilKapali']]) document.body.classList.toggle(sinif, k.has(String(no)));
 }
 function ozellikCiz() {
   const say = {hepsi: OZELLIKLER.length}; OZELLIKLER.forEach(o => say[o[2]] = (say[o[2]] || 0) + 1);
@@ -544,7 +554,8 @@ function ayarCiz() {
   const yaz = () => { $('#sesDeger').textContent = '%' + ses.value; $('#mikDeger').textContent = ['çok düşük', 'düşük', 'normal', 'yüksek', 'çok yüksek'][mik.value]; $('#hizDeger').textContent = (+hiz.value).toFixed(2) + '×'; };
   yaz(); ses.oninput = mik.oninput = hiz.oninput = yaz;
   ses.onchange = () => Gozluk.ses(+ses.value); mik.onchange = () => Gozluk.mik(+mik.value); hiz.onchange = () => Gozluk.hiz(+hiz.value);
-  const acil = $('#acil'); acil.value = a.acil_kisi || ''; acil.onchange = () => Gozluk.secim('acil_kisi', acil.value);
+  const acil = $('#acil'); acil.value = a.acil_kisi || ''; acil.onchange = () => { Gozluk.secim('acil_kisi', acil.value); setTimeout(acilCiz, 100); };
+  acilCiz();
   izinCiz();
   const u = J(Gozluk.uygulamalar, []);
   $('#uygulamalar').innerHTML = u.length ? u.map(o => `<div class="satir"><div class="m">${esc(o.ad)}</div>
@@ -552,13 +563,25 @@ function ayarCiz() {
 }
 const IZINLER = [['bildirim', 'Bildirim erişimi', 'Bildirim okuma, cevap, müzik kumandası'], ['mikrofon', 'Mikrofon', 'Deneme gözlüğü telefonun mikrofonunu kullanır'],
   ['konum', 'Konum', 'Hava, neredeyim'], ['kesin_konum', 'Kesin konum', 'Park yeri ve arabam nerede'], ['takvim', 'Takvim', 'Günün programı ve toplantı hatırlatması'],
-  ['rehber', 'Rehber, arama ve SMS', '“Annemi ara”, “Ali’ye mesaj at”, acil durum'], ['aramalar', 'Arama geçmişi', '“Kim aradı”'], ['adim', 'Fiziksel etkinlik', 'Adım sayısı']];
+  ['rehber', 'Rehber', 'Kişileri adıyla bulmak için'], ['arama', 'Telefon araması', '“Annemi ara”, acil durumda arama'], ['sms', 'SMS gönderme', '“Ali’ye mesaj at”, acil durumda konum'],
+  ['aramalar', 'Arama geçmişi', '“Kim aradı”'], ['adim', 'Fiziksel etkinlik', 'Adım sayısı']];
 function izinCiz() {
   const i = J(Gozluk.izinler, {});
   $('#izinler').innerHTML = IZINLER.map(([k, ad, alt]) => `<div class="satir"><div class="m">${ad}<small>${alt}</small></div>${i[k]
-    ? '<span class="etiket e-var">Açık</span>' : `<button class="etiket e-yeni" style="border:0" onclick="${k === 'bildirim' ? 'Gozluk.bildirimIzni()' : `Gozluk.izinIste('${k === 'kesin_konum' ? 'konum' : k}')`}">İzin ver</button>`}</div>`).join('');
+    ? `<button class="etiket e-var" style="border:0" title="Kapatmak için dokun" onclick="Gozluk.izinAyarAc('${k}')">Açık</button>` : `<button class="etiket e-yeni" style="border:0" onclick="${k === 'bildirim' ? 'Gozluk.bildirimIzni()' : `Gozluk.izinIste('${k === 'kesin_konum' ? 'konum' : k}')`}">İzin ver</button>`}</div>`).join('');
 }
-window.izinYenile = () => { izinCiz(); kurulumCiz(); };
+function acilCiz() {
+  const a = J(Gozluk.ayarlar, {}), i = J(Gozluk.izinler, {});
+  $('#acilSms').checked = a.acil_sms !== false; $('#acilAra').checked = a.acil_ara !== false;
+  const eksik = [];
+  if (!i.rehber && a.acil_kisi && !/^[+\d][\d ()-]{5,}$/.test(a.acil_kisi)) eksik.push('rehber');
+  if ($('#acilSms').checked && !i.sms) eksik.push('SMS');
+  if ($('#acilSms').checked && !i.konum) eksik.push('konum');
+  if ($('#acilAra').checked && !i.arama) eksik.push('arama');
+  $('#acilIzin').hidden = !eksik.length;
+  $('#acilIzin').innerHTML = `<div class="m">İzin eksik<small>${eksik.join(', ')}</small></div><button class="etiket e-yeni" style="border:0" onclick="Gozluk.izinIste('acil')">İzin ver</button>`;
+}
+window.izinYenile = () => { izinCiz(); kurulumCiz(); acilCiz(); };
 window.guncelle = () => { cihazCiz(); listelerCiz(); $('#testAnah').checked = !!J(Gozluk.hesap, {}).test; if ($('#s-remi').classList.contains('on')) sohbetCiz(false); };
 cihazCiz(); kurulumCiz(); listelerCiz(); ayarCiz(); hesapGuncelle(); ozUygula();
 (() => { const h = J(Gozluk.hesap, {}); let gec = null; try { gec = localStorage.getItem('girisGecildi'); } catch (e) {} if (!h.oturum && !gec) girisAc(); })();

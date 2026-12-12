@@ -46,6 +46,7 @@ NimBLEServer *sunucu;
 NimBLECharacteristic *kontrolKar, *sesUpKar, *sesDnKar;
 volatile bool bagli = false;
 uint16_t baglantiNo = 0xFFFF;
+bool uykuAcik = true;                              // uygulamadan kapatılabilir (UYKU:0)
 int sesSeviye = 80, mikKazanc = 2;                 // 0..100 ; mikrofon kazancı 0..4 (her adım ×2)
 uint32_t sonEtkinlik = 0;
 
@@ -249,6 +250,7 @@ void komutIsle(String s) {
   else if (s == "DUR") { if (kip == CALMA) { portENTER_CRITICAL(&kilit); okuI = yazI; portEXIT_CRITICAL(&kilit); akisBitti = true; } }
   else if (s.startsWith("BIP:")) bip(constrain(s.substring(4).toInt(), 1, 5));
   else if (s.startsWith("SES:")) { sesSeviye = constrain(s.substring(4).toInt(), 0, 100); tercih.putInt("ses", sesSeviye); }
+  else if (s.startsWith("UYKU:")) { uykuAcik = s.substring(5).toInt() != 0; tercih.putBool("uyku", uykuAcik); }
   else if (s.startsWith("MIK:")) { mikKazanc = constrain(s.substring(4).toInt(), 0, 4); tercih.putInt("mik", mikKazanc); }
   else if (s == "DINLE") kayitBaslat();
   else if (s == "DINLEME") kayitBitir("TELEFON");
@@ -286,7 +288,7 @@ void setup() {
   pinMode(DOKUN, INPUT);
   analogReadResolution(12);
   tercih.begin("remi", false);
-  sesSeviye = tercih.getInt("ses", 80); mikKazanc = tercih.getInt("mik", 2);
+  sesSeviye = tercih.getInt("ses", 80); mikKazanc = tercih.getInt("mik", 2); uykuAcik = tercih.getBool("uyku", true);
 
   NimBLEDevice::init("Remi Gozluk");
   NimBLEDevice::setMTU(247);
@@ -320,5 +322,5 @@ void loop() {
   else delay(10);
   if (bagli && millis() - sonDurum > 60000) { sonDurum = millis(); durumGonder(); }
   if (kip != BOS || bagli) sonEtkinlik = millis();
-  if (!bagli && kip == BOS && millis() - sonEtkinlik > UYKU_MS) uyu();   // 10 dk bağlantısız: uyu, dokununca uyanır
+  if (uykuAcik && !bagli && kip == BOS && millis() - sonEtkinlik > UYKU_MS) uyu();   // 10 dk bağlantısız: uyu, dokununca uyanır
 }

@@ -604,17 +604,24 @@ final class Yetenekler {
         if (kisi.isEmpty()) return "Acil durum kişisi ayarlı değil. Remi Gözlük uygulamasında Ayarlar'dan ekle. Gerekirse 112'yi ara de.";
         String[] k = kisi.matches("[+\\d][\\d ()-]{5,}") ? new String[]{kisi, kisi} : kisiBul(kisi.toLowerCase(TR));
         if (k == null) return "Acil durum kişisini rehberde bulamadım.";
-        s.onayla(() -> tazeKonum(l -> {
-            String metin = "ACİL: Remi Gözlük'ten yardım istendi." + (l == null ? "" : " Konum: https://maps.google.com/?q=" + l.getLatitude() + "," + l.getLongitude());
-            boolean gitti = izinli(android.Manifest.permission.SEND_SMS) && smsGonder(k[1], metin);
-            s.konus((gitti ? "Konumun " + k[0] + " kişisine gönderildi. " : "") + "Şimdi arıyorum.");
-            s.ana.postDelayed(() -> {
+        boolean smsAcik = s.acik("acil_sms", true), araAcik = s.acik("acil_ara", true);
+        if (!smsAcik && !araAcik) return "Acil durumda ne yapacağım kapalı. Remi Gözlük'te Ayarlar, Acil durum bölümünden konum gönderme ya da aramayı aç. Gerekirse 112'yi ara de.";
+        s.onayla(() -> {
+            Runnable arama = () -> {
+                if (!araAcik) return;
                 try { s.startActivity(new Intent(izinli(android.Manifest.permission.CALL_PHONE) ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(k[1]))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
                 catch (Exception ignored) { }
-            }, 3500);
-        }), 15_000);
+            };
+            if (!smsAcik) { s.konus("Şimdi " + k[0] + " kişisini arıyorum."); s.ana.postDelayed(arama, 2500); return; }
+            tazeKonum(l -> {
+                String metin = "ACİL: Remi Gözlük'ten yardım istendi." + (l == null ? "" : " Konum: https://maps.google.com/?q=" + l.getLatitude() + "," + l.getLongitude());
+                boolean gitti = izinli(android.Manifest.permission.SEND_SMS) && smsGonder(k[1], metin);
+                s.konus((gitti ? "Konumun " + k[0] + " kişisine gönderildi." : "Konum mesajı gönderilemedi, SMS izni yok.") + (araAcik ? " Şimdi arıyorum." : ""));
+                s.ana.postDelayed(arama, 3500);
+            });
+        }, 15_000);
         s.yaz("BIP:4");
-        return "Acil durum. " + k[0] + " kişisine konumunu gönderip arayacağım. Onaylamak için iki kez dokun.";
+        return "Acil durum. " + k[0] + " kişisine " + (smsAcik && araAcik ? "konumunu gönderip arayacağım" : smsAcik ? "konumunu göndereceğim" : "arayacağım") + ". Onaylamak için iki kez dokun.";
     }
 
     // ===================================================================== telefon: fener, zil, adım, uygulama
