@@ -29,6 +29,10 @@ import android.location.LocationManager;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioManager;
+import android.media.AudioRecord;
+import android.media.AudioTrack;
+import android.media.MediaRecorder;
+import android.media.ToneGenerator;
 import android.media.Ringtone;
 import android.media.RingtoneManager;
 import android.media.session.MediaController;
@@ -84,13 +88,13 @@ import java.util.regex.Pattern;
  * Telefon -> gözlük: CAL:BASLA, CAL:BITTI, DUR, BIP:1-5, SES:0-100, MIK:0-4, DINLE, DINLEME, DURUM, BUL, KAPAN
  */
 public class GozlukServis extends Service {
-    static final String AYARLAR = "gozluk", ADRES = "adres", OTURUM = "oturum";
+    static final String AYARLAR = "gozluk", ADRES = "adres", OTURUM = "oturum", SANAL = "sanal";
     private static final UUID SERVIS = UUID.fromString("5e3a0001-7265-6d69-2d67-6f7a6c756b00");
     private static final UUID KONTROL = UUID.fromString("5e3a0002-7265-6d69-2d67-6f7a6c756b00");
     private static final UUID SES_UP = UUID.fromString("5e3a0003-7265-6d69-2d67-6f7a6c756b00");
     private static final UUID SES_DN = UUID.fromString("5e3a0004-7265-6d69-2d67-6f7a6c756b00");
     private static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
-    private static final String SUNUCU = "https://kubik-ai.asrinatayilmazok.workers.dev";
+    static final String SUNUCU = "https://kubik-ai.asrinatayilmazok.workers.dev";
     private static final String KANAL = "gozluk", UYARI = "gozluk_uyari";
     static final String EYLEM_BAGLAN = "com.asrin.kubik.GOZLUK_BAGLAN", EYLEM_HATIRLAT = "com.asrin.kubik.GOZLUK_HATIRLAT";
     private static final Locale TR = new Locale("tr", "TR");
@@ -99,13 +103,13 @@ public class GozlukServis extends Service {
             "com.discord", "com.microsoft.teams", "com.Slack", "com.google.android.gm"));
 
     static GozlukServis aktif;
-    private final Handler ana = new Handler(Looper.getMainLooper());
+    final Handler ana = new Handler(Looper.getMainLooper());
 
     // ---- Bluetooth ----
     private BluetoothGatt gatt;
     private BluetoothGattCharacteristic kontrolKar, sesUpKar, sesDnKar;
     private boolean bagli;
-    private long bagliZaman, bekleme = 3000;
+    long bagliZaman; private long bekleme = 3000;
     private static final class Is { BluetoothGattCharacteristic k; BluetoothGattDescriptor d; byte[] v; int tip; }
     private final ArrayDeque<Is> isler = new ArrayDeque<>();   // Android aynı anda tek GATT işi yapar
     private boolean isMesgul;
@@ -116,26 +120,34 @@ public class GozlukServis extends Service {
     private boolean kayitTelefondan; private int sessizPaket, sesliPaket;
     private int calmaNo; private boolean caliyor;
     private TextToSpeech tts; private boolean ttsHazir;
-    private String sonCevap = "", durumYazi = "Bağlanıyor…";
+    String sonCevap = ""; private String durumYazi = "Bağlanıyor…";
     private final ArrayDeque<String> bekleyenKonusma = new ArrayDeque<>();
 
     // ---- bildirim / arama / onay ----
-    private static final class Bildirim { String paket, uygulama, kim, metin; Notification.Action cevap; long zaman; }
-    private final ArrayDeque<Bildirim> bildirimler = new ArrayDeque<>();
+    static final class Bildirim { String paket, uygulama, kim, metin; Notification.Action cevap; long zaman; }
+    final ArrayDeque<Bildirim> bildirimler = new ArrayDeque<>();
     private Notification aramaBildirimi; private boolean aramaVar;
     private Runnable onayIs; private long onaySonu;
     private Ringtone zil;
     private String ceviriDil = null;                  // null: çeviri modu kapalı
     private final Set<Long> anonsEdilen = new HashSet<>();
+    private Runnable ertelenen;                       // dokunuşla iptal edilebilen iş (ör. arama)
+    Yetenekler yetenek;
+
+    // ---- sanal (deneme) gözlük: mikrofon ve hoparlör telefonun kendisi ----
+    private boolean sanal; private volatile boolean sanalKayitta;
+    private AudioTrack sanalIz; private ToneGenerator ton;
+    private int sanalPil = 86, sanalDakika;
 
     static void baslat(Context c) {
-        if (c.getSharedPreferences(AYARLAR, MODE_PRIVATE).getString(ADRES, null) == null) return;
+        SharedPreferences a = c.getSharedPreferences(AYARLAR, MODE_PRIVATE);
+        if (a.getString(ADRES, null) == null && !a.getBoolean(SANAL, false)) return;
         Intent i = new Intent(c, GozlukServis.class);
         if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
     }
 
     SharedPreferences ayar() { return getSharedPreferences(AYARLAR, MODE_PRIVATE); }
-    private boolean acik(String ad, boolean varsayilan) { return ayar().getBoolean(ad, varsayilan); }
+    boolean acik(String ad, boolean varsayilan) { return ayar().getBoolean(ad, varsayilan); }
 
     @Override public void onCreate() {
         super.onCreate();
@@ -146,6 +158,7 @@ public class GozlukServis extends Service {
         if (Build.VERSION.SDK_INT >= 29) startForeground(2, bildirim(), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
         else startForeground(2, bildirim());
         tts = new TextToSpeech(this, d -> { ttsHazir = d == TextToSpeech.SUCCESS; if (ttsHazir) tts.setLanguage(TR); });
+        yetenek = new Yetenekler(this); yetenek.baslat();
         baglan();
         ana.postDelayed(dakikalik, 20_000);
     }
@@ -159,7 +172,9 @@ public class GozlukServis extends Service {
 
     @Override public void onDestroy() {
         aktif = null; ana.removeCallbacksAndMessages(null); kapat();
+        if (yetenek != null) yetenek.bitir();
         if (tts != null) tts.shutdown();
+        if (ton != null) ton.release();
         zilDurdur();
         super.onDestroy();
     }
@@ -187,6 +202,7 @@ public class GozlukServis extends Service {
 
     // ======================================================================== Bluetooth
     private void baglan() {
+        if (ayar().getBoolean(SANAL, false)) { sanalBaslat(); return; }
         String adres = ayar().getString(ADRES, null);
         if (adres == null) { durum("Eşli gözlük yok"); return; }
         try {
@@ -196,6 +212,7 @@ public class GozlukServis extends Service {
         } catch (SecurityException | IllegalArgumentException e) { durum("Bluetooth izni yok"); }
     }
     private void kapat() {
+        if (sanal) { sanalKayitta = false; sanalDur(); sanal = false; }
         isler.clear(); isMesgul = false; bagli = false;
         kontrolKar = sesUpKar = sesDnKar = null;
         if (gatt != null) { try { gatt.disconnect(); gatt.close(); } catch (SecurityException ignored) { } gatt = null; }
@@ -261,6 +278,7 @@ public class GozlukServis extends Service {
     }
     /** Gözlüğe metin satırı. */
     void yaz(String satir) {
+        if (sanal) { sanalKomut(satir); return; }
         if (kontrolKar == null) return;
         Is is = new Is(); is.k = kontrolKar; is.v = satir.getBytes(StandardCharsets.UTF_8); is.tip = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT;
         isler.add(is); isCalistir();
@@ -317,9 +335,9 @@ public class GozlukServis extends Service {
         }
     }
 
-    private void sesGeldi(byte[] paket) {
+    private void sesGeldi(byte[] paket) { if (kayit != null) pcmGeldi(Adpcm.coz(paket)); }
+    private void pcmGeldi(short[] pcm) {
         if (kayit == null) return;
-        short[] pcm = Adpcm.coz(paket);
         long enerji = 0;
         for (short o : pcm) { kayit.write(o & 0xFF); kayit.write((o >> 8) & 0xFF); enerji += (long) o * o; }
         if (kayitTelefondan && pcm.length > 0) {                // dokun-konuş: sessizlikte kendiliğinden bitir
@@ -333,6 +351,7 @@ public class GozlukServis extends Service {
     void dinle() { if (!bagli) return; kayitTelefondan = true; yaz("DINLE"); }
 
     private void hareket(String n) {
+        if (ertelenen != null) { ana.removeCallbacks(ertelenen); ertelenen = null; konus("Vazgeçtim."); return; }
         if (aramaVar) {                                   // çalan arama: 1 sessize al, 2 reddet
             if ("1".equals(n)) { aramaSessiz(); konus("Sessize alındı"); }
             else if ("2".equals(n)) { aramaReddet(); konus("Reddedildi"); }
@@ -427,11 +446,15 @@ public class GozlukServis extends Service {
 
     /** Telefonda hemen yapılabilenler. Cevap ya da (kendi konuşuyorsa) "" döner; Remi'ye gidecekse null. */
     private String hizliKomut(String s, String asil) {
+        String y = yetenek.komut(s, asil);
+        if (y != null) return y;
         Calendar c = Calendar.getInstance();
         if (s.matches(".*(saat kaç|saati söyle).*")) return "Saat " + new SimpleDateFormat("HH:mm", TR).format(c.getTime());
         if (s.matches(".*(bugün günlerden ne|tarih ne|bugünün tarihi|bugün ayın kaçı).*")) return new SimpleDateFormat("d MMMM EEEE", TR).format(c.getTime());
         if (s.matches(".*(pil|şarj).*(kaç|ne durumda|durumu|yüzde).*") || s.equals("pil") || s.equals("şarj")) return pilDurumu();
-        if (s.matches(".*(neler yapabilirsin|ne yapabilirsin|yardım).*")) return "Bana her şeyi sorabilirsin. Ayrıca: hatırlatıcı kur, zamanlayıcı, not al, notlarımı oku, hava nasıl, neredeyim, bildirimleri oku, son mesaja cevap ver, müziği durdur, sonraki şarkı, çeviri modu, telefonumu bul, sesi aç ya da kıs.";
+        if (s.matches(".*(neler yapabilirsin|ne yapabilirsin|yardım).*")) return "Bana her şeyi sorabilirsin. Ayrıca: günaydın, hatırlatıcı, alarm, kronometre, not al, anahtarlarım nerede, hava, yarın yağmur var mı, "
+                + "neredeyim, arabamı park ettim, eve yol tarifi, annemi ara, Ali'ye mesaj at, kim aradı, bildirimleri oku ya da özetle, müzik, 10 saniye geri sar, "
+                + "hesap ve birim çevirme, dolar kaç, Londra'da saat kaç, kaç adım attım, feneri aç, odak modu, çeviri modu, telefonumu bul. Uygulamada yüz özelliğin hepsi listeli.";
         if (s.matches(".*(tekrar et|ne dedin|tekrarla).*")) return sonCevap.isEmpty() ? "Henüz bir şey söylemedim." : sonCevap;
         // hatırlatıcı ve zamanlayıcı
         if (s.contains("hatırlat") || s.contains("zamanlayıcı") || s.contains("alarm kur")) return hatirlatici(s, asil);
@@ -470,7 +493,7 @@ public class GozlukServis extends Service {
         return null;
     }
 
-    private String pilDurumu() {
+    String pilDurumu() {
         BatteryManager bm = getSystemService(BatteryManager.class);
         int tel = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
         return "Telefon yüzde " + tel + (bm.isCharging() ? ", şarj oluyor" : "") + ". Gözlük " + (gozPil >= 0 ? "yüzde " + gozPil : "pilini ölçemiyorum") + ".";
@@ -487,7 +510,7 @@ public class GozlukServis extends Service {
     }
 
     // ---------------------------------------------------------------- hatırlatıcı
-    private static int sayi(String s) {
+    static int sayi(String s) {
         switch (s) {
             case "bir": return 1; case "iki": return 2; case "üç": return 3; case "dört": return 4; case "beş": return 5;
             case "altı": return 6; case "yedi": return 7; case "sekiz": return 8; case "dokuz": return 9; case "on": return 10;
@@ -573,7 +596,7 @@ public class GozlukServis extends Service {
     }
 
     // ---------------------------------------------------------------- konum ve hava
-    private double[] konum() {
+    double[] konum() {
         try {
             LocationManager lm = getSystemService(LocationManager.class); Location en = null;
             for (String p : lm.getProviders(true)) { Location l = lm.getLastKnownLocation(p); if (l != null && (en == null || l.getTime() > en.getTime())) en = l; }
@@ -613,7 +636,7 @@ public class GozlukServis extends Service {
             String c = cevap; ana.post(() -> { gecmisEkle("Hava nasıl?", c); konus(c); });
         });
     }
-    private static String havaAdi(int k) {
+    static String havaAdi(int k) {
         if (k == 0) return "açık"; if (k <= 2) return "parçalı bulutlu"; if (k == 3) return "kapalı"; if (k <= 48) return "sisli";
         if (k <= 57) return "çiseliyor"; if (k <= 67) return "yağmurlu"; if (k <= 77) return "karlı"; if (k <= 82) return "sağanak yağışlı";
         if (k <= 86) return "kar sağanaklı"; return "gök gürültülü";
@@ -635,7 +658,7 @@ public class GozlukServis extends Service {
         }
         return null;
     }
-    private String takvimOzeti() {
+    String takvimOzeti() {
         if (checkSelfPermission(android.Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED) return "Takvim izni yok. Remi Gözlük uygulamasından açabilirsin.";
         Calendar gece = Calendar.getInstance(); gece.set(Calendar.HOUR_OF_DAY, 23); gece.set(Calendar.MINUTE, 59);
         StringBuilder b = new StringBuilder(); int n = 0;
@@ -658,6 +681,7 @@ public class GozlukServis extends Service {
                 }
             }
             if (bagli) yaz("DURUM");
+            yetenek.dakikalik();
             ana.postDelayed(this, 60_000);
         }
     };
@@ -722,7 +746,7 @@ public class GozlukServis extends Service {
     private void aramaSessiz() { try { getSystemService(AudioManager.class).adjustStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_MUTE, 0); } catch (Exception ignored) { } }
 
     // ---------------------------------------------------------------- müzik
-    private MediaController calan() {
+    MediaController calan() {
         try {
             List<MediaController> l = getSystemService(MediaSessionManager.class).getActiveSessions(new ComponentName(this, KubitBildirim.class));
             return l.isEmpty() ? null : l.get(0);
@@ -761,12 +785,13 @@ public class GozlukServis extends Service {
     private void zilDurdur() { if (zil != null) { try { zil.stop(); } catch (Exception ignored) { } zil = null; } }
 
     // ======================================================================== Remi
-    private void remiyeSor(String soru, String ozelIstem, Locale dil) {
+    void remiyeSor(String soru, String ozelIstem, Locale dil) {
         String anahtar = getSharedPreferences(KubitServis.AYARLAR, MODE_PRIVATE).getString(KubitServis.ANAHTAR, null);
         if (anahtar == null) { konus("Remi anahtarı yok. Remi'de yönetici paneli, Güvenlik, yeni Kübit anahtarı al; gözlük de onu kullanır."); return; }
         durum("Remi düşünüyor…"); yaz("BIP:2");
         String istem = ozelIstem != null ? ozelIstem
-                : "Sesli asistan olarak cevap ver: kısa, doğal, en fazla üç cümle; liste, tablo, emoji ve kod kullanma. Soru: " + soru;
+                : "Sen Remi'sin, kullanıcının ekransız akıllı gözlüğündeki sesli asistan. Cevabın sesli okunacak: kısa, doğal, en fazla üç cümle; liste, tablo, emoji, bağlantı ve kod kullanma.\n"
+                + yetenek.baglam() + "\nSoru: " + soru;
         arkada(() -> {
             String cevap;
             try {
@@ -793,9 +818,9 @@ public class GozlukServis extends Service {
     private static String temizle(String m) {
         return m.replaceAll("(?s)<secenekler.*?</secenekler>", "").replaceAll("(?s)```.*?```", "").replaceAll("[*#`_>|]", "").replaceAll("\\s+", " ").trim();
     }
-    private static String kirp(String s, int n) { return s == null ? "" : s.length() <= n ? s : s.substring(0, n) + "…"; }
+    static String kirp(String s, int n) { return s == null ? "" : s.length() <= n ? s : s.substring(0, n) + "…"; }
 
-    private void gecmisEkle(String soru, String cevap) {
+    void gecmisEkle(String soru, String cevap) {
         sonCevap = cevap;
         try {
             JSONArray l = new JSONArray(ayar().getString("gecmis", "[]"));
@@ -853,6 +878,7 @@ public class GozlukServis extends Service {
 
     /** PCM'i gözlüğe gerçek zamanlı hızla akıt (180 ms ön tampon). */
     private void gozlugeCal(short[] pcm, int benim) {
+        if (sanal) { sanalCal(pcm, benim); return; }
         if (!bagli || sesDnKar == null) return;
         List<byte[]> paketler = Adpcm.paketle(pcm);
         caliyor = true;
@@ -894,21 +920,122 @@ public class GozlukServis extends Service {
         if (kod >= 400) throw new Exception(new JSONObject(b.length > 0 ? new String(b, StandardCharsets.UTF_8) : "{}").optString("detail", "HTTP " + kod));
         return new JSONObject(new String(b, StandardCharsets.UTF_8));
     }
-    private static byte[] oku(InputStream in) throws Exception {
+    static byte[] oku(InputStream in) throws Exception {
         ByteArrayOutputStream t = new ByteArrayOutputStream(); byte[] p = new byte[8192];
         if (in != null) for (int n; (n = in.read(p)) > 0; ) t.write(p, 0, n);
         return t.toByteArray();
     }
-    private static void arkada(Runnable r) { new Thread(r).start(); }
+    static void arkada(Runnable r) { new Thread(r).start(); }
 
     // ======================================================================== uygulama ekranı için
     JSONObject durumJson() {
         JSONObject j = new JSONObject();
         try { j.put("bagli", bagli).put("durum", durumYazi).put("pil", gozPil).put("mv", gozMv).put("surum", gozSurum)
-                .put("cevirli", ceviriDil == null ? "" : ceviriDil).put("caliyor", caliyor); } catch (Exception ignored) { }
+                .put("cevirli", ceviriDil == null ? "" : ceviriDil).put("caliyor", caliyor)
+                .put("sanal", sanal).put("kayitta", kayit != null).put("adim", yetenek == null ? -1 : yetenek.bugunkuAdim()); } catch (Exception ignored) { }
         return j;
     }
     void bul() { if (bagli) yaz("BUL"); }
+
+    /** İki dokunuşla onaylanacak iş (varsayılan 10 sn içinde). */
+    void onayla(Runnable r) { onayla(r, 10_000); }
+    void onayla(Runnable r, long sure) { onayIs = r; onaySonu = System.currentTimeMillis() + sure; }
+    /** Birazdan yapılacak, bir dokunuşla iptal edilebilen iş. */
+    void ertele(Runnable r, long ms) {
+        if (ertelenen != null) ana.removeCallbacks(ertelenen);
+        ertelenen = () -> { ertelenen = null; r.run(); };
+        ana.postDelayed(ertelenen, ms);
+    }
+
+    // ======================================================================== sanal (deneme) gözlük
+    // Gerçek gözlük yokken uygulamayı denemek için: gözlüğün yerine telefonun mikrofonu, hoparlörü ve ekrandaki sap kumandası.
+    // Yalnız yönetici hesabında telefonu sallayınca açılır (GozlukAyar).
+    private void sanalBaslat() {
+        kapat();
+        sanal = true; bagli = true; bagliZaman = System.currentTimeMillis(); bekleme = 3000;
+        if (ton == null) try { ton = new ToneGenerator(AudioManager.STREAM_MUSIC, 70); } catch (RuntimeException ignored) { }
+        durum("Bağlı");
+        yaz("DURUM");
+        ana.postDelayed(() -> { if (sanal) yaz("BIP:2"); }, 300);
+    }
+    boolean sanalMi() { return sanal; }
+    void sanalBas() { if (!sanal || !bagli) return; kayitTelefondan = false; sanalKayitBasla(); }
+    void sanalBirak() { sanalKayitta = false; }
+    void sanalDokun(int n) { if (sanal && bagli) { sanalBip("1"); hareket(String.valueOf(n)); } }
+
+    private void sanalKomut(String s) {
+        if (s.startsWith("BIP:")) sanalBip(s.substring(4));
+        else if (s.equals("DINLE")) sanalKayitBasla();
+        else if (s.equals("DINLEME")) sanalKayitta = false;
+        else if (s.equals("DUR")) { boolean c = sanalIz != null; sanalDur(); if (c) ana.post(() -> satirGeldi("CALMA:KESILDI")); }
+        else if (s.equals("BUL")) sanalBip("5");
+        else if (s.equals("DURUM")) {
+            if (++sanalDakika % 4 == 0 && sanalPil > 5) sanalPil--;
+            ana.post(() -> satirGeldi("PIL:" + (3400 + sanalPil * 8) + "|" + sanalPil + "|1.0 (deneme)"));
+        } else if (s.equals("KAPAN")) ana.postDelayed(() -> { kapat(); durum("Gözlük kapalı"); }, 400);
+    }
+    private void sanalBip(String n) {
+        if (ton == null) return;
+        try {
+            switch (n) {
+                case "2": ton.startTone(ToneGenerator.TONE_PROP_ACK, 150); break;
+                case "3": ton.startTone(ToneGenerator.TONE_PROP_NACK, 250); break;
+                case "4": ton.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 400); break;
+                case "5": ton.startTone(ToneGenerator.TONE_CDMA_ALERT_NETWORK_LITE, 2500); break;
+                default: ton.startTone(ToneGenerator.TONE_PROP_BEEP, 90);
+            }
+        } catch (RuntimeException ignored) { }
+    }
+    private void sanalKayitBasla() {
+        if (sanalKayitta) return;
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            konus("Deneme gözlüğü telefonun mikrofonunu kullanır. Remi Gözlük uygulamasında mikrofon iznini ver."); return;
+        }
+        sanalBip("1");
+        satirGeldi("KAYIT:BASLA");
+        sanalKayitta = true;
+        new Thread(() -> {
+            AudioRecord r;
+            try {
+                int min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+                r = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 32000));
+                r.startRecording();
+            } catch (Exception e) { sanalKayitta = false; ana.post(() -> { kayit = null; durum("Bağlı"); konus("Mikrofonu açamadım."); }); return; }
+            short[] t = new short[480];
+            long son = android.os.SystemClock.uptimeMillis() + 30_000;
+            while (sanalKayitta && android.os.SystemClock.uptimeMillis() < son) {
+                int n = r.read(t, 0, t.length);
+                if (n <= 0) break;
+                short[] k = java.util.Arrays.copyOf(t, n);
+                ana.post(() -> pcmGeldi(k));
+            }
+            try { r.stop(); } catch (Exception ignored) { }
+            r.release();
+            sanalKayitta = false;
+            ana.post(() -> { sanalBip("1"); satirGeldi("KAYIT:BITTI|birak"); });
+        }).start();
+    }
+    private void sanalCal(short[] pcm, int benim) {
+        sanalDur();
+        if (pcm.length == 0) return;
+        caliyor = true;
+        AudioTrack t;
+        try {
+            t = new AudioTrack.Builder()
+                    .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .setAudioFormat(new AudioFormat.Builder().setSampleRate(16000).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(pcm.length * 2).build();
+            t.write(pcm, 0, pcm.length);
+            t.setVolume(Math.max(0.1f, ayar().getInt("ses", 80) / 100f));
+            t.play();
+        } catch (Exception e) { caliyor = false; return; }
+        sanalIz = t;
+        ana.postDelayed(() -> { if (sanalIz == t) { sanalDur(); if (benim == calmaNo) satirGeldi("CALMA:BITTI"); } }, pcm.length * 1000L / 16000 + 200);
+    }
+    private void sanalDur() {
+        AudioTrack t = sanalIz; sanalIz = null;
+        if (t != null) { try { t.stop(); } catch (Exception ignored) { } t.release(); }
+    }
     void kapatGozluk() { if (bagli) yaz("KAPAN"); }
     void mikAyarla(int v) { ayar().edit().putInt("mik", v).apply(); yaz("MIK:" + v); }
     void sesAyarlaDisaridan(int v) { sesAyarla(v); }

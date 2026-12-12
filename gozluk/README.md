@@ -36,6 +36,16 @@ Pil, TP4056'nın B+/B− uçlarına; ESP32-C3'ün 5V pinine TP4056 OUT+ bağlan�
 - Gelen aramada 1 dokunuş sessize alır, 2 dokunuş reddeder.
 - Telefondan 10 dakika ayrı kalırsa gözlük uykuya geçer; dokunarak uyanır.
 
+## Deneme gözlüğü (gözlük olmadan test)
+
+Remi'de **yönetici hesabıyla** giriş yapmışken Remi Gözlük uygulamasının eşleme ekranında telefonu birkaç kez salla.
+"Yakında bir gözlük bulundu" penceresi çıkar, **Bağlan**'a basınca uygulama gerçek gözlüğe bağlıymış gibi çalışır:
+- Mikrofon ve hoparlör olarak telefonunki kullanılır.
+- Gözlük kartının altına bir **sap kumandası** gelir: basılı tut-konuş, 1, 2 ve 3 dokunuş.
+- Pil, sürüm ve bağlantı durumu gözlükten geliyormuş gibi gösterilir.
+
+Yönetici olmayan hesaplarda sallamak hiçbir şey yapmaz. **Eşlemeyi kaldır** ya da gerçek gözlüğü eşlemek deneme modunu kapatır.
+
 ## Yerleşik komutlar (internet / yapay zekâ gerekmeden telefonda çalışır)
 
 saat ve tarih · pil durumu · "beni 10 dakika sonra / saat 15:30'da / yarın ... hatırlat" ·
@@ -43,6 +53,15 @@ saat ve tarih · pil durumu · "beni 10 dakika sonra / saat 15:30'da / yarın ..
 "bugün takvimde ne var" · bildirimleri oku · "cevap ver ..." (iki dokunuşla onay) ·
 rahatsız etmeyin aç/kapat · müzik oynat/durdur/sonraki/önceki, "ne çalıyor" ·
 ses aç/kıs · "İngilizce çeviri modu" (10 dil) · "telefonumu bul" · "tekrar et" · "gözlüğü kapat" · "yardım".
+
+**Yeni:** günaydın özeti · hesap makinesi, yüzde/bahşiş/bölüştürme · birim çevirme · "100 euro kaç lira" ·
+"Londra'da saat kaç" · kronometre · "sabah 7'de uyandır" · "hatırla anahtarlar çekmecede" → "anahtarlarım nerede" ·
+"25 dakika odaklan" · "yarın yağmur yağacak mı" · gün batımı · "arabamı park ettim" / "arabam nerede" ·
+"Kadıköy'e yol tarifi" · "en yakın eczane" · "annemi ara" · "Ali'ye mesaj at geliyorum" · "kim aradı" ·
+"konumumu anneme gönder" · "acil durum" · "feneri aç" · "telefonu titreşime al" · "kaç adım attım" · "Spotify'ı aç" ·
+"30 saniye geri sar" · "bildirimleri özetle" · "bunu kaydet". Remi artık son birkaç soruyu, saati ve şehri de biliyor.
+
+100 özelliğin tam listesi: [OZELLIKLER.md](OZELLIKLER.md).
 
 Bunların dışındaki her şey Remi'ye (Kübit anahtarıyla `/api/kubit/sor`) gider.
 

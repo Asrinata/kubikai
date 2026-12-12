@@ -10,6 +10,11 @@ import android.content.Intent;
 import android.content.IntentSender;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.os.SystemClock;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -19,6 +24,11 @@ import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -51,8 +61,67 @@ public class GozlukAyar extends Activity {
         getWindow().setStatusBarColor(0xFFFFFFFF); getWindow().setNavigationBarColor(0xFFFFFFFF);
         GozlukServis.baslat(this);
     }
-    @Override protected void onResume() { super.onResume(); acik = this; yenile(); }
-    @Override protected void onPause() { if (acik == this) acik = null; super.onPause(); }
+    @Override protected void onResume() {
+        super.onResume(); acik = this; yenile();
+        SensorManager sm = getSystemService(SensorManager.class);
+        Sensor ivme = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        if (ivme != null) sm.registerListener(salla, ivme, SensorManager.SENSOR_DELAY_GAME);
+    }
+    @Override protected void onPause() {
+        if (acik == this) acik = null;
+        SensorManager sm = getSystemService(SensorManager.class);
+        if (sm != null) sm.unregisterListener(salla);
+        super.onPause();
+    }
+
+    // ------------------------------------------------------------------ sallayınca deneme gözlüğü (yalnız yönetici)
+    private final ArrayDeque<Long> tepeler = new ArrayDeque<>();
+    private long sonTepe, sonSallama;
+    private Boolean yonetici;                         // bu açılışta bir kez sorulur
+    private final SensorEventListener salla = new SensorEventListener() {
+        @Override public void onSensorChanged(SensorEvent e) {
+            double g = Math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]) / SensorManager.GRAVITY_EARTH;
+            if (g < 2.3) return;
+            long t = SystemClock.uptimeMillis();
+            if (t - sonTepe < 110) return;
+            sonTepe = t; tepeler.addLast(t);
+            while (!tepeler.isEmpty() && t - tepeler.peekFirst() > 1500) tepeler.pollFirst();
+            if (tepeler.size() >= 4 && t - sonSallama > 5000) { sonSallama = t; tepeler.clear(); sallandi(); }
+        }
+        @Override public void onAccuracyChanged(Sensor s, int a) { }
+    };
+    private void sallandi() {
+        if (ayar().getBoolean(GozlukServis.SANAL, false)) return;
+        GozlukServis s = GozlukServis.aktif;
+        if (s != null && s.bagliMi()) return;          // gerçek gözlük bağlıyken dokunma
+        if (yonetici != null) { if (yonetici) sanalBul(); return; }
+        String oturum = ayar().getString(GozlukServis.OTURUM, null);
+        if (oturum == null) return;
+        new Thread(() -> {
+            boolean y = false;
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(GozlukServis.SUNUCU + "/api/me").openConnection();
+                c.setConnectTimeout(6000); c.setReadTimeout(8000);
+                c.setRequestProperty("Authorization", "Bearer " + oturum); c.setRequestProperty("X-Kubik-Request", "1");
+                if (c.getResponseCode() == 200) y = "admin".equals(new JSONObject(new String(GozlukServis.oku(c.getInputStream()), StandardCharsets.UTF_8)).optString("role"));
+            } catch (Exception ignored) { }
+            boolean sonuc = y;
+            runOnUiThread(() -> { yonetici = sonuc; if (sonuc) sanalBul(); });
+        }).start();
+    }
+    private void sanalBul() {
+        try { getSystemService(android.os.Vibrator.class).vibrate(android.os.VibrationEffect.createOneShot(60, 120)); } catch (Exception ignored) { }
+        w.evaluateJavascript("window.sanalBulundu && sanalBulundu()", null);
+    }
+    private void sanalBagla() {
+        ayar().edit().putBoolean(GozlukServis.SANAL, true).apply();
+        GozlukServis s = GozlukServis.aktif;
+        if (s != null) startService(new Intent(this, GozlukServis.class).setAction(GozlukServis.EYLEM_BAGLAN));
+        else GozlukServis.baslat(this);
+        List<String> eksik = eksikIzinler();
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) eksik.add(android.Manifest.permission.RECORD_AUDIO);
+        if (!eksik.isEmpty()) requestPermissions(eksik.toArray(new String[0]), IZIN + 1);
+    }
     @Override protected void onDestroy() { w.destroy(); super.onDestroy(); }
 
     /** Servis bir şey değişince çağırır: ekran açıksa yenilensin. */
@@ -61,6 +130,7 @@ public class GozlukAyar extends Activity {
         if (a != null) a.w.post(() -> a.w.evaluateJavascript("window.guncelle && guncelle()", null));
     }
 
+    private boolean izinVar(String izin) { return checkSelfPermission(izin) == PackageManager.PERMISSION_GRANTED; }
     private SharedPreferences ayar() { return getSharedPreferences(GozlukServis.AYARLAR, MODE_PRIVATE); }
 
     // ------------------------------------------------------------------ eşleme
@@ -85,7 +155,7 @@ public class GozlukAyar extends Activity {
         String adres = cihaz instanceof ScanResult ? ((ScanResult) cihaz).getDevice().getAddress()
                 : cihaz instanceof BluetoothDevice ? ((BluetoothDevice) cihaz).getAddress() : null;
         if (adres == null) return;
-        ayar().edit().putString(GozlukServis.ADRES, adres).apply();
+        ayar().edit().putString(GozlukServis.ADRES, adres).putBoolean(GozlukServis.SANAL, false).apply();
         stopService(new Intent(this, GozlukServis.class));
         List<String> eksik = eksikIzinler();
         if (eksik.isEmpty()) basla(); else requestPermissions(eksik.toArray(new String[0]), IZIN);
@@ -98,7 +168,9 @@ public class GozlukAyar extends Activity {
     }
     private void basla() { GozlukServis.baslat(this); Toast.makeText(this, "Remi Gözlük eşlendi!", Toast.LENGTH_SHORT).show(); yenile(); }
     @Override public void onRequestPermissionsResult(int kod, String[] izinler, int[] sonuc) {
-        if (kod == IZIN) basla(); else yenile();
+        if (kod == IZIN) basla();
+        else { GozlukServis s = GozlukServis.aktif; if (s != null && s.yetenek != null) s.yetenek.adimKaydol(); yenile();
+            w.evaluateJavascript("window.izinYenile && izinYenile()", null); }
     }
 
     // ------------------------------------------------------------------ sayfa köprüsü
@@ -106,13 +178,13 @@ public class GozlukAyar extends Activity {
         @JavascriptInterface public String durum() {
             GozlukServis s = GozlukServis.aktif;
             JSONObject j = s != null ? s.durumJson() : new JSONObject();
-            try { j.put("eslendi", ayar().getString(GozlukServis.ADRES, null) != null).put("servis", s != null); } catch (Exception ignored) { }
+            try { j.put("eslendi", ayar().getString(GozlukServis.ADRES, null) != null || ayar().getBoolean(GozlukServis.SANAL, false)).put("servis", s != null); } catch (Exception ignored) { }
             return j.toString();
         }
         @JavascriptInterface public void esle() { runOnUiThread(GozlukAyar.this::esle); }
         @JavascriptInterface public void yenidenBaglan() { startService(new Intent(GozlukAyar.this, GozlukServis.class).setAction(GozlukServis.EYLEM_BAGLAN)); }
         @JavascriptInterface public void unut() {
-            ayar().edit().remove(GozlukServis.ADRES).apply();
+            ayar().edit().remove(GozlukServis.ADRES).putBoolean(GozlukServis.SANAL, false).apply();
             stopService(new Intent(GozlukAyar.this, GozlukServis.class)); yenile();
         }
 
@@ -120,14 +192,21 @@ public class GozlukAyar extends Activity {
             SharedPreferences a = ayar(); JSONObject j = new JSONObject();
             try {
                 for (String k : new String[]{"bildirim_oku", "arama_anons", "takvim_anons", "unutma", "pil_uyari", "remi_sesi", "sunucu_stt"}) j.put(k, a.getBoolean(k, true));
-                j.put("rahatsiz_etme", a.getBoolean("rahatsiz_etme", false));
+                for (String k : new String[]{"sabah_ozeti", "tel_pil_uyari", "baglam"}) j.put(k, a.getBoolean(k, true));
+                j.put("rahatsiz_etme", a.getBoolean("rahatsiz_etme", false)).put("mola_hatirlat", a.getBoolean("mola_hatirlat", false));
+                j.put("acil_kisi", a.getString("acil_kisi", ""));
                 j.put("dokun1", a.getString("dokun1", "tekrar")).put("dokun2", a.getString("dokun2", "muzik")).put("dokun3", a.getString("dokun3", "ozet"));
                 j.put("ses", a.getInt("ses", 80)).put("mik", a.getInt("mik", 2)).put("hiz", a.getFloat("hiz", 1.05f));
             } catch (Exception ignored) { }
             return j.toString();
         }
         @JavascriptInterface public void anahtar(String ad, boolean deger) { ayar().edit().putBoolean(ad, deger).apply(); }
-        @JavascriptInterface public void secim(String ad, String deger) { if (ad.startsWith("dokun")) ayar().edit().putString(ad, deger).apply(); }
+        @JavascriptInterface public void secim(String ad, String deger) { if (ad.startsWith("dokun") || "acil_kisi".equals(ad)) ayar().edit().putString(ad, deger == null ? "" : deger.trim()).apply(); }
+        // sanal gözlük ve ekrandaki sap kumandası
+        @JavascriptInterface public void sanalBagla() { runOnUiThread(GozlukAyar.this::sanalBagla); }
+        @JavascriptInterface public void sanalBas() { GozlukServis s = GozlukServis.aktif; if (s != null) runOnUiThread(s::sanalBas); }
+        @JavascriptInterface public void sanalBirak() { GozlukServis s = GozlukServis.aktif; if (s != null) runOnUiThread(s::sanalBirak); }
+        @JavascriptInterface public void sanalDokun(int n) { GozlukServis s = GozlukServis.aktif; if (s != null) runOnUiThread(() -> s.sanalDokun(n)); }
         @JavascriptInterface public void hiz(float v) { ayar().edit().putFloat("hiz", Math.max(0.6f, Math.min(1.8f, v))).apply(); }
         @JavascriptInterface public void ses(int v) { GozlukServis s = GozlukServis.aktif; if (s != null) s.sesAyarlaDisaridan(v); else ayar().edit().putInt("ses", v).apply(); }
         @JavascriptInterface public void mik(int v) { GozlukServis s = GozlukServis.aktif; if (s != null) s.mikAyarla(v); else ayar().edit().putInt("mik", v).apply(); }
@@ -161,7 +240,12 @@ public class GozlukAyar extends Activity {
                 String dinleyiciler = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners");
                 j.put("bildirim", dinleyiciler != null && dinleyiciler.contains(getPackageName()));
                 j.put("takvim", checkSelfPermission(android.Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED);
-                j.put("konum", checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED);
+                j.put("konum", izinVar(android.Manifest.permission.ACCESS_COARSE_LOCATION));
+                j.put("kesin_konum", izinVar(android.Manifest.permission.ACCESS_FINE_LOCATION));
+                j.put("mikrofon", izinVar(android.Manifest.permission.RECORD_AUDIO));
+                j.put("rehber", izinVar(android.Manifest.permission.READ_CONTACTS) && izinVar(android.Manifest.permission.CALL_PHONE) && izinVar(android.Manifest.permission.SEND_SMS));
+                j.put("aramalar", izinVar(android.Manifest.permission.READ_CALL_LOG));
+                j.put("adim", Build.VERSION.SDK_INT < 29 || izinVar(android.Manifest.permission.ACTIVITY_RECOGNITION));
                 j.put("anahtar", getSharedPreferences(KubitServis.AYARLAR, MODE_PRIVATE).getString(KubitServis.ANAHTAR, null) != null);
                 j.put("oturum", ayar().getString(GozlukServis.OTURUM, null) != null);
             } catch (Exception ignored) { }
@@ -169,8 +253,16 @@ public class GozlukAyar extends Activity {
         }
         @JavascriptInterface public void bildirimIzni() { runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))); }
         @JavascriptInterface public void izinIste(String ne) {
-            String izin = "takvim".equals(ne) ? android.Manifest.permission.READ_CALENDAR : android.Manifest.permission.ACCESS_COARSE_LOCATION;
-            runOnUiThread(() -> requestPermissions(new String[]{izin}, IZIN + 1));
+            String[] izin;
+            switch (ne) {
+                case "takvim": izin = new String[]{android.Manifest.permission.READ_CALENDAR}; break;
+                case "mikrofon": izin = new String[]{android.Manifest.permission.RECORD_AUDIO}; break;
+                case "rehber": izin = new String[]{android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.CALL_PHONE, android.Manifest.permission.SEND_SMS}; break;
+                case "aramalar": izin = new String[]{android.Manifest.permission.READ_CALL_LOG}; break;
+                case "adim": izin = Build.VERSION.SDK_INT >= 29 ? new String[]{android.Manifest.permission.ACTIVITY_RECOGNITION} : new String[0]; break;
+                default: izin = new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION};
+            }
+            if (izin.length > 0) runOnUiThread(() -> requestPermissions(izin, IZIN + 1));
         }
         @JavascriptInterface public void remiAc() { runOnUiThread(() -> startActivity(new Intent(GozlukAyar.this, MainActivity.class))); }
 
