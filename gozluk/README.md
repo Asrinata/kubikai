@@ -23,6 +23,16 @@ telefondaki **Remi Gözlük** uygulamasında (`GozlukServis`) yapılır. Ses, BL
 
 Pil, TP4056'nın B+/B− uçlarına; ESP32-C3'ün 5V pinine TP4056 OUT+ bağlanır.
 
+### Pil: 3.7V 180mAh LiPo
+
+- **TP4056 şarj akımını düşür.** Kart 1 A şarj edecek şekilde gelir (üstteki R3 / "PROG" direnci 1.2 kΩ, üstünde `122` yazar).
+  180mAh pil için bu çok fazla: pil ısınır, şişer, ömrü kısalır. Direnci **10 kΩ** (`103`) ile değiştir → yaklaşık 130 mA
+  (0.7C, güvenli). Lehim yapamıyorsan en azından şarj ederken gözlüğü takma ve pilin ısınıp ısınmadığını kontrol et.
+- Korumalı pil kullan (pilde küçük koruma devresi olan).
+- Tahmini kullanım: sürekli bağlı ve ara ara konuşarak **2–3 saat**, çoğunlukla beklemede (dokununca uyanır) **bir gün civarı**.
+  Sürekli müzik/konuşma 1.5–2 saat. Tam şarj ~1.5 saat.
+- Pil yüzdesi gerilimden hesaplanır (4.15 V = %100, 3.3 V = %0); kapasite değişince yazılımda bir şey değiştirmek gerekmez.
+
 ## Derleme
 
 - Arduino IDE, ESP32 çekirdeği 3.x, kart: **ESP32C3 Dev Module**, *USB CDC On Boot: Enabled*
