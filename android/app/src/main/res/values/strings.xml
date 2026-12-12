@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Kübik</string>
-    <color name="arka">#fff8f7f3</color>
+    <string name="app_name">Remi</string>
+    <color name="arka">#ffffffff</color>
+    <color name="ikon_arka">#fff7f7f8</color>
 </resources>

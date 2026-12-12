@@ -194,7 +194,7 @@ function ozet() {
   const d = JSON.parse(K.durum());
   $('bagNokta').className = 'nokta' + (d.bagli ? ' ok' : '');
   $('bagYazi').textContent = !d.eslendi ? 'Eşlenmemiş' : d.bagli ? 'Kübit bağlı' : 'Bağlı değil';
-  $('bagAlt').textContent = !d.eslendi ? 'Önce Kübik uygulamasından eşle' : !d.servis ? 'Kübit servisi kapalı' : d.bagli ? 'Bluetooth ile bağlı' : 'Kübit uykuda ya da uzakta';
+  $('bagAlt').textContent = !d.eslendi ? 'Önce Remi uygulamasından eşle' : !d.servis ? 'Kübit servisi kapalı' : d.bagli ? 'Bluetooth ile bağlı' : 'Kübit uykuda ya da uzakta';
   const cip = (id, ok, yazi) => { $(id).className = 'cip' + (ok ? ' ok' : ''); $(id).textContent = (ok ? '✓ ' : '') + yazi; };
   cip('cipPc', A.pc_pin, A.pc_pin ? (A.pc_ad || 'PC') : 'PC eşli değil');
   cip('cipYazici', A.bambu_seri && A.bambu_kod, A.bambu_seri ? (A.bambu_ad || 'Yazıcı') : 'Yazıcı yok');

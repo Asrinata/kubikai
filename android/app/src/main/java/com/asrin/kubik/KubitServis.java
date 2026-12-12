@@ -209,7 +209,7 @@ public class KubitServis extends Service {
         if (adres == null || bt == null) { stopSelf(); return; }
         kapat();
         try { gatt = bt.getRemoteDevice(adres).connectGatt(this, false, geri, BluetoothDevice.TRANSPORT_LE); }   // doğrudan: Kübit yayındaysa saniyeler içinde bağlanır
-        catch (SecurityException e) { bildir("Bluetooth izni yok · Kübik'i açıp izin ver"); }
+        catch (SecurityException e) { bildir("Bluetooth izni yok · Remi'yi açıp izin ver"); }
     }
 
     private void kapat() {
@@ -391,7 +391,7 @@ public class KubitServis extends Service {
     }
     private void radar(String kmYazi) {
         String enlem = ayar().getString(ENLEM, null), boylam = ayar().getString(BOYLAM, null);
-        if (enlem == null) { yaz("!Konum yok: Kubik'i bir kez ac"); yaz("U0"); return; }
+        if (enlem == null) { yaz("!Konum yok: Remi'yi bir kez ac"); yaz("U0"); return; }
         arkada(() -> {
             try {
                 double km = Math.max(5, Math.min(400, Double.parseDouble(kmYazi))), la0 = Double.parseDouble(enlem), lo0 = Double.parseDouble(boylam);
@@ -624,7 +624,7 @@ public class KubitServis extends Service {
                 JSONObject j = istek("/api/status", null);
                 String hal = j.optBoolean("model_ready") ? "UYANIK" : j.optBoolean("hibernating") ? "UYKUDA" : "ACILIYOR";
                 int derece = j.isNull("pi_temp") ? -1 : j.optInt("pi_temp", -1);
-                satir = "S" + derece + "|" + j.optString("model", "Kübik") + "|" + hal + "|" + yerelSaat();
+                satir = "S" + derece + "|" + j.optString("model", "Remi") + "|" + hal + "|" + yerelSaat();
                 if (anahtarVar) {
                     try {
                         JSONObject o = istek("/api/kubit/ozet", null);
@@ -680,12 +680,12 @@ public class KubitServis extends Service {
     }
 
     private void sor(String soru) {
-        if (ayar().getString(ANAHTAR, null) == null) { cevapGonder("Kubit anahtari yok. Kubik'te panel > Guvenlik > Yeni anahtar."); return; }
+        if (ayar().getString(ANAHTAR, null) == null) { cevapGonder("Kubit anahtari yok. Remi'de panel > Guvenlik > Yeni anahtar."); return; }
         arkada(() -> {
             String cevap;
             try {
                 String id = istek("/api/kubit/sor", new JSONObject().put("soru", soru).toString()).getString("id");
-                cevap = "Kubik cevap vermedi.";
+                cevap = "Remi cevap vermedi.";
                 for (int i = 0; i < 100; i++) {                   // en fazla ~5 dk
                     Thread.sleep(3000);
                     JSONObject j = istek("/api/kubit/sor/" + id, null);

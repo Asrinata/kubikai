@@ -56,7 +56,7 @@ class Guncelleyici {
             int u = uzaktaki();
             if (u > yuklu(a)) a.runOnUiThread(() -> {
                 if (a.isFinishing()) return;
-                new AlertDialog.Builder(a).setTitle("Kübik güncellemesi var").setMessage("Yeni sürüm hazır. Şimdi güncellensin mi?")
+                new AlertDialog.Builder(a).setTitle("Remi güncellemesi var").setMessage("Yeni sürüm hazır. Şimdi güncellensin mi?")
                         .setPositiveButton("Güncelle", (d, w) -> indirVeKur(a, m -> Toast.makeText(a, m, Toast.LENGTH_LONG).show()))
                         .setNegativeButton("Sonra", null).show();
             });
@@ -76,7 +76,7 @@ class Guncelleyici {
     static void indirVeKur(Activity a, Sonuc sonuc) {
         if (Build.VERSION.SDK_INT >= 26 && !a.getPackageManager().canRequestPackageInstalls()) {
             a.runOnUiThread(() -> {
-                Toast.makeText(a, "Bir kerelik: Kübik'e \"bilinmeyen uygulama yükleme\" izni ver, sonra tekrar Güncelle'ye bas", Toast.LENGTH_LONG).show();
+                Toast.makeText(a, "Bir kerelik: Remi'ye \"bilinmeyen uygulama yükleme\" izni ver, sonra tekrar Güncelle'ye bas", Toast.LENGTH_LONG).show();
                 a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())));
             });
             sonuc.bitti("Kurulum izni gerekiyor");
