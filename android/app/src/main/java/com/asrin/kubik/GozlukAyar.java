@@ -129,6 +129,8 @@ public class GozlukAyar extends Activity {
                     a.edit().remove(GozlukServis.OTURUM).apply(); oturum = ana;
                     me = istek("/me", "GET", null, oturum); kod = me.optInt("_kod");
                 }
+                a.edit().putString("hesap_not", "Son kontrol: " + new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date()) + " · kod " + kod
+                        + (kendi != null ? " · gözlük oturumu" : " · Remi uygulaması oturumu")).apply();
                 if (kod == 401) {   // yalnız geçersiz olan silinir; ağ ya da sunucu hatasında son bilinen kalır
                     SharedPreferences.Editor e = a.edit().remove(KULLANICI).putBoolean(YONETICI, false);
                     if (oturum.equals(a.getString(GozlukServis.OTURUM, null))) e.remove(GozlukServis.OTURUM);
@@ -137,7 +139,7 @@ public class GozlukAyar extends Activity {
                 } else if (kod == 200 && !"guest".equals(me.optString("role"))) {
                     a.edit().putString(KULLANICI, me.optString("username", "")).putBoolean(YONETICI, "admin".equals(me.optString("role"))).apply();
                 }
-            } catch (Exception ignored) { }   // ağ yok: son bilineni kullan
+            } catch (Exception ex) { a.edit().putString("hesap_not", "Son kontrol: bağlanılamadı (" + ex.getClass().getSimpleName() + ")").apply(); }   // ağ yok: son bilineni kullan
             hesapCiz();
         }).start();
     }
@@ -310,7 +312,7 @@ public class GozlukAyar extends Activity {
             try {
                 j.put("oturum", GozlukServis.oturumAl(ayar()) != null)
                  .put("ad", ayar().getString(KULLANICI, "")).put("admin", ayar().getBoolean(YONETICI, false))
-                 .put("test", ayar().getBoolean(GozlukServis.SANAL, false));
+                 .put("test", ayar().getBoolean(GozlukServis.SANAL, false)).put("not", ayar().getString("hesap_not", ""));
             } catch (Exception ignored) { }
             return j.toString();
         }

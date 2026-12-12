@@ -58,7 +58,13 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Kopru(), "KubikApp");   // yalnız Kübik sitesi yüklenir (dış linkler tarayıcıda açılır)
         web.setBackgroundColor(Color.parseColor("#f8f7f3"));
         web.setWebViewClient(new WebViewClient() {
-            @Override public void onPageFinished(WebView v, String adres) { oturumKaydet(); }
+            @Override public void onPageFinished(WebView v, String adres) {
+                oturumKaydet();
+                // giriş/çıkış olunca oturum anında Remi Gözlük'e geçsin (sayfa yenilenmeden giriş yapılıyor)
+                v.evaluateJavascript("(function(){try{if(window.__remiOturum)return;window.__remiOturum=1;var L=localStorage,s=L.setItem.bind(L),r=L.removeItem.bind(L);"
+                        + "L.setItem=function(k,d){s(k,d);if(k==='kubik.token')KubikApp.oturum(String(d))};"
+                        + "L.removeItem=function(k){r(k);if(k==='kubik.token')KubikApp.oturum('')};}catch(e){}})()", null);
+            }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest istek) {
@@ -134,6 +140,11 @@ public class MainActivity extends Activity {
 
     /** Sitedeki Profil > "Kübit anahtarlığını eşle" butonu buradan çağırır. */
     private class Kopru {
+        @JavascriptInterface public void oturum(String t) {
+            android.content.SharedPreferences.Editor e = getSharedPreferences(GozlukServis.AYARLAR, MODE_PRIVATE).edit();
+            if (t == null || t.isEmpty() || "null".equals(t)) e.remove(GozlukServis.OTURUM_ANA); else e.putString(GozlukServis.OTURUM_ANA, t);
+            e.commit();
+        }
         @JavascriptInterface public void kubitEsle() { runOnUiThread(MainActivity.this::kubitEsle); }
         @JavascriptInterface public void kubitAnahtar(String anahtar) {   // yönetici paneli > Kübit anahtarı
             if (anahtar != null && anahtar.startsWith("kbt_"))

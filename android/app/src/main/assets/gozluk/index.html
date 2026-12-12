@@ -236,6 +236,7 @@ body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
 <section class="sayfa" id="s-ayar">
   <h2>Hesap</h2>
   <div class="hesap" id="hesapKart"></div>
+  <p class="ipucu" id="hesapNot"></p>
   <div id="gelistirici" hidden>
     <h2>Geliştirici</h2>
     <div class="liste">
@@ -445,6 +446,7 @@ window.hesapGuncelle = () => {
   $('#hesapKart').innerHTML = h.oturum
     ? `<span class="avatar">${esc(harf)}</span><div class="m"><b>${esc(h.ad || 'Remi hesabı')}</b>${h.admin ? '<span class="rozet">Yönetici</span>' : ''}<small>Remi hesabı · bu telefonda</small></div><button class="k" onclick="cikis()">Çıkış</button>`
     : `<span class="avatar">?</span><div class="m"><b>Giriş yapılmadı</b><small>Sesli cevaplar için giriş yap</small></div><button class="k" onclick="girisAc()">Giriş yap</button>`;
+  $('#hesapNot').textContent = h.not || '';
   $('#gelistirici').hidden = !(h.oturum && h.admin);
   if (h.oturum && !$('#giris').hidden) girisKapat(false);
   $('#testAnah').checked = !!h.test;
