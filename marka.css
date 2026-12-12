@@ -410,3 +410,8 @@ html[data-brand=klik] .sidebar-bottom>:is(a,.privacy-link):hover,html[data-brand
 /* bağlantı yok bandı (pwa.js) */
 .notice.cevrimdisi{position:fixed;top:0;left:0;right:0;z-index:80;margin:0;padding:10px 16px;text-align:center;font-size:13px;background:#1e0f11;color:#ff8c8c;border-bottom:1px solid #3a1a1d}
 .notice.cevrimdisi[hidden]{display:none}
+
+/* Cube Connect kaldırıldı */
+#cubeConnect,.cube-connect{display:none!important}
+/* Remi logosu: açık zemin, gri yazı, kırmızı nokta */
+html[data-brand=klik] .support-button{background:#f5f5f7 url(logo/klik.svg) center/100% no-repeat!important;border:1px solid #e6e6ea!important;box-shadow:none!important}

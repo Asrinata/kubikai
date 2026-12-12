@@ -93,7 +93,6 @@ async function openProfile() {
     apiButton.onclick = () => { if (!p.api) return toast('API platformu Max+ ve üstü planlarda var.'); location.href = asset('gelistirici.html'); };
     const tour = node('button', 'secondary', 'Rehberi tekrar göster'); tour.type = 'button'; tour.onclick = () => { dialog.close(); startTour(true); };
     links.append(apiButton, tour);
-    if (isApp) { const scan = node('button', 'primary', '✦ Cube Connect · bilgisayarda giriş'); scan.type = 'button'; scan.onclick = () => { dialog.close(); openScanner('approve'); }; links.prepend(scan); }
     if (window.KubikApp?.kubitEsle) {   // Android uygulaması: Kübit anahtarlığını Bluetooth ile eşle
       const kubit = node('button', 'secondary', KubikApp.kubitEsli() ? '🧊 Kübit anahtarlığı · eşli ✓' : '🧊 Kübit anahtarlığını eşle'); kubit.type = 'button';
       kubit.onclick = () => { dialog.close(); KubikApp.kubitEsle(); }; links.prepend(kubit);
@@ -102,7 +101,6 @@ async function openProfile() {
         izin.onclick = () => KubikApp.kubitBildirimIzni(); kubit.after(izin);
       }
     }
-    if (!isApp && !isPhone) { const share = node('button', 'primary', '✦ Cube Connect · telefona giriş'); share.type = 'button'; share.onclick = () => { dialog.close(); openCube('share'); }; links.prepend(share); }
     for (const [href, text] of [['docs.html', 'Kübik Docs'], ['modeller.html', 'Model ömürleri']]) { const a = node('a', 'secondary', text); a.href = asset(href); a.target = '_blank'; a.rel = 'noopener'; links.append(a); }
     box.replaceChildren(head, node('h3', '', 'Kostümler'), skins, shopButton,
       node('h3', '', `Arkadaş davet et · ${p.invite.used}/${p.invite.limit}`), node('p', 'fine', 'Arkadaşın bu linkle kayıt olunca ikiniz de Max+ (30 gün) ve 500 Küp alırsınız.'), inviteRow,
@@ -150,7 +148,6 @@ const FAQ = [
   [/davet|arkada/i, 'Profil > Arkadaş davet et’teki linki paylaş. Arkadaşın kayıt olunca ikiniz de Max+ ve 500 Küp alırsınız (en fazla 3 davet).'],
   [/mağaza|magaza|kostüm|skin|maskot/i, 'Maskot kostümleri Mağaza’da Küp ile alınır (Planım ya da Profil > Mağaza). Aldığın kostümü Profil’den değiştirebilirsin.'],
   [/api|anahtar|geliştir/i, 'API platformu Max+ ve üstünde: Profil > API platformu. Belgeler Kübik Docs sayfasında.'],
-  [/cube|telefon|qr|bağlan/i, 'Cube Connect iki yönlü: bilgisayarda giriş için giriş ekranındaki yıldız kodunu telefondaki Kübik uygulamasıyla (Profil → Cube Connect) okut. Telefonda giriş için bilgisayarda Profil → “Cube Connect · telefona giriş” kodunu aç, telefonun giriş ekranında “Cube Connect · kodu okut”a dokun.'],
   [/e-?posta|mail/i, 'Profil > E-posta: adresini yaz, gelen 6 haneli kodu gir.'],
   [/limit|token|sınır|yenile/i, 'Limit 5 saatlik oturum ve haftalık. Model adının yanındaki halkaya tıkla; “Token yenile” 1000 Küp.'],
   [/sil|kvkk|gizlilik/i, 'Hesabını “Gizlilik ve koşullar” penceresinin en altından silebilirsin.'],
@@ -161,7 +158,7 @@ const support = {conversation: null, busy: false};
 function supportSay(role, text) { const b = node('div', 'bubble ' + (role === 'user' ? 'me' : 'them')); b.append(node('p', '', text)); $('#supportMessages').append(b); $('#supportMessages').scrollTop = 1e9; return b; }
 $('#supportButton').onclick = () => {
   const panel = $('#supportPanel'); panel.hidden = !panel.hidden;
-  if (!panel.hidden && !$('#supportMessages').childElementCount) supportSay('ai', 'Selam! Ben Kübit. Küp, planlar, davet, API, Cube Connect… ne sorarsan.');
+  if (!panel.hidden && !$('#supportMessages').childElementCount) supportSay('ai', 'Selam! Ben Kübit. Küp, planlar, davet, API… ne sorarsan.');
   if (!panel.hidden) $('#supportInput').focus();
 };
 $('#closeSupport').onclick = () => { $('#supportPanel').hidden = true; };
@@ -218,7 +215,7 @@ setInterval(() => {
 // ---------------------------------------------------------------- Cube Connect
 const isApp = /KubikApp/.test(navigator.userAgent), isPhone = /Android|iPhone|iPad|Mobile/.test(navigator.userAgent);
 // Giriş ekranında: bilgisayar yıldız kodunu gösterir, telefon (uygulama ya da tarayıcı) bilgisayardaki kodu okutur
-if (isApp || isPhone) $('#cubeConnect').textContent = '✦ Cube Connect · kodu okut';
+// Cube Connect kaldırıldı: giriş düğmesi gizli
 if (/Android/.test(navigator.userAgent) && !isApp) document.querySelectorAll('.android-download').forEach(e => { e.hidden = false; });
 const cube = {timer: null, frame: 0};
 // mode 'login': giriş ekranındaki bilgisayar kod gösterir, girişli telefon onaylar.

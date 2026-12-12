@@ -209,3 +209,7 @@ html.tavi:is(#t,html):is(#v,html) .auth-form-area{box-shadow:none!important;bord
 /* kenar çubuğu: yeni menü satırlarıyla sohbet listesi 0 yüksekliğe düşüp alt kutunun altında kalıyordu */
 html.tavi:is(#t,html):is(#v,html) .sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d6d6db transparent}
 html.tavi:is(#t,html):is(#v,html) #conversationList{min-height:180px}
+/* Remi logosu: gri serif "remı", ı'nın noktası kırmızı (uygulama ikonuyla aynı) */
+.tv-logo{color:#7c7c82!important;font:400 clamp(60px,8vw,88px)/1 Caladea,Georgia,"Times New Roman",serif!important;letter-spacing:-.02em!important;gap:0!important}
+.tv-logo .tv-i{margin-left:0!important}
+.tv-logo .tv-i::after{top:.2em!important;width:.16em!important;height:.16em!important;margin-left:-.08em!important;background:#ff3b2f!important}

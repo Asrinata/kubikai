@@ -9,7 +9,7 @@
   let klikUygulandi = false;
   // <head>'de, defer olmadan yüklenir: son bilinen marka sayfa çizilmeden uygulanır (titreme olmasın). Varsayılan Klik.
   const sakli = (() => { try { return localStorage.getItem('kubik.marka'); } catch { return null; } })();
-  kok.dataset.brand = sakli === 'kubik' ? 'kubik' : 'klik';
+  kok.dataset.brand = 'klik';   // her zaman Remi (eski Kübik teması kapalı)
   // telefonda durum çubuğu rengi: Klik siyah, eski Kübik krem
   const durumRengi = m => document.querySelector('meta[name=theme-color]')?.setAttribute('content', m === 'kubik' ? '#f8f7f3' : '#ffffff');
   durumRengi(kok.dataset.brand);
@@ -68,9 +68,10 @@
   const iste = async yol => (await kubikTransport.fetch('/api' + yol, {headers: {'X-Kubik-Request': '1'}})).json();
 
   async function uygula() {
+    klikYap();                     // sunucu cevap vermese de Remi
     let s;
     try { s = await iste('/status'); } catch { return; }
-    const marka = s.brand === 'kubik' ? 'kubik' : 'klik';
+    const marka = 'klik';          // sunucudaki eski 'kubik' ayarı yok sayılır
     kok.dataset.brand = marka; durumRengi(marka);
     try { localStorage.setItem('kubik.marka', marka); } catch { /* gizli sekme */ }
     kok.dataset.hesap = s.accounts_enabled === false ? 'kapali' : 'acik';
