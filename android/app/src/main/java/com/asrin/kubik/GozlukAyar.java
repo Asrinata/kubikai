@@ -56,6 +56,14 @@ public class GozlukAyar extends Activity {
         w.getSettings().setDomStorageEnabled(true);
         w.addJavascriptInterface(new Kopru(), "Gozluk");
         w.setBackgroundColor(0xFFFFFFFF);
+        w.setWebViewClient(new android.webkit.WebViewClient() {   // mailto ve dış linkler kendi uygulamalarında açılsın
+            @Override public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) {
+                android.net.Uri u = r.getUrl();
+                if ("file".equals(u.getScheme())) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+                return true;
+            }
+        });
         w.loadUrl("file:///android_asset/gozluk/index.html");
         setContentView(w);
         getWindow().setStatusBarColor(0xFFFFFFFF); getWindow().setNavigationBarColor(0xFFFFFFFF);

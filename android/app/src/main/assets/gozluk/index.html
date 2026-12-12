@@ -158,6 +158,11 @@ body.yaziKapali .yazi,body.yaziKapali #oneri{display:none!important}
 body.pilKapali #pil{display:none!important}
 body.bulKapali #hizli .dug:nth-child(3){display:none!important}
 body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
+.veya{display:flex;align-items:center;gap:12px;color:var(--gl);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:16px 0 4px}
+.veya::before,.veya::after{content:"";flex:1;height:1px;background:#e6e6ea}
+.google{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1px solid #dadce0}
+.onay{display:flex!important;gap:10px;align-items:flex-start;font-size:13.5px!important;color:var(--g);margin:2px 2px 10px!important}
+.onay input{width:18px!important;height:18px;margin:1px 0 0!important;padding:0!important;accent-color:var(--m);flex:none}
 .kvkk p{color:var(--g);font-size:14px;margin:10px 0 0}.kvkk a,.giris a{color:var(--m)}
 .acil{width:100%;border:0;border-radius:12px;padding:11px 13px;font:inherit;margin-top:8px;background:#fff}
 </style></head><body>
@@ -261,18 +266,20 @@ body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
   <div class="liste"><div class="satir"><div class="m">“Acil durum” deyince konumunu SMS ile gönderip arar<input class="acil" id="acil" placeholder="Rehberdeki ad ya da numara"></div></div></div>
   <h2>Gizlilik</h2>
   <details class="kart yardim kvkk" id="kvkk"><summary>KVKK aydınlatma metni</summary>
-    <p>Remi Gözlük, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aşağıdaki verileri yalnız gözlüğün çalışması için işler.</p>
+    <p>Remi Gözlük kişisel bir projedir. Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında gözlük uygulamasının hangi verileri neden işlediğini anlatır.<br>
+    <b>Veri sorumlusu:</b> Asrın Ata Yılmazok · <b>İletişim:</b> <a href="mailto:kubik.iletisim@gmail.com">kubik.iletisim@gmail.com</a></p>
     <ul>
-      <li><b>Hesap:</b> Remi kullanıcı adın ve oturum anahtarın. Parolan telefonda saklanmaz; yalnız giriş sırasında Remi sunucusuna gider.</li>
+      <li><b>Hesap:</b> Remi kullanıcı adın ve oturum anahtarın. Parolan telefonda saklanmaz; yalnız giriş sırasında Remi sunucusuna gider. <b>Google ile</b> girersen giriş Remi uygulamasında yapılır; Google adını, e-posta adresini ve hesap kimliğini senin onayınla Remi’ye gönderir.</li>
       <li><b>Konuşmalar:</b> Sapa basılı tutunca kaydedilen ses yazıya çevrilir. <b>Ses kaydı saklanmaz.</b> Soru ve cevap yazısı cevap üretmek için Remi sunucusuna gönderilir; konuşma geçmişi yalnız bu telefonda tutulur ve istediğin an silinir.</li>
       <li><b>Bildirimler ve aramalar:</b> İzin verirsen seçtiğin uygulamaların bildirimleri ve arayan kişinin adı telefonda okunur. Özetlemeyi sen istersen metin Remi sunucusuna gider.</li>
       <li><b>Konum:</b> Hava, “neredeyim”, park yeri ve yol tarifi için. Park yeri yalnız telefonda saklanır.</li>
       <li><b>Rehber, takvim, arama geçmişi, adım:</b> Yalnız sen istediğinde telefonda okunur; sunucuya gönderilmez. Acil durum ve SMS, onayınla gönderilir.</li>
     </ul>
     <p><b>Amaç ve hukuki sebep:</b> İstediğin hizmeti sunmak (KVKK m.5/2-c) ve açık rızan (izin ekranları).<br>
-    <b>Aktarım:</b> Yazıya dökülmüş sorular Remi sunucusuna (Cloudflare altyapısı) gider; reklam ya da satış için kimseyle paylaşılmaz.<br>
+    <b>Aktarım:</b> Yazıya dökülmüş sorular Remi sunucusuna gider; cevaplar orada açık modellerle üretilir, bir yapay zekâ şirketine gönderilmez. Bağlantı Cloudflare üzerinden geçer (yurt dışında teknik kayıt tutabilir). Reklam yok, veri satışı yok.<br>
     <b>Saklama:</b> Telefondaki veriler uygulamayı silince ya da “Eşlemeyi kaldır”, “Çıkış” ile silinir.<br>
-    <b>Hakların (KVKK m.11):</b> Verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini ya da silinmesini isteme. Hesabını Remi’de “Gizlilik ve koşullar” penceresinden silebilirsin.</p>
+    <b>Hakların (KVKK m.11):</b> Verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini ya da silinmesini isteme. Hesabını Remi’de “Gizlilik ve koşullar” penceresinden silebilirsin. Diğer talepler için <a href="mailto:kubik.iletisim@gmail.com">kubik.iletisim@gmail.com</a> adresine yaz; en geç 30 gün içinde cevap verilir.<br>
+    Remi bir yapay zekâdır ve yanlış bilgi verebilir; sağlık, hukuk ve para konularında uzman görüşünün yerine geçmez. Araç kullanırken gözlükle uğraşma. 18 yaşından küçüksen ailenin bilgisiyle kullan.</p>
   </details>
   <h2>İzinler</h2>
   <div class="liste" id="izinler"></div>
@@ -308,13 +315,15 @@ body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
   <form id="girisForm" onsubmit="event.preventDefault();girisGonder()">
     <label for="gKullanici">Kullanıcı adı</label><input id="gKullanici" autocomplete="username" autocapitalize="none" spellcheck="false" required>
     <label for="gParola">Parola</label><input id="gParola" type="password" autocomplete="current-password" required>
+    <label class="onay"><input type="checkbox" id="gOnay"> <span><a href="#" onclick="event.preventDefault();kvkkAc()">KVKK aydınlatma metnini</a> okudum, kabul ediyorum.</span></label>
     <div class="hata" id="gHata"></div>
     <button class="ana" id="gDug">Giriş yap</button>
   </form>
-  <button class="ana ikincil" type="button" onclick="Gozluk.remiAc()">Remi uygulamasıyla devam et</button>
-  <p class="ipucu" style="text-align:center">Google ile giriş yaptıysan bunu seç: Remi açılır, giriş yapıp geri dönünce gözlük de girmiş olur.</p>
+  <div class="veya">veya</div>
+  <button class="ana ikincil google" type="button" onclick="googleIle()"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google ile devam et</button>
+  <p class="ipucu" style="text-align:center">Remi uygulaması açılır; Google ile girip geri dönünce gözlük de girmiş olur.</p>
   <button class="gec" onclick="girisKapat(true)">Şimdilik geç</button>
-  <div class="kucuk">Giriş yaparak <a href="#" onclick="event.preventDefault();girisKapat(false);sekme('ayar');$('#kvkk').open=true;setTimeout(()=>$('#kvkk').scrollIntoView(),50)">KVKK aydınlatma metnini</a> okumuş olursun.<br>Hesabın yok mu? Remi uygulamasından kayıt ol.</div>
+  <div class="kucuk">Hesabın yok mu? Remi uygulamasından kayıt ol.</div>
 </div>
 <nav>
   <button class="on" data-s="gozluk"><svg class="i"><use href="#i-gozluk"/></svg>Gözlük</button>
@@ -444,9 +453,16 @@ function kurulumCiz() {
     adimlar.filter(x => !x[0]).map(([, ad, alt, dug, js]) => `<div class="satir"><span class="nokta"></span><div class="m">${ad}<small>${alt}</small></div><button onclick="${js}">${dug}</button></div>`).join('');
 }
 // ---- hesap
-function girisAc() { $('#gHata').textContent = ''; $('#giris').hidden = false; setTimeout(() => $('#gKullanici').focus(), 250); }
+function girisAc() { try { $('#gOnay').checked = localStorage.getItem('kvkkOnay') === '1'; } catch (e) {} $('#gHata').textContent = ''; $('#giris').hidden = false; setTimeout(() => $('#gKullanici').focus(), 250); }
 function girisKapat(gecildi) { $('#giris').hidden = true; if (gecildi) try { localStorage.setItem('girisGecildi', '1'); } catch (e) {} }
+function kvkkAc() { girisKapat(false); sekme('ayar'); $('#kvkk').open = true; setTimeout(() => $('#kvkk').scrollIntoView(), 50); }
+function onayVarMi() {
+  if ($('#gOnay').checked) { try { localStorage.setItem('kvkkOnay', '1'); } catch (e) {} return true; }
+  $('#gHata').textContent = 'Devam etmek için KVKK metnini onayla.'; return false;
+}
+function googleIle() { if (onayVarMi()) Gozluk.remiAc(); }
 function girisGonder() {
+  if (!onayVarMi()) return;
   const d = $('#gDug'); d.disabled = true; d.innerHTML = '<span class="donen"></span>Giriş yapılıyor…'; $('#gHata').textContent = '';
   Gozluk.girisYap($('#gKullanici').value, $('#gParola').value);
 }
