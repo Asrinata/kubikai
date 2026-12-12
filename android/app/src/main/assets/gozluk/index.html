@@ -158,6 +158,7 @@ body.yaziKapali .yazi,body.yaziKapali #oneri{display:none!important}
 body.pilKapali #pil{display:none!important}
 body.bulKapali #hizli .dug:nth-child(3){display:none!important}
 body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
+.kvkk p{color:var(--g);font-size:14px;margin:10px 0 0}.kvkk a,.giris a{color:var(--m)}
 .acil{width:100%;border:0;border-radius:12px;padding:11px 13px;font:inherit;margin-top:8px;background:#fff}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -258,6 +259,21 @@ body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
   </div>
   <h2>Acil durum kişisi</h2>
   <div class="liste"><div class="satir"><div class="m">“Acil durum” deyince konumunu SMS ile gönderip arar<input class="acil" id="acil" placeholder="Rehberdeki ad ya da numara"></div></div></div>
+  <h2>Gizlilik</h2>
+  <details class="kart yardim kvkk" id="kvkk"><summary>KVKK aydınlatma metni</summary>
+    <p>Remi Gözlük, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aşağıdaki verileri yalnız gözlüğün çalışması için işler.</p>
+    <ul>
+      <li><b>Hesap:</b> Remi kullanıcı adın ve oturum anahtarın. Parolan telefonda saklanmaz; yalnız giriş sırasında Remi sunucusuna gider.</li>
+      <li><b>Konuşmalar:</b> Sapa basılı tutunca kaydedilen ses yazıya çevrilir. <b>Ses kaydı saklanmaz.</b> Soru ve cevap yazısı cevap üretmek için Remi sunucusuna gönderilir; konuşma geçmişi yalnız bu telefonda tutulur ve istediğin an silinir.</li>
+      <li><b>Bildirimler ve aramalar:</b> İzin verirsen seçtiğin uygulamaların bildirimleri ve arayan kişinin adı telefonda okunur. Özetlemeyi sen istersen metin Remi sunucusuna gider.</li>
+      <li><b>Konum:</b> Hava, “neredeyim”, park yeri ve yol tarifi için. Park yeri yalnız telefonda saklanır.</li>
+      <li><b>Rehber, takvim, arama geçmişi, adım:</b> Yalnız sen istediğinde telefonda okunur; sunucuya gönderilmez. Acil durum ve SMS, onayınla gönderilir.</li>
+    </ul>
+    <p><b>Amaç ve hukuki sebep:</b> İstediğin hizmeti sunmak (KVKK m.5/2-c) ve açık rızan (izin ekranları).<br>
+    <b>Aktarım:</b> Yazıya dökülmüş sorular Remi sunucusuna (Cloudflare altyapısı) gider; reklam ya da satış için kimseyle paylaşılmaz.<br>
+    <b>Saklama:</b> Telefondaki veriler uygulamayı silince ya da “Eşlemeyi kaldır”, “Çıkış” ile silinir.<br>
+    <b>Hakların (KVKK m.11):</b> Verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini ya da silinmesini isteme. Hesabını Remi’de “Gizlilik ve koşullar” penceresinden silebilirsin.</p>
+  </details>
   <h2>İzinler</h2>
   <div class="liste" id="izinler"></div>
   <h2>Okunacak bildirimler</h2>
@@ -298,7 +314,7 @@ body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
   <button class="ana ikincil" type="button" onclick="Gozluk.remiAc()">Remi uygulamasıyla devam et</button>
   <p class="ipucu" style="text-align:center">Google ile giriş yaptıysan bunu seç: Remi açılır, giriş yapıp geri dönünce gözlük de girmiş olur.</p>
   <button class="gec" onclick="girisKapat(true)">Şimdilik geç</button>
-  <div class="kucuk">Hesabın yok mu? Remi uygulamasından kayıt ol.</div>
+  <div class="kucuk">Giriş yaparak <a href="#" onclick="event.preventDefault();girisKapat(false);sekme('ayar');$('#kvkk').open=true;setTimeout(()=>$('#kvkk').scrollIntoView(),50)">KVKK aydınlatma metnini</a> okumuş olursun.<br>Hesabın yok mu? Remi uygulamasından kayıt ol.</div>
 </div>
 <nav>
   <button class="on" data-s="gozluk"><svg class="i"><use href="#i-gozluk"/></svg>Gözlük</button>
@@ -310,7 +326,8 @@ body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const J = (f, v) => { try { return JSON.parse(f()); } catch (e) { return v; } };
+// Android köprüsü: yöntem Gozluk nesnesinden koparılıp çağrılırsa hata verir, o yüzden .call(Gozluk)
+const J = (f, v) => { try { return JSON.parse(f.call(Gozluk)); } catch (e) { return v; } };
 const saat = t => new Date(t).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'});
 const gun = t => new Date(t).toLocaleDateString('tr-TR', {day: 'numeric', month: 'long'});
 
