@@ -89,6 +89,9 @@ import java.util.regex.Pattern;
  */
 public class GozlukServis extends Service {
     static final String AYARLAR = "gozluk", ADRES = "adres", OTURUM = "oturum", SANAL = "sanal";
+    /** Gözlük uygulamasında açılan oturum önce; yoksa ana Remi uygulamasınınki. */
+    static final String OTURUM_ANA = "oturum_ana";
+    static String oturumAl(android.content.SharedPreferences a) { String t = a.getString(OTURUM, null); return t != null ? t : a.getString(OTURUM_ANA, null); }
     private static final UUID SERVIS = UUID.fromString("5e3a0001-7265-6d69-2d67-6f7a6c756b00");
     private static final UUID KONTROL = UUID.fromString("5e3a0002-7265-6d69-2d67-6f7a6c756b00");
     private static final UUID SES_UP = UUID.fromString("5e3a0003-7265-6d69-2d67-6f7a6c756b00");
@@ -374,7 +377,7 @@ public class GozlukServis extends Service {
     // ======================================================================== konuşma -> yazı
     private void yaziyaCevir(short[] pcm) {
         durum("Anlıyor…");
-        String oturum = ayar().getString(OTURUM, null);
+        String oturum = oturumAl(ayar());
         if (oturum != null && acik("sunucu_stt", true)) {
             arkada(() -> {
                 String metin = null;
@@ -838,7 +841,7 @@ public class GozlukServis extends Service {
         String m = kirp(metin.trim(), 1200);
         if (!bagli) { if (ttsHazir) { tts.setLanguage(dil == null ? TR : dil); tts.speak(m, TextToSpeech.QUEUE_FLUSH, null, "telefon"); } return; }
         int benim = ++calmaNo;
-        String oturum = ayar().getString(OTURUM, null);
+        String oturum = oturumAl(ayar());
         if (dil == null && oturum != null && acik("remi_sesi", true)) {
             arkada(() -> {
                 short[] pcm = null;

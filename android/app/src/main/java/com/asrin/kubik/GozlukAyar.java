@@ -117,14 +117,26 @@ public class GozlukAyar extends Activity {
     }
     /** /api/me ile adı ve yönetici olup olmadığını saklar. Oturum geçersizse siler. */
     private void hesapYenile() {
-        String oturum = ayar().getString(GozlukServis.OTURUM, null);
-        if (oturum == null) { ayar().edit().remove(KULLANICI).putBoolean(YONETICI, false).apply(); hesapCiz(); return; }
+        SharedPreferences a = ayar();
+        String kendi = a.getString(GozlukServis.OTURUM, null), ana = a.getString(GozlukServis.OTURUM_ANA, null);
+        if (kendi == null && ana == null) { a.edit().remove(KULLANICI).putBoolean(YONETICI, false).apply(); hesapCiz(); return; }
         new Thread(() -> {
             try {
+                String oturum = kendi != null ? kendi : ana;
                 JSONObject me = istek("/me", "GET", null, oturum);
                 int kod = me.optInt("_kod");
-                if (kod == 401 || kod == 403) ayar().edit().remove(GozlukServis.OTURUM).remove(KULLANICI).putBoolean(YONETICI, false).apply();
-                else if (kod == 200) ayar().edit().putString(KULLANICI, me.optString("username", "")).putBoolean(YONETICI, "admin".equals(me.optString("role"))).apply();
+                if (kod == 401 && kendi != null && ana != null && !ana.equals(kendi)) {   // kendi oturumu bitti: ana uygulamanınkini dene
+                    a.edit().remove(GozlukServis.OTURUM).apply(); oturum = ana;
+                    me = istek("/me", "GET", null, oturum); kod = me.optInt("_kod");
+                }
+                if (kod == 401) {   // yalnız geçersiz olan silinir; ağ ya da sunucu hatasında son bilinen kalır
+                    SharedPreferences.Editor e = a.edit().remove(KULLANICI).putBoolean(YONETICI, false);
+                    if (oturum.equals(a.getString(GozlukServis.OTURUM, null))) e.remove(GozlukServis.OTURUM);
+                    if (oturum.equals(a.getString(GozlukServis.OTURUM_ANA, null))) e.remove(GozlukServis.OTURUM_ANA);
+                    e.apply();
+                } else if (kod == 200 && !"guest".equals(me.optString("role"))) {
+                    a.edit().putString(KULLANICI, me.optString("username", "")).putBoolean(YONETICI, "admin".equals(me.optString("role"))).apply();
+                }
             } catch (Exception ignored) { }   // ağ yok: son bilineni kullan
             hesapCiz();
         }).start();
@@ -276,7 +288,7 @@ public class GozlukAyar extends Activity {
                 j.put("aramalar", izinVar(android.Manifest.permission.READ_CALL_LOG));
                 j.put("adim", Build.VERSION.SDK_INT < 29 || izinVar(android.Manifest.permission.ACTIVITY_RECOGNITION));
                 j.put("anahtar", getSharedPreferences(KubitServis.AYARLAR, MODE_PRIVATE).getString(KubitServis.ANAHTAR, null) != null);
-                j.put("oturum", ayar().getString(GozlukServis.OTURUM, null) != null);
+                j.put("oturum", GozlukServis.oturumAl(ayar()) != null);
             } catch (Exception ignored) { }
             return j.toString();
         }
@@ -296,7 +308,7 @@ public class GozlukAyar extends Activity {
         @JavascriptInterface public String hesap() {
             JSONObject j = new JSONObject();
             try {
-                j.put("oturum", ayar().getString(GozlukServis.OTURUM, null) != null)
+                j.put("oturum", GozlukServis.oturumAl(ayar()) != null)
                  .put("ad", ayar().getString(KULLANICI, "")).put("admin", ayar().getBoolean(YONETICI, false))
                  .put("test", ayar().getBoolean(GozlukServis.SANAL, false));
             } catch (Exception ignored) { }
@@ -311,9 +323,16 @@ public class GozlukAyar extends Activity {
                     JSONObject r = istek("/auth/login", "POST", govde, null);
                     String token = r.optString("token", "");
                     if (r.optInt("_kod") == 200 && !token.isEmpty()) {
-                        ayar().edit().putString(GozlukServis.OTURUM, token).putString(KULLANICI, kullanici.trim()).apply();
-                        sonuc.put("ok", true);
-                        runOnUiThread(GozlukAyar.this::hesapYenile);
+                        JSONObject me = istek("/me", "GET", null, token);
+                        if (me.optInt("_kod") != 200) {
+                            sonuc.put("ok", false).put("hata", "Giriş yapıldı ama hesap doğrulanamadı (" + me.optInt("_kod") + "). Tekrar dene.");
+                        } else {
+                            ayar().edit().putString(GozlukServis.OTURUM, token).putString(KULLANICI, me.optString("username", kullanici.trim()))
+                                    .putBoolean(YONETICI, "admin".equals(me.optString("role"))).apply();
+                            sonuc.put("ok", true);
+                        }
+                    } else if (r.optInt("_kod") == 200) {
+                        sonuc.put("ok", false).put("hata", "Sunucu oturum vermedi. Remi uygulamasıyla girmeyi dene.");
                     } else {
                         Object d = r.opt("detail");
                         sonuc.put("ok", false).put("hata", d instanceof String ? d : r.optInt("_kod") >= 500 ? "Sunucu şu an kapalı. Biraz sonra dene." : "Kullanıcı adı ya da parola yanlış.");
@@ -328,7 +347,7 @@ public class GozlukAyar extends Activity {
         @JavascriptInterface public void cikisYap() {
             String oturum = ayar().getString(GozlukServis.OTURUM, null);
             boolean test = ayar().getBoolean(GozlukServis.SANAL, false);
-            ayar().edit().remove(GozlukServis.OTURUM).remove(KULLANICI).putBoolean(YONETICI, false).apply();
+            ayar().edit().remove(GozlukServis.OTURUM).remove(GozlukServis.OTURUM_ANA).remove(KULLANICI).putBoolean(YONETICI, false).apply();
             if (test) runOnUiThread(() -> testAyarla(false));
             if (oturum != null) new Thread(() -> { try { istek("/auth/logout", "POST", "{}", oturum); } catch (Exception ignored) { } }).start();
             hesapCiz();

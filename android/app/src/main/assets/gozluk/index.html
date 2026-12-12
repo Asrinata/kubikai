@@ -285,6 +285,8 @@ nav button.on{color:var(--m)}
     <div class="hata" id="gHata"></div>
     <button class="ana" id="gDug">Giriş yap</button>
   </form>
+  <button class="ana ikincil" type="button" onclick="Gozluk.remiAc()">Remi uygulamasıyla devam et</button>
+  <p class="ipucu" style="text-align:center">Google ile giriş yaptıysan bunu seç: Remi açılır, giriş yapıp geri dönünce gözlük de girmiş olur.</p>
   <button class="gec" onclick="girisKapat(true)">Şimdilik geç</button>
   <div class="kucuk">Hesabın yok mu? Remi uygulamasından kayıt ol.</div>
 </div>
@@ -401,6 +403,7 @@ window.hesapGuncelle = () => {
     ? `<span class="avatar">${esc(harf)}</span><div class="m"><b>${esc(h.ad || 'Remi hesabı')}</b>${h.admin ? '<span class="rozet">Yönetici</span>' : ''}<small>Remi hesabı · bu telefonda</small></div><button class="k" onclick="cikis()">Çıkış</button>`
     : `<span class="avatar">?</span><div class="m"><b>Giriş yapılmadı</b><small>Sesli cevaplar için giriş yap</small></div><button class="k" onclick="girisAc()">Giriş yap</button>`;
   $('#gelistirici').hidden = !(h.oturum && h.admin);
+  if (h.oturum && !$('#giris').hidden) girisKapat(false);
   $('#testAnah').checked = !!h.test;
   if (typeof kurulumCiz === 'function') kurulumCiz();
 };

@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
             android.content.SharedPreferences.Editor e = getSharedPreferences(GozlukServis.AYARLAR, MODE_PRIVATE).edit();
             String t = v == null || "null".equals(v) ? null : v.replaceAll("^\"|\"$", "");
             if (t == null || t.isEmpty()) return;          // gözlük uygulamasında ayrıca giriş yapılmış olabilir
-            e.putString(GozlukServis.OTURUM, t);
+            e.putString(GozlukServis.OTURUM_ANA, t);   // gözlük uygulamasının kendi oturumunu ezmez
             e.apply();
         });
     }
