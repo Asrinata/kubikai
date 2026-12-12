@@ -72,7 +72,7 @@
   const ATTR = ['placeholder', 'title', 'aria-label'];
   const HARIC = '#conversationList, script, style, textarea, [data-lang], [data-marka-yok], #accountName';
   const asil = new WeakMap();                         // Türkçeye dönünce geri yüklemek için özgün metin
-  const anahtar = t => t.replace(/Kübik/g, 'Klik').replace(/KÜBİK/g, 'KLİK').replace(/Küp/g, 'Pixel').replace(/\s+/g, ' ').trim();   // marka.js Kübik→Klik çevirisinden önce/sonra aynı
+  const anahtar = t => t.replace(/Remi/g, 'Klik').replace(/REMI/g, 'KLİK').replace(/Küp/g, 'Pixel').replace(/\s+/g, ' ').trim();   // marka.js Remi→Klik çevirisinden önce/sonra aynı
   const en = () => document.documentElement.lang === 'en';
 
   function metin(n) {

@@ -8,37 +8,37 @@ const T = {
   tr: {new_chat:'Yeni sohbet', your_chats:'SOHBETLERİN', search_chats:'Sohbetlerde ara', my_plan:'Planım', plan_requests:'Küp yönetimi', memory:'Hafızam',
     attach:'+ Dosya / fotoğraf', thinking:'Düşünme', fast:'Hızlı', balanced:'Dengeli', deep:'Derin', ultra_think:'Ultra Think', web_search:'Web araması',
     web_off:'Web kapalı', web_quick:'Web · Hızlı', web_balanced:'Web · Dengeli', web_deep:'Web · Derin', deepsearch:'Deep Search', supersearch:'Super Search',
-    settings:'Ayarlar', stop:'Durdur', footnote:'Kübik hata yapabilir. Önemli bilgileri kaynaklarıyla kontrol et.', built_on:'Kübik 2.0 şu açık modellerle çalışır:', privacy_title:'Gizlilik, çerezler ve koşullar', privacy_link:'Gizlilik ve koşullar', delete_title:'Hesabımı ve verilerimi sil', delete_help:'Sohbetlerin, hafızan, dosyaların ve Code projelerin kalıcı olarak silinir. Geri alınamaz.', password_ph:'Parolan', delete_button:'Kalıcı olarak sil', delete_confirm:'Hesabın ve tüm verilerin kalıcı olarak silinecek. Emin misin?', quality:'Verimlilik',
+    settings:'Ayarlar', stop:'Durdur', footnote:'Remi hata yapabilir. Önemli bilgileri kaynaklarıyla kontrol et.', built_on:'Remi 2.0 şu açık modellerle çalışır:', privacy_title:'Gizlilik, çerezler ve koşullar', privacy_link:'Gizlilik ve koşullar', delete_title:'Hesabımı ve verilerimi sil', delete_help:'Sohbetlerin, hafızan, dosyaların ve Code projelerin kalıcı olarak silinir. Geri alınamaz.', password_ph:'Parolan', delete_button:'Kalıcı olarak sil', delete_confirm:'Hesabın ve tüm verilerin kalıcı olarak silinecek. Emin misin?', quality:'Verimlilik',
     quality_help:'Hız ile doğruluk arasındaki denge. Ultra Reliable her soruyu birkaç kez çözüp en tutarlı cevabı seçer.', q_efficient:'Verimli (en hızlı)',
     q_reliable:'Güvenilir (kontrol turu)', q_ultrareliable:'Ultra Reliable', multitask:'Yapay zeka multitask',
-    multitask_help:'Kübik 2.0 bir soruyu kaç modele sorsun? Cevaplar karşılaştırılır, en iyisi seçilir. Çok model = daha yavaş.', old_models:'Eski modeller', old_models_help:'Model seçicide eski modelleri de göster: Kübik 1.0, Apex 5.5, Kübik 3.0 ve diğerleri tek tek.', past_chats:'Geçmiş sohbetleri oku', past_chats_help:'Cevaplamadan önce diğer sohbetlerindeki ilgili kısımlara bakar; daha önce konuştuklarınızı hatırlar.', surprises:'Sürprizler', surprises_help:'Gizli oyunlar ve efektler: /snake, çift tıkla bit dalgası, ekran koruyucu… Kapatınca hiçbiri çalışmaz.', m_auto:'Otomatik',
+    multitask_help:'Remi 2.0 bir soruyu kaç modele sorsun? Cevaplar karşılaştırılır, en iyisi seçilir. Çok model = daha yavaş.', old_models:'Eski modeller', old_models_help:'Model seçicide eski modelleri de göster: Remi 1.0, Apex 5.5, Remi 3.0 ve diğerleri tek tek.', past_chats:'Geçmiş sohbetleri oku', past_chats_help:'Cevaplamadan önce diğer sohbetlerindeki ilgili kısımlara bakar; daha önce konuştuklarınızı hatırlar.', surprises:'Sürprizler', surprises_help:'Gizli oyunlar ve efektler: /snake, çift tıkla bit dalgası, ekran koruyucu… Kapatınca hiçbiri çalışmaz.', m_auto:'Otomatik',
     m_cok_az:'Çok az (1 YZ)', m_az:'Az (2 YZ)', m_orta:'Orta (3 YZ)', m_fazla:'Fazla (4 YZ)', m_cok_fazla:'Çok fazla (5 YZ)', m_ultraai:'UltraAI (6 YZ)', m_hepsi:'Hepsi',
-    language:'Dil', language_help:'Arayüz ve cevap dili.', plans:'Planlar', plans_help:'Planlar parayla değil Küp ile alınır ve 30 gün sürer. Günlük haklar her gece yarısı yenilenir.', kup:'Küp', buy:'Al', need_kup:'Küp yetmiyor', days_left:'gün kaldı', earn_title:'Küp nasıl kazanılır?', earn_welcome:'Hesap açınca', earn_daily:'Her gün ilk mesajında', earn_message:'Her mesaj (günde en fazla 20)', earn_teach:'Onaylanan her “Düzelt ve öğret”', earn_feedback:'Yanıtlara 👍/👎 (günde en fazla 4)', earn_buy:'1000 Küp ve üstü her alışverişte geri', earn_invite:'Davet ettiğin arkadaş kayıt olunca (ikinize de Max+)', earn_note:'Küp parayla satın alınamaz, devredilemez ve nakde çevrilemez.', bought:'Plan alındı!', buy_confirm:'Küp ile 30 günlük alınsın mı? Başka bir planın varsa onun yerine geçer.', kup_admin:'Küp yönetimi', grant:'Küp ver', grant_user:'Kullanıcı adı', grant_amount:'Miktar', pack_locked:'Paket gerekir', files:'Proje dosyaları', session:'5 saatlik oturum', weekly:'Haftalık', resets_in:'sonra yenilenir', resets_at:'yenilenir', refill:'Token yenile', refill_help:'5 saatlik limitini hemen sıfırlar (haftalık limit aynı kalır).', refilled:'Oturum yenilendi!', work_share:'Bu linki paylaş; yazanlara yapay zekâ senin talimatlarınla cevap verir.', copy:'Kopyala', copied:'Kopyalandı', work_auto:'Yapay zekâ cevaplasın', work_write:'Mesaj yaz…', work_settings:'Work ayarları', work_title:'Görünen ad', save:'Kaydet', work_requests:'Work istekleri', work_buy:'Kübik Work', work_help:'WhatsApp gibi: sana yazanlara yapay zekâ cevap verir, sen istediğin an araya girersin.', work_request:'Work isteği gönder', work_requested:'İsteğin gönderildi', work_open:'Work açık', work_need_max:'Max ve üstü planlarda istenebilir', work_empty:'Henüz kimse yazmadı. Linkini paylaş!', work_pick:'Soldan bir sohbet seç.', you:'Sen', no_requests_w:'Bekleyen Work isteği yok.', refresh:'Yenile', download:'İndir', no_files:'Henüz dosya yok. Kübik dosya oluşturunca burada görünür.',
+    language:'Dil', language_help:'Arayüz ve cevap dili.', plans:'Planlar', plans_help:'Planlar parayla değil Küp ile alınır ve 30 gün sürer. Günlük haklar her gece yarısı yenilenir.', kup:'Küp', buy:'Al', need_kup:'Küp yetmiyor', days_left:'gün kaldı', earn_title:'Küp nasıl kazanılır?', earn_welcome:'Hesap açınca', earn_daily:'Her gün ilk mesajında', earn_message:'Her mesaj (günde en fazla 20)', earn_teach:'Onaylanan her “Düzelt ve öğret”', earn_feedback:'Yanıtlara 👍/👎 (günde en fazla 4)', earn_buy:'1000 Küp ve üstü her alışverişte geri', earn_invite:'Davet ettiğin arkadaş kayıt olunca (ikinize de Max+)', earn_note:'Küp parayla satın alınamaz, devredilemez ve nakde çevrilemez.', bought:'Plan alındı!', buy_confirm:'Küp ile 30 günlük alınsın mı? Başka bir planın varsa onun yerine geçer.', kup_admin:'Küp yönetimi', grant:'Küp ver', grant_user:'Kullanıcı adı', grant_amount:'Miktar', pack_locked:'Paket gerekir', files:'Proje dosyaları', session:'5 saatlik oturum', weekly:'Haftalık', resets_in:'sonra yenilenir', resets_at:'yenilenir', refill:'Token yenile', refill_help:'5 saatlik limitini hemen sıfırlar (haftalık limit aynı kalır).', refilled:'Oturum yenilendi!', work_share:'Bu linki paylaş; yazanlara yapay zekâ senin talimatlarınla cevap verir.', copy:'Kopyala', copied:'Kopyalandı', work_auto:'Yapay zekâ cevaplasın', work_write:'Mesaj yaz…', work_settings:'Work ayarları', work_title:'Görünen ad', save:'Kaydet', work_requests:'Work istekleri', work_buy:'Remi Work', work_help:'WhatsApp gibi: sana yazanlara yapay zekâ cevap verir, sen istediğin an araya girersin.', work_request:'Work isteği gönder', work_requested:'İsteğin gönderildi', work_open:'Work açık', work_need_max:'Max ve üstü planlarda istenebilir', work_empty:'Henüz kimse yazmadı. Linkini paylaş!', work_pick:'Soldan bir sohbet seç.', you:'Sen', no_requests_w:'Bekleyen Work isteği yok.', refresh:'Yenile', download:'İndir', no_files:'Henüz dosya yok. Remi dosya oluşturunca burada görünür.',
     members:'Plan sahipleri', hibernating_banner:'Sunucu uyku modunda. Sohbete devam etmek için sohbet penceresine bir şey yaz.', hibernating:'uyku modunda',
-    ready:'hazır', selected:'seçildi', not_installed:'kurulu değil', unreachable:'Sunucuya ulaşılamıyor', ask:'Kübik’e bir şey sor…', ask_code:'Ne geliştirmek istiyorsun?',
+    ready:'hazır', selected:'seçildi', not_installed:'kurulu değil', unreachable:'Sunucuya ulaşılamıyor', ask:'Remi’ye bir şey sor…', ask_code:'Ne geliştirmek istiyorsun?',
     commands:'Komutlar', commands_help:'Bir modeli tek başına kullanmak için mesajın başına komut yaz:', unlimited:'Sınırsız (token bitene kadar)', per_day:'/ gün',
-    storage:'depolama', tokens:'token', messages_l:'mesaj', photos:'fotoğraf', wait_yes:'Yoğunlukta sıra beklenir', wait_no:'Bekleme yok', code_yes:'Kübik Code var', code_no:'Code yok',
+    storage:'depolama', tokens:'token', messages_l:'mesaj', photos:'fotoğraf', wait_yes:'Yoğunlukta sıra beklenir', wait_no:'Bekleme yok', code_yes:'Remi Code var', code_no:'Code yok',
     current_plan:'Mevcut planın', request:'İstek gönder', requested:'İstek gönderildi · geri çek', need_account:'Plan için hesap aç', accept:'Kabul', reject:'Reddet',
     no_requests:'Bekleyen istek yok.', no_members:'Henüz plan sahibi yok.', request_sent:'İsteğin gönderildi. Onaylanınca planın değişir.', ultrapack_locked:'Ultrapack',
     consulted:'model karşılaştırıldı', chose:'seçilen', welcome_eyebrow:'BİRLİKTE BİR ADIM İLERİ', welcome_title:'Aklında ne var?', welcome_sub:'Bir soruyla başla. Bir fikri geliştir. Yeni bir şey keşfet.',
-    code_eyebrow:'FİKRİNDEN İLK SATIRA', code_title:'Birlikte ne üretelim?', code_sub:'Bir fikir anlat. Kübik planlasın, kodlasın ve denesin.', today:'Bugün'},
+    code_eyebrow:'FİKRİNDEN İLK SATIRA', code_title:'Birlikte ne üretelim?', code_sub:'Bir fikir anlat. Remi planlasın, kodlasın ve denesin.', today:'Bugün'},
   en: {new_chat:'New chat', your_chats:'YOUR CHATS', search_chats:'Search chats', my_plan:'My plan', plan_requests:'Küp management', memory:'Memory',
     attach:'+ File / photo', thinking:'Thinking', fast:'Fast', balanced:'Balanced', deep:'Deep', ultra_think:'Ultra Think', web_search:'Web search',
     web_off:'Web off', web_quick:'Web · Fast', web_balanced:'Web · Balanced', web_deep:'Web · Deep', deepsearch:'Deep Search', supersearch:'Super Search',
-    settings:'Settings', stop:'Stop', footnote:'Kübik can make mistakes. Check important information with its sources.', built_on:'Kübik 2.0 runs on these open models:', privacy_title:'Privacy, cookies and terms', privacy_link:'Privacy and terms', delete_title:'Delete my account and data', delete_help:'Your chats, memory, files and Code projects are permanently deleted. This cannot be undone.', password_ph:'Your password', delete_button:'Delete permanently', delete_confirm:'Your account and all your data will be permanently deleted. Are you sure?', quality:'Efficiency',
+    settings:'Settings', stop:'Stop', footnote:'Remi can make mistakes. Check important information with its sources.', built_on:'Remi 2.0 runs on these open models:', privacy_title:'Privacy, cookies and terms', privacy_link:'Privacy and terms', delete_title:'Delete my account and data', delete_help:'Your chats, memory, files and Code projects are permanently deleted. This cannot be undone.', password_ph:'Your password', delete_button:'Delete permanently', delete_confirm:'Your account and all your data will be permanently deleted. Are you sure?', quality:'Efficiency',
     quality_help:'Balance between speed and accuracy. Ultra Reliable solves each question several times and picks the most consistent answer.', q_efficient:'Efficient (fastest)',
     q_reliable:'Reliable (review pass)', q_ultrareliable:'Ultra Reliable', multitask:'AI multitask',
-    multitask_help:'How many models should Kübik 2.0 ask? Answers are compared and the best one wins. More models = slower.', old_models:'Old models', old_models_help:'Also list older models one by one in the model picker: Kübik 1.0, Apex 5.5, Kübik 3.0 and more.', past_chats:'Read past chats', past_chats_help:'Before answering, looks at related parts of your other chats so it remembers what you talked about.', surprises:'Surprises', surprises_help:'Hidden games and effects: /snake, double-click bit wave, screensaver… When off, none of them run.', m_auto:'Automatic',
+    multitask_help:'How many models should Remi 2.0 ask? Answers are compared and the best one wins. More models = slower.', old_models:'Old models', old_models_help:'Also list older models one by one in the model picker: Remi 1.0, Apex 5.5, Remi 3.0 and more.', past_chats:'Read past chats', past_chats_help:'Before answering, looks at related parts of your other chats so it remembers what you talked about.', surprises:'Surprises', surprises_help:'Hidden games and effects: /snake, double-click bit wave, screensaver… When off, none of them run.', m_auto:'Automatic',
     m_cok_az:'Very few (1 AI)', m_az:'Few (2 AI)', m_orta:'Medium (3 AI)', m_fazla:'Many (4 AI)', m_cok_fazla:'Very many (5 AI)', m_ultraai:'UltraAI (6 AI)', m_hepsi:'All',
-    language:'Language', language_help:'Interface and reply language.', plans:'Plans', plans_help:'Plans are bought with Küp, not money, and last 30 days. Daily limits reset every midnight.', kup:'Küp', buy:'Buy', need_kup:'Not enough Küp', days_left:'days left', earn_title:'How to earn Küp', earn_welcome:'When you sign up', earn_daily:'Your first message each day', earn_message:'Each message (max 20 a day)', earn_teach:'Each approved “Correct and teach”', earn_feedback:'Rating a reply 👍/👎 (max 4 a day)', earn_buy:'Back on every purchase of 1000 Küp or more', earn_invite:'When a friend you invite signs up (Max+ for both)', earn_note:'Küp cannot be bought with money, transferred or cashed out.', bought:'Plan bought!', buy_confirm:'Buy for 30 days with Küp? It replaces any other plan you have.', kup_admin:'Küp management', grant:'Give Küp', grant_user:'Username', grant_amount:'Amount', pack_locked:'Pack required', files:'Project files', session:'5-hour session', weekly:'Weekly', resets_in:'until reset', resets_at:'resets', refill:'Refill tokens', refill_help:'Resets your 5-hour limit right away (weekly limit stays).', refilled:'Session refilled!', work_share:'Share this link; the AI answers with your instructions.', copy:'Copy', copied:'Copied', work_auto:'AI replies', work_write:'Write a message…', work_settings:'Work settings', work_title:'Display name', save:'Save', work_requests:'Work requests', work_buy:'Kübik Work', work_help:'Like WhatsApp: the AI answers people who message you, and you can step in any time.', work_request:'Request Work', work_requested:'Request sent', work_open:'Work is on', work_need_max:'Available to request on Max and above', work_empty:'Nobody has written yet. Share your link!', work_pick:'Pick a chat on the left.', you:'You', no_requests_w:'No pending Work requests.', refresh:'Refresh', download:'Download', no_files:'No files yet. Files Kübik creates appear here.',
+    language:'Language', language_help:'Interface and reply language.', plans:'Plans', plans_help:'Plans are bought with Küp, not money, and last 30 days. Daily limits reset every midnight.', kup:'Küp', buy:'Buy', need_kup:'Not enough Küp', days_left:'days left', earn_title:'How to earn Küp', earn_welcome:'When you sign up', earn_daily:'Your first message each day', earn_message:'Each message (max 20 a day)', earn_teach:'Each approved “Correct and teach”', earn_feedback:'Rating a reply 👍/👎 (max 4 a day)', earn_buy:'Back on every purchase of 1000 Küp or more', earn_invite:'When a friend you invite signs up (Max+ for both)', earn_note:'Küp cannot be bought with money, transferred or cashed out.', bought:'Plan bought!', buy_confirm:'Buy for 30 days with Küp? It replaces any other plan you have.', kup_admin:'Küp management', grant:'Give Küp', grant_user:'Username', grant_amount:'Amount', pack_locked:'Pack required', files:'Project files', session:'5-hour session', weekly:'Weekly', resets_in:'until reset', resets_at:'resets', refill:'Refill tokens', refill_help:'Resets your 5-hour limit right away (weekly limit stays).', refilled:'Session refilled!', work_share:'Share this link; the AI answers with your instructions.', copy:'Copy', copied:'Copied', work_auto:'AI replies', work_write:'Write a message…', work_settings:'Work settings', work_title:'Display name', save:'Save', work_requests:'Work requests', work_buy:'Remi Work', work_help:'Like WhatsApp: the AI answers people who message you, and you can step in any time.', work_request:'Request Work', work_requested:'Request sent', work_open:'Work is on', work_need_max:'Available to request on Max and above', work_empty:'Nobody has written yet. Share your link!', work_pick:'Pick a chat on the left.', you:'You', no_requests_w:'No pending Work requests.', refresh:'Refresh', download:'Download', no_files:'No files yet. Files Remi creates appear here.',
     members:'Plan holders', hibernating_banner:'Server is hibernating. To continue chatting, write something in the chat window.', hibernating:'hibernating',
-    ready:'ready', selected:'selected', not_installed:'not installed', unreachable:'Server unreachable', ask:'Ask Kübik anything…', ask_code:'What do you want to build?',
+    ready:'ready', selected:'selected', not_installed:'not installed', unreachable:'Server unreachable', ask:'Ask Remi anything…', ask_code:'What do you want to build?',
     commands:'Commands', commands_help:'To use a single model, start your message with a command:', unlimited:'Unlimited (until tokens run out)', per_day:'/ day',
-    storage:'storage', tokens:'tokens', messages_l:'messages', photos:'photos', wait_yes:'Waits in queue when busy', wait_no:'No waiting', code_yes:'Kübik Code included', code_no:'No Code',
+    storage:'storage', tokens:'tokens', messages_l:'messages', photos:'photos', wait_yes:'Waits in queue when busy', wait_no:'No waiting', code_yes:'Remi Code included', code_no:'No Code',
     current_plan:'Your current plan', request:'Send request', requested:'Request sent · withdraw', need_account:'Create an account first', accept:'Accept', reject:'Reject',
     no_requests:'No pending requests.', no_members:'No plan holders yet.', request_sent:'Request sent. Your plan changes once it is approved.', ultrapack_locked:'Ultrapack',
     consulted:'models compared', chose:'chosen', welcome_eyebrow:'ONE STEP FURTHER, TOGETHER', welcome_title:'What’s on your mind?', welcome_sub:'Start with a question. Grow an idea. Discover something new.',
-    code_eyebrow:'FROM IDEA TO FIRST LINE', code_title:'What shall we build?', code_sub:'Describe an idea. Kübik plans, codes and tests it.', today:'Today'}
+    code_eyebrow:'FROM IDEA TO FIRST LINE', code_title:'What shall we build?', code_sub:'Describe an idea. Remi plans, codes and tests it.', today:'Today'}
 };
 const t = key => T[lang]?.[key] ?? T.tr[key] ?? key;
 // Web varsayılanı Dengeli; planda/sunucuda kapalıysa Hızlı'ya, o da yoksa Kapalı'ya iner
@@ -70,7 +70,7 @@ function lockUltrapack() {
     store.set('kubik-' + id, select.value);
   }
 }
-const modelName = id => id === 'kubik-2.0' || id === 'auto' ? (siteStatus.ensemble?.name || 'Kübik 2.0') : (siteStatus.models?.find(model => model.id === id)?.name || (id === 'apex-5.5' ? 'Apex 5.5' : 'Kübik 1.0'));
+const modelName = id => id === 'kubik-2.0' || id === 'auto' ? (siteStatus.ensemble?.name || 'Remi 2.0') : (siteStatus.models?.find(model => model.id === id)?.name || (id === 'apex-5.5' ? 'Apex 5.5' : 'Remi 1.0'));
 const formatBytes = value => value >= 1e9 ? (value / 1e9).toLocaleString(lang, {maximumFractionDigits: 1}) + ' GB' : value >= 1e6 ? (value / 1e6).toLocaleString(lang, {maximumFractionDigits: 1}) + ' MB' : (value / 1e3).toLocaleString(lang, {maximumFractionDigits: 1}) + ' KB';
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 function toast(message) { $('#toast').textContent = message; $('#toast').classList.add('show'); setTimeout(() => $('#toast').classList.remove('show'), 5000); }
@@ -122,7 +122,7 @@ function addMessage(role, text, sources = [], extra = {}) {
   $('#welcome')?.remove(); $('.messages > .welcome')?.remove();
   const row = node('article', 'message ' + role);
   if (role === 'assistant') {
-    const label = node('div', 'message-label'); label.append(node('span', 'cube'), node('span', '', extra.model_id ? modelName(extra.model_id) : 'KÜBİK'));
+    const label = node('div', 'message-label'); label.append(node('span', 'cube'), node('span', '', extra.model_id ? modelName(extra.model_id) : 'REMI'));
     if (extra.consulted?.length > 1) label.append(node('span', 'consulted', `· ${extra.consulted.length} ${t('consulted')}, ${t('chose')}: ${extra.answered_by}`));
     row.append(label);
   }
@@ -212,7 +212,7 @@ async function refreshAccount() {
   lockUltrapack();
   $('#logout').title = guest ? 'Hesabına giriş yap' : 'Çıkış yap';
   $('#accountName').textContent = guest ? 'Misafir' : account.username; $('#avatar').textContent = account.username[0].toUpperCase();
-  $('#accountRole').textContent = account.role === 'admin' ? 'Yönetici' : guest ? 'Code ve hafıza için giriş yap' : 'Kübik hesabı'; $('#adminLink').hidden = account.role !== 'admin';
+  $('#accountRole').textContent = account.role === 'admin' ? 'Yönetici' : guest ? 'Code ve hafıza için giriş yap' : 'Remi hesabı'; $('#adminLink').hidden = account.role !== 'admin';
   const used = account.usage, limits = account.limits;
   const messageLimit = limits.daily_messages >= 1e9 ? '∞' : limits.daily_messages;
   $('#quota').textContent = account.role === 'admin' ? `${t('today')} ${used.messages} ${t('messages_l')} · ${used.tokens.toLocaleString(lang)} ${t('tokens')}` : `${t('today')} ${used.messages} / ${messageLimit} ${t('messages_l')}\n${used.tokens.toLocaleString(lang)} / ${limits.daily_tokens.toLocaleString(lang)} ${t('tokens')}\n${used.photos || 0} / ${limits.daily_photos} ${t('photos')}`;
@@ -262,7 +262,7 @@ async function refreshSite() {
     $('#keyLabel').hidden = siteStatus.access_mode !== 'beta';
     $('#maintenance').hidden = !siteStatus.maintenance;
     $('#maintenance').textContent = siteStatus.maintenance_message;
-    // Seçicide Kübik 2.0 + kendi eğittiğimiz solo modeller (Wisp). Diğer tek modeller yalnız /komut/ ile kullanılır.
+    // Seçicide Remi 2.0 + kendi eğittiğimiz solo modeller (Wisp). Diğer tek modeller yalnız /komut/ ile kullanılır.
     const solo = (siteStatus.models || []).filter(m => m.solo && m.installed);
     // Ayarlar > Get old models: eski modeller de seçicide tek tek görünür
     const old = store.get('kubik-eski-modeller', '0') === '1' ? (siteStatus.models || []).filter(m => !m.solo && m.installed) : [];
@@ -275,7 +275,7 @@ async function refreshSite() {
     const option = node('option', '', (sleeping ? '❄ ' : '') + modelName('kubik-2.0') + (sleeping ? ' · ' + t('hibernating') : ''));
     option.value = 'kubik-2.0'; if (sleeping) option.style.color = '#b58700';
     const eski = old.length ? [Object.assign(document.createElement('optgroup'), {label: 'Eski modeller'})] : [];
-    eski.forEach(g => g.append(...old.map(m => Object.assign(node('option', '', (m.id.startsWith('x-kubik3') ? 'Kübik 3.0' : modelName(m.id)) + ' (eski)'), {value: m.id}))));
+    eski.forEach(g => g.append(...old.map(m => Object.assign(node('option', '', (m.id.startsWith('x-kubik3') ? 'Remi 3.0' : modelName(m.id)) + ' (eski)'), {value: m.id}))));
     picker.replaceChildren(option, ...solo.map(m => Object.assign(node('option', '', m.name), {value: m.id})), ...eski);
     picker.value = selectedModel;
     picker.disabled = !!job;
@@ -291,7 +291,7 @@ async function refreshSite() {
     const maxRank = siteStatus.search_max_effort === 'deep' ? ranks.length - 1 : ranks.indexOf(siteStatus.search_max_effort);
     [...$('#searchEffort').options].forEach(option => { option.dataset.serverOff = option.value !== 'off' && (!siteStatus.search_enabled || ranks.indexOf(option.value) > maxRank) ? '1' : ''; });
     // Lisans gereği: hangi açık modellerin çalıştığı ve Llama için "Built with Llama" görünür olmalı
-    const used = (siteStatus.models || []).filter(m => m.installed && m.extra && !m.solo).map(m => m.id.startsWith('x-kubik3') ? 'Kübik 3.0 (Qwen3-30B-A3B YOYO-V4 tabanlı)' : m.name);
+    const used = (siteStatus.models || []).filter(m => m.installed && m.extra && !m.solo).map(m => m.id.startsWith('x-kubik3') ? 'Remi 3.0 (Qwen3-30B-A3B YOYO-V4 tabanlı)' : m.name);
     $('#modelCredits').textContent = used.length ? '· ' + t('built_on') + ' ' + used.join(', ') + (used.some(n => /llama/i.test(n)) ? ' · Built with Llama' : '') : '';
     lockUltrapack();
     if ($('#searchEffort').selectedOptions[0].disabled) webDusur();
@@ -305,7 +305,7 @@ $('#modelPicker').onchange = () => {
   refreshSite();
 };
 async function enter() { await refreshAccount(); $('#auth').hidden = true; $('#workspace').hidden = false; applyLanguage(); welcome(); await refreshConversations(); await refreshSite(); dispatchEvent(new Event('kubik:enter')); }
-$('#authToggle').onclick = () => { registerMode = !registerMode; $('#authTitle').textContent = registerMode ? 'Kübik’e hoş geldin.' : 'Tekrar hoş geldin.'; $('#authSubmit').textContent = registerMode ? 'Hesap oluştur' : 'Giriş yap'; $('#authToggle').textContent = registerMode ? 'Zaten hesabın var mı? Giriş yap' : 'Hesabın yok mu? Kayıt ol'; $('#password').autocomplete = registerMode ? 'new-password' : 'current-password'; $('#authError').textContent = ''; $('#termsRow').hidden = !registerMode; };
+$('#authToggle').onclick = () => { registerMode = !registerMode; $('#authTitle').textContent = registerMode ? 'Remi’ye hoş geldin.' : 'Tekrar hoş geldin.'; $('#authSubmit').textContent = registerMode ? 'Hesap oluştur' : 'Giriş yap'; $('#authToggle').textContent = registerMode ? 'Zaten hesabın var mı? Giriş yap' : 'Hesabın yok mu? Kayıt ol'; $('#password').autocomplete = registerMode ? 'new-password' : 'current-password'; $('#authError').textContent = ''; $('#termsRow').hidden = !registerMode; };
 $('#authForm').onsubmit = async event => { event.preventDefault(); $('#authError').textContent = ''; if (registerMode && !$('#termsAccept').checked) { $('#authError').textContent = 'Kayıt olmak için kullanım koşullarını ve KVKK metnini onaylaman gerekiyor.'; return; } $('#authSubmit').disabled = true; try { await api('/auth/' + (registerMode ? 'register' : 'login'), {method:'POST', body:{username:$('#username').value, password:$('#password').value, access_key:$('#accessKey').value.trim(), invite:registerMode && typeof inviteCode === 'function' ? inviteCode() : ''}}); $('#password').value = ''; await enter(); } catch(error) { $('#authError').textContent = error.message; } finally { $('#authSubmit').disabled = false; } };
 $('#logout').onclick = async () => { await api('/auth/logout', {method:'POST'}); kubikTransport.clearToken(); location.reload(); };
 $('#newChat').onclick = () => { if (job) return toast('Önce devam eden yanıtı durdur.'); current = null; updateWorkspaceLabel(); welcome(); refreshConversations(); if (!matchMedia('(max-width:760px)').matches) $('#prompt').focus(); };   // telefonda klavye kendiliğinden açılmasın
@@ -323,7 +323,7 @@ async function changeMode(next) {
   mode = next; $('#mode').value = mode; current = null;
   document.body.classList.toggle('code-theme', mode === 'code');
   document.querySelectorAll('[data-mode]').forEach(button => { button.classList.toggle('selected', button.dataset.mode === mode); button.setAttribute('aria-pressed', String(button.dataset.mode === mode)); });
-  $('#modeTitle').textContent = {code:'Kübik Code', work:'Kübik Work'}[mode] || 'Kübik Chat';
+  $('#modeTitle').textContent = {code:'Remi Code', work:'Remi Work'}[mode] || 'Remi Chat';
   $('#codePanel').hidden = mode !== 'code';
   $('#workPanel').hidden = mode !== 'work'; document.querySelector('.chat-panel').hidden = mode === 'work';
   if (mode === 'work') openWork(); else stopWork();
@@ -386,7 +386,7 @@ async function sendTurn(message, extras = {}) {
     if(editing) $('#messages').replaceChildren();
     addMessage('user',message,[],{attachments:editing?[]:pendingAttachments});
     if(!editing){pendingAttachments=[];renderAttachmentDrafts();$('#prompt').value='';}
-    if(mode==='code') $('#terminalOutput').textContent='Kübik Code görevi inceliyor…';
+    if(mode==='code') $('#terminalOutput').textContent='Remi Code görevi inceliyor…';
     $('#stopReply').hidden=false;$('#send').hidden=true;
     await refreshConversations();
     let live=null;   // cevap yazıldıkça gösterilen geçici balon; iş bitince renderHistory yerine gerçeğini koyar
@@ -508,7 +508,7 @@ $('#openPreview').onclick=async()=>{const button=$('#openPreview');button.disabl
 $('#refreshPreview').onclick=async()=>{try{await refreshProjectPreview();}catch(error){$('#previewStatus').textContent=error.message;}};
 $('#closePreview').onclick=()=>{$('#previewDialog').close();$('#previewFrame').removeAttribute('src');};
 $('#downloadProject').onclick=async()=>{if(!current)return toast('Önce bir Code projesi oluştur.');const button=$('#downloadProject');button.disabled=true;try{const response=await kubikTransport.fetch('/api/vm/project.zip?'+new URLSearchParams({workspace_id:current}));if(!response.ok){const error=await response.json();throw new Error(error.detail||'Proje indirilemedi.');}const url=URL.createObjectURL(await response.blob()),a=node('a');a.href=url;a.download='kubik-project.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(error){toast(error.message);}finally{button.disabled=false;}};
-// ---------------- Kübik 2.0: ayarlar, planlar, abonelik istekleri, slash komutları
+// ---------------- Remi 2.0: ayarlar, planlar, abonelik istekleri, slash komutları
 $('#quality').value = store.get('kubik-quality', 'balanced'); $('#multitask').value = store.get('kubik-multitask', 'auto'); $('#language').value = lang;
 $('#quality').onchange = () => store.set('kubik-quality', $('#quality').value);
 $('#multitask').onchange = () => store.set('kubik-multitask', $('#multitask').value);
@@ -688,7 +688,7 @@ async function refillSession() {
 $('#usageMeter').onclick = event => { event.stopPropagation(); const pop = $('#usagePop'); pop.hidden = !pop.hidden; $('#usageMeter').setAttribute('aria-expanded', String(!pop.hidden)); };
 document.addEventListener('click', event => { if (!event.target.closest('.usage-wrap')) $('#usagePop').hidden = true; });
 
-// Planlar penceresindeki ekler: token yenileme ve Kübik Work
+// Planlar penceresindeki ekler: token yenileme ve Remi Work
 function renderPlanExtras() {
   const box = $('#planExtras'); if (!box || !account || account.role === 'guest') { box?.replaceChildren(); return; }
   const refill = node('div', 'extra-card'), work = node('div', 'extra-card work');
@@ -709,7 +709,7 @@ function renderPlanExtras() {
   box.replaceChildren(refill, work, shop);
 }
 
-// Kübik Work: WhatsApp benzeri gelen kutusu (karşı taraf solda, sen ve yapay zekâ sağda)
+// Remi Work: WhatsApp benzeri gelen kutusu (karşı taraf solda, sen ve yapay zekâ sağda)
 const work = {chat: null, last: 0, timer: null, profile: null, tab: 'ai'};
 const PUBLIC_SITE = 'https://asrinata.github.io/kubikai/';   // her ağdan açılan genel adres (GitHub Pages)
 function workLink(slug) {
@@ -740,7 +740,7 @@ async function loadWorkChat() {
   box.querySelector('.work-pick')?.remove();
   for (const message of data.messages) {
     const bubble = node('div', 'bubble ' + {contact:'them', ai:'ai', owner:'me'}[message.sender]);
-    if (message.sender !== 'contact') bubble.append(node('small', '', message.sender === 'ai' ? 'Kübik' : t('you')));
+    if (message.sender !== 'contact') bubble.append(node('small', '', message.sender === 'ai' ? 'Remi' : t('you')));
     bubble.append(node('p', '', message.content)); box.append(bubble); work.last = message.id;
   }
   if (atBottom || data.messages.length) box.scrollTop = box.scrollHeight;
@@ -783,7 +783,7 @@ $('#workProfileForm').onsubmit = async event => {
   grid.append(svg); build(); addEventListener('resize', build);
   new MutationObserver(build).observe(document.querySelector('#auth'), {attributes: true, attributeFilter: ['hidden']});
 })();
-// Kübik masaüstü uygulaması: PC erişimi (yetkiyi uygulamanın Python tarafı denetler, burası yalnız arayüz)
+// Remi masaüstü uygulaması: PC erişimi (yetkiyi uygulamanın Python tarafı denetler, burası yalnız arayüz)
 const pc = {mode: '', pending: [], steps: 0, info: null};
 function pcTasks(text) {
   const tasks = [];

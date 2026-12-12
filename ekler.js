@@ -1,5 +1,5 @@
 'use strict';
-// Kübik ekleri: maskot, profil ve başarımlar, e-posta, davet, API platformu, rehber turu, destek asistanı,
+// Remi ekleri: maskot, profil ve başarımlar, e-posta, davet, API platformu, rehber turu, destek asistanı,
 // uyarılar, model kapanış sayacı, Cube Connect. app.js'teki $, node, api, t, toast, account, siteStatus ortak.
 
 // ---------------------------------------------------------------- maskot (kağıttaki çizimden: sekizgen kafa, merdiven boyun, ekranlı gövde)
@@ -101,7 +101,7 @@ async function openProfile() {
         izin.onclick = () => KubikApp.kubitBildirimIzni(); kubit.after(izin);
       }
     }
-    for (const [href, text] of [['docs.html', 'Kübik Docs'], ['modeller.html', 'Model ömürleri']]) { const a = node('a', 'secondary', text); a.href = asset(href); a.target = '_blank'; a.rel = 'noopener'; links.append(a); }
+    for (const [href, text] of [['docs.html', 'Remi Docs'], ['modeller.html', 'Model ömürleri']]) { const a = node('a', 'secondary', text); a.href = asset(href); a.target = '_blank'; a.rel = 'noopener'; links.append(a); }
     box.replaceChildren(head, node('h3', '', 'Kostümler'), skins, shopButton,
       node('h3', '', `Arkadaş davet et · ${p.invite.used}/${p.invite.limit}`), node('p', 'fine', 'Arkadaşın bu linkle kayıt olunca ikiniz de Max+ (30 gün) ve 500 Küp alırsınız.'), inviteRow,
       node('h3', '', 'E-posta ' + (p.email_verified ? '· doğrulandı ✓' : '· doğrulanmadı')), mail,
@@ -113,14 +113,14 @@ $('#closeProfile').onclick = () => $('#profileDialog').close();
 
 // ---------------------------------------------------------------- rehber turu (ilk girişte bir kez)
 const TOUR = [
-  ['.mode-switch', 'Chat, Code ve Work burada. Code’da Kübik kodu kendi sanal makinesinde yazıp çalıştırır.'],
-  ['#modelPicker', 'Kübik’in modeli. Uyku modundaysa ilk mesajın onu uyandırır.'],
+  ['.mode-switch', 'Chat, Code ve Work burada. Code’da Remi kodu kendi sanal makinesinde yazıp çalıştırır.'],
+  ['#modelPicker', 'Remi’nin modeli. Uyku modundaysa ilk mesajın onu uyandırır.'],
   ['#usageMeter', 'Bu halka 5 saatlik ve haftalık kullanımını gösterir. Tıkla, ayrıntıları gör.'],
   ['#prompt', 'Sorunu buraya yaz. Dosya ve fotoğraf da ekleyebilirsin.'],
   ['#openSettings', 'Düşünme derinliği, verimlilik, multitask ve dil ayarları burada.'],
   ['#planButton', 'Planlar Küp ile alınır. Mağazadan maskota kostüm de alabilirsin.'],
   ['#profileButton', 'Profilin: başarımlar, maskot kostümleri, arkadaş daveti ve API.'],
-  ['#supportButton', 'Ben Kübit, Kübik’in maskotu! Takıldığın yerde bana sor.'],
+  ['#supportButton', 'Ben Kübit, Remi’nin maskotu! Takıldığın yerde bana sor.'],
 ];
 function startTour(force) {
   if (!force && store.get('kubik-tour', '') === 'done') return;
@@ -147,12 +147,12 @@ const FAQ = [
   [/plan|hyper|ultra|max/i, 'Planlar Planım penceresinde, Küp ile 30 günlüğüne alınır. HyperAI en üst plan (30.000 Küp).'],
   [/davet|arkada/i, 'Profil > Arkadaş davet et’teki linki paylaş. Arkadaşın kayıt olunca ikiniz de Max+ ve 500 Küp alırsınız (en fazla 3 davet).'],
   [/mağaza|magaza|kostüm|skin|maskot/i, 'Maskot kostümleri Mağaza’da Küp ile alınır (Planım ya da Profil > Mağaza). Aldığın kostümü Profil’den değiştirebilirsin.'],
-  [/api|anahtar|geliştir/i, 'API platformu Max+ ve üstünde: Profil > API platformu. Belgeler Kübik Docs sayfasında.'],
+  [/api|anahtar|geliştir/i, 'API platformu Max+ ve üstünde: Profil > API platformu. Belgeler Remi Docs sayfasında.'],
   [/e-?posta|mail/i, 'Profil > E-posta: adresini yaz, gelen 6 haneli kodu gir.'],
   [/limit|token|sınır|yenile/i, 'Limit 5 saatlik oturum ve haftalık. Model adının yanındaki halkaya tıkla; “Token yenile” 1000 Küp.'],
   [/sil|kvkk|gizlilik/i, 'Hesabını “Gizlilik ve koşullar” penceresinin en altından silebilirsin.'],
-  [/code|kod/i, 'Kübik Code Max+ ve üstünde. Kübik dosyaları yazar, VM’de çalıştırır, sağdaki listeden indirirsin.'],
-  [/work/i, 'Kübik Work: sana özel linkten yazanlara yapay zekâ cevap verir. Max ve üstü planlarda istenir.'],
+  [/code|kod/i, 'Remi Code Max+ ve üstünde. Remi dosyaları yazar, VM’de çalıştırır, sağdaki listeden indirirsin.'],
+  [/work/i, 'Remi Work: sana özel linkten yazanlara yapay zekâ cevap verir. Max ve üstü planlarda istenir.'],
 ];
 const support = {conversation: null, busy: false};
 function supportSay(role, text) { const b = node('div', 'bubble ' + (role === 'user' ? 'me' : 'them')); b.append(node('p', '', text)); $('#supportMessages').append(b); $('#supportMessages').scrollTop = 1e9; return b; }
@@ -196,7 +196,7 @@ addEventListener('kubik:enter', async () => {
   setTimeout(() => startTour(false), 600);
 });
 function showWarning(warnings) {
-  $('#warningText').textContent = `Son mesaj${warnings.length > 1 ? 'ların' : 'ın'} Kübik’in kurallarına aykırı bulundu (${warnings.map(w => w.reason.replace(/^(YZ denetimi|Otomatik filtre): /, '')).join(', ')}). Tekrarlanırsa hesabın askıya alınabilir. Yanlışlık olduğunu düşünüyorsan: kubik.iletisim@gmail.com`;
+  $('#warningText').textContent = `Son mesaj${warnings.length > 1 ? 'ların' : 'ın'} Remi’nin kurallarına aykırı bulundu (${warnings.map(w => w.reason.replace(/^(YZ denetimi|Otomatik filtre): /, '')).join(', ')}). Tekrarlanırsa hesabın askıya alınabilir. Yanlışlık olduğunu düşünüyorsan: kubik.iletisim@gmail.com`;
   $('#warningDialog').showModal();
 }
 $('#closeWarning').onclick = () => $('#warningDialog').close();
@@ -224,7 +224,7 @@ async function openCube(mode = 'login') {
   const dialog = $('#cubeDialog'), canvas = $('#cubeCanvas'); if (!dialog.open) dialog.showModal();
   clearTimeout(cube.timer); cancelAnimationFrame(cube.frame);
   $('#cubeTitle').textContent = mode === 'share' ? 'Telefona giriş' : 'Telefonla giriş';
-  $('#cubeHint').textContent = mode === 'share' ? 'Telefonda Kübik’in giriş ekranındaki' : 'Telefonundaki Kübik uygulamasında Profil →';
+  $('#cubeHint').textContent = mode === 'share' ? 'Telefonda Remi’nin giriş ekranındaki' : 'Telefonundaki Remi uygulamasında Profil →';
   try {
     const link = await api(mode === 'share' ? '/cube/share' : '/cube/new', {method: 'POST'}), start = performance.now();
     (function paint(now) { kubikCube.draw(canvas, link.code, now - start);
@@ -245,7 +245,7 @@ $('#closeCube').onclick = () => { $('#cubeDialog').close(); clearTimeout(cube.ti
 let stopScan = null;
 async function openScanner(mode) {
   $('#scanDialog').showModal();
-  $('#scanStatus').textContent = mode === 'claim' ? 'Bilgisayarda Kübik’e gir, Profil → “Cube Connect · telefona giriş” kodunu aç ve çerçeveye al.' : 'Bilgisayardaki yıldız kodunu çerçeveye al.';
+  $('#scanStatus').textContent = mode === 'claim' ? 'Bilgisayarda Remi’ye gir, Profil → “Cube Connect · telefona giriş” kodunu aç ve çerçeveye al.' : 'Bilgisayardaki yıldız kodunu çerçeveye al.';
   try {
     stopScan = await kubikCube.scan($('#scanVideo'), async code => {
       $('#scanDialog').close(); stopScan = null;
@@ -254,7 +254,7 @@ async function openScanner(mode) {
         catch (error) { toast(error.message); }
         return;
       }
-      if (!confirm('Bilgisayarda Kübik hesabınla giriş yapılsın mı? Kodu sen açmadıysan Hayır de.')) return;
+      if (!confirm('Bilgisayarda Remi hesabınla giriş yapılsın mı? Kodu sen açmadıysan Hayır de.')) return;
       try { const r = await api('/cube/approve', {method: 'POST', body: {code}}); toast(`${r.agent} bilgisayarında giriş yapıldı.`); }
       catch (error) { toast(error.message); }
     });

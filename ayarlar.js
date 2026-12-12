@@ -4,7 +4,7 @@
 // Asıl değerler hâlâ select'lerde (#effort, #searchEffort, #quality, #multitask, #language); app.js onları okur,
 // kaydırıcı yalnız onları sürer ve 'change' yollar. Kapalı seçeneğe (option.disabled) gitmez, aşağıdaki ilk açık olana iner.
 // "Ayarlar" düğmesi gizlenir; PC erişimi (yalnız masaüstü uygulaması) için ayrı bir çip eski pencereyi açar.
-// Dosya ekleme (+) gönder düğmesinin yanına taşınır. Eski Kübik markasında hiçbir şey değişmez.
+// Dosya ekleme (+) gönder düğmesinin yanına taşınır. Eski Remi markasında hiçbir şey değişmez.
 (() => {
   const kok = document.documentElement;
   const AYARLAR = [

@@ -3,7 +3,7 @@
 // Slaytlar (```slides JSON -> slayt destesi) ve 3D Make (```model3d JSON -> tavi3d.js). app.js'in üstüne kurulur.
 (() => {
   const kok = document.documentElement;
-  if (kok.dataset.brand === 'kubik') return;          // eski Kübik arayüzü dokunulmadan kalır
+  if (kok.dataset.brand === 'kubik') return;          // eski Remi arayüzü dokunulmadan kalır
   kok.classList.add('tavi');
   const $ = s => document.querySelector(s);
   const el = (etiket, sinif, yazi) => { const n = document.createElement(etiket); if (sinif) n.className = sinif; if (yazi != null) n.textContent = yazi; return n; };
