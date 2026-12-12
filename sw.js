@@ -1,7 +1,7 @@
 'use strict';
 // Klik PWA: arayüz çevrimdışı da açılır. Sayfa: önce ağ, yoksa önbellek. Sürümlü (?v=N) css/js/font/logo: önce önbellek
 // (yeni sürüm = yeni adres). API (/api, sunucu adresi) hiç önbelleğe girmez.
-const KUTU = 'klik-kabuk-2';      // önbellek yapısı değişirse artır: eskisi silinir
+const KUTU = 'klik-kabuk-3';      // önbellek yapısı değişirse artır: eskisi silinir
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const ad of await caches.keys()) if (ad !== KUTU) await caches.delete(ad);

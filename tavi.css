@@ -213,3 +213,6 @@ html.tavi:is(#t,html):is(#v,html) #conversationList{min-height:180px}
 .tv-logo{color:#7c7c82!important;font:400 clamp(60px,8vw,88px)/1 Caladea,Georgia,"Times New Roman",serif!important;letter-spacing:-.02em!important;gap:0!important}
 .tv-logo .tv-i{margin-left:0!important}
 .tv-logo .tv-i::after{top:.2em!important;width:.16em!important;height:.16em!important;margin-left:-.08em!important;background:#ff3b2f!important}
+/* boş ana sayfa telefonda ekrana sığmayınca üst kısım (logo) kesiliyor ve yukarı kaydırılamıyordu */
+html.tavi:is(#t,html):is(#v,html) body.tv-bos .chat-panel{justify-content:safe center!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+html.tavi:is(#t,html):is(#v,html) body.tv-bos .messages{flex-shrink:0!important}
