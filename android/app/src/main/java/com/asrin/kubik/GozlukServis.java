@@ -151,6 +151,10 @@ public class GozlukServis extends Service {
 
     SharedPreferences ayar() { return getSharedPreferences(AYARLAR, MODE_PRIVATE); }
     boolean acik(String ad, boolean varsayilan) { return ayar().getBoolean(ad, varsayilan); }
+    /** Uygulamadaki 100 özellik listesinden kapatılanlar (numara olarak). */
+    static final String KAPALI = "kapali_ozellik";
+    static boolean ozAcik(android.content.SharedPreferences a, int no) { java.util.Set<String> k = a.getStringSet(KAPALI, null); return k == null || !k.contains(Integer.toString(no)); }
+    boolean ozAcik(int no) { return ozAcik(ayar(), no); }
 
     @Override public void onCreate() {
         super.onCreate();
@@ -356,17 +360,17 @@ public class GozlukServis extends Service {
     private void hareket(String n) {
         if (ertelenen != null) { ana.removeCallbacks(ertelenen); ertelenen = null; konus("Vazgeçtim."); return; }
         if (aramaVar) {                                   // çalan arama: 1 sessize al, 2 reddet
-            if ("1".equals(n)) { aramaSessiz(); konus("Sessize alındı"); }
-            else if ("2".equals(n)) { aramaReddet(); konus("Reddedildi"); }
+            if ("1".equals(n) && ozAcik(50)) { aramaSessiz(); konus("Sessize alındı"); }
+            else if ("2".equals(n) && ozAcik(51)) { aramaReddet(); konus("Reddedildi"); }
             return;
         }
         if (onayIs != null && System.currentTimeMillis() < onaySonu && "2".equals(n)) { Runnable r = onayIs; onayIs = null; r.run(); return; }
         if (zil != null) { zilDurdur(); return; }
-        if (caliyor && "1".equals(n)) { sustur(true); return; }
+        if (caliyor && "1".equals(n) && ozAcik(9)) { sustur(true); return; }
         String eylem = ayar().getString("dokun" + n, "1".equals(n) ? "tekrar" : "2".equals(n) ? "muzik" : "ozet");
         switch (eylem) {
-            case "dinle": dinle(); break;
-            case "tekrar": konus(sonCevap.isEmpty() ? "Henüz bir şey sormadın. Konuşmak için sapa basılı tut." : sonCevap); break;
+            case "dinle": if (ozAcik(10)) dinle(); break;
+            case "tekrar": if (ozAcik(7)) konus(sonCevap.isEmpty() ? "Henüz bir şey sormadın. Konuşmak için sapa basılı tut." : sonCevap); break;
             case "muzik": muzik("oynat"); break;
             case "ozet": konus(ozet()); break;
             case "bildirim": bildirimleriOku(); break;
@@ -452,47 +456,47 @@ public class GozlukServis extends Service {
         String y = yetenek.komut(s, asil);
         if (y != null) return y;
         Calendar c = Calendar.getInstance();
-        if (s.matches(".*(saat kaç|saati söyle).*")) return "Saat " + new SimpleDateFormat("HH:mm", TR).format(c.getTime());
-        if (s.matches(".*(bugün günlerden ne|tarih ne|bugünün tarihi|bugün ayın kaçı).*")) return new SimpleDateFormat("d MMMM EEEE", TR).format(c.getTime());
-        if (s.matches(".*(pil|şarj).*(kaç|ne durumda|durumu|yüzde).*") || s.equals("pil") || s.equals("şarj")) return pilDurumu();
+        if (ozAcik(22) && s.matches(".*(saat kaç|saati söyle).*")) return "Saat " + new SimpleDateFormat("HH:mm", TR).format(c.getTime());
+        if (ozAcik(22) && s.matches(".*(bugün günlerden ne|tarih ne|bugünün tarihi|bugün ayın kaçı).*")) return new SimpleDateFormat("d MMMM EEEE", TR).format(c.getTime());
+        if (ozAcik(66) && s.matches(".*(pil|şarj).*(kaç|ne durumda|durumu|yüzde).*") || s.equals("pil") || s.equals("şarj")) return pilDurumu();
         if (s.matches(".*(neler yapabilirsin|ne yapabilirsin|yardım).*")) return "Bana her şeyi sorabilirsin. Ayrıca: günaydın, hatırlatıcı, alarm, kronometre, not al, anahtarlarım nerede, hava, yarın yağmur var mı, "
                 + "neredeyim, arabamı park ettim, eve yol tarifi, annemi ara, Ali'ye mesaj at, kim aradı, bildirimleri oku ya da özetle, müzik, 10 saniye geri sar, "
                 + "hesap ve birim çevirme, dolar kaç, Londra'da saat kaç, kaç adım attım, feneri aç, odak modu, çeviri modu, telefonumu bul. Uygulamada yüz özelliğin hepsi listeli.";
-        if (s.matches(".*(tekrar et|ne dedin|tekrarla).*")) return sonCevap.isEmpty() ? "Henüz bir şey söylemedim." : sonCevap;
+        if (ozAcik(7) && s.matches(".*(tekrar et|ne dedin|tekrarla).*")) return sonCevap.isEmpty() ? "Henüz bir şey söylemedim." : sonCevap;
         // hatırlatıcı ve zamanlayıcı
-        if (s.contains("hatırlat") || s.contains("zamanlayıcı") || s.contains("alarm kur")) return hatirlatici(s, asil);
-        if (s.matches(".*(hatırlatıcılarım|hatırlatmalarım).*")) return hatirlaticilariOku();
+        if ((s.contains("hatırlat") || s.contains("zamanlayıcı") || s.contains("alarm kur")) && ozAcik(s.contains("zamanlayıcı") ? 24 : 23)) return hatirlatici(s, asil);
+        if (ozAcik(27) && s.matches(".*(hatırlatıcılarım|hatırlatmalarım).*")) return hatirlaticilariOku();
         // notlar
         Matcher m = Pattern.compile("^(not al|not et|kaydet|aklında tut|unutma)\\s*:?\\s*(.+)$").matcher(s);
-        if (m.find()) { notEkle(asil.substring(Math.min(asil.length(), asil.toLowerCase(TR).indexOf(m.group(1)) + m.group(1).length())).replaceFirst("^\\s*:?\\s*", "")); return "Not aldım."; }
-        if (s.matches(".*(notlarımı oku|notlarım neler|notlarım|notları oku).*")) return notlariOku();
-        if (s.matches(".*(notlarımı sil|notları sil|notları temizle).*")) { ayar().edit().putString("notlar", "[]").apply(); return "Notları sildim."; }
+        if (ozAcik(28) && m.find()) { notEkle(asil.substring(Math.min(asil.length(), asil.toLowerCase(TR).indexOf(m.group(1)) + m.group(1).length())).replaceFirst("^\\s*:?\\s*", "")); return "Not aldım."; }
+        if (ozAcik(28) && s.matches(".*(notlarımı oku|notlarım neler|notlarım|notları oku).*")) return notlariOku();
+        if (ozAcik(28) && s.matches(".*(notlarımı sil|notları sil|notları temizle).*")) { ayar().edit().putString("notlar", "[]").apply(); return "Notları sildim."; }
         // yer ve hava
-        if (s.matches(".*(neredeyim|nerdeyim|konumum|hangi sokaktayım|adresim).*")) { neredeyim(); return ""; }
-        if (s.matches(".*(hava|yağmur|derece|sıcaklık).*(nasıl|yağacak|kaç|var mı|durumu).*") || s.equals("hava durumu")) { hava(); return ""; }
-        if (s.matches(".*(takvim|bugün ne var|programım|sıradaki etkinlik|toplantım).*")) return takvimOzeti();
+        if (ozAcik(41) && s.matches(".*(neredeyim|nerdeyim|konumum|hangi sokaktayım|adresim).*")) { neredeyim(); return ""; }
+        if (ozAcik(37) && s.matches(".*(hava|yağmur|derece|sıcaklık).*(nasıl|yağacak|kaç|var mı|durumu).*") || s.equals("hava durumu")) { hava(); return ""; }
+        if (ozAcik(30) && s.matches(".*(takvim|bugün ne var|programım|sıradaki etkinlik|toplantım).*")) return takvimOzeti();
         // bildirim ve mesaj
-        if (s.matches(".*(bildirim|mesajları oku|son mesaj).*(oku|ne|neler|var mı).*") || s.equals("bildirimleri oku")) { bildirimleriOku(); return ""; }
+        if (ozAcik(47) && s.matches(".*(bildirim|mesajları oku|son mesaj).*(oku|ne|neler|var mı).*") || s.equals("bildirimleri oku")) { bildirimleriOku(); return ""; }
         m = Pattern.compile("^(cevap ver|yanıtla|cevapla|cevap yaz|şunu yaz|yanıt ver)\\s*:?\\s*(.+)$").matcher(s);
-        if (m.find()) { int k = asil.toLowerCase(TR).indexOf(m.group(1)) + m.group(1).length(); return cevapHazirla(asil.substring(Math.min(asil.length(), k)).replaceFirst("^\\s*:?\\s*", "")); }
-        if (s.matches(".*(rahatsız etme|sessiz mod|bildirimleri sustur).*(aç|açık)?.*") && !s.contains("kapat")) { ayar().edit().putBoolean("rahatsiz_etme", true).apply(); return "Rahatsız etme açık. Bildirimleri okumayacağım."; }
-        if (s.matches(".*(rahatsız etme|sessiz mod).*kapat.*")) { ayar().edit().putBoolean("rahatsiz_etme", false).apply(); return "Rahatsız etme kapandı."; }
+        if (ozAcik(48) && m.find()) { int k = asil.toLowerCase(TR).indexOf(m.group(1)) + m.group(1).length(); return cevapHazirla(asil.substring(Math.min(asil.length(), k)).replaceFirst("^\\s*:?\\s*", "")); }
+        if (ozAcik(55) && s.matches(".*(rahatsız etme|sessiz mod|bildirimleri sustur).*(aç|açık)?.*") && !s.contains("kapat")) { ayar().edit().putBoolean("rahatsiz_etme", true).apply(); return "Rahatsız etme açık. Bildirimleri okumayacağım."; }
+        if (ozAcik(55) && s.matches(".*(rahatsız etme|sessiz mod).*kapat.*")) { ayar().edit().putBoolean("rahatsiz_etme", false).apply(); return "Rahatsız etme kapandı."; }
         // müzik
-        if (s.matches(".*(müziği|şarkıyı)?\\s*(durdur|duraklat).*") && (s.contains("müzik") || s.contains("şarkı"))) { muzik("dur"); return "Tamam."; }
-        if (s.matches(".*(müziği|şarkıyı) (aç|başlat|devam).*|.*müzik çal.*")) { muzik("cal"); return ""; }
-        if (s.matches(".*(sonraki|diğer|geç).*(şarkı|parça).*|.*şarkıyı geç.*")) { muzik("sonraki"); return ""; }
-        if (s.matches(".*(önceki).*(şarkı|parça).*")) { muzik("onceki"); return ""; }
-        if (s.matches(".*(ne çalıyor|bu şarkı ne|hangi şarkı).*")) return calanSarki();
+        if (ozAcik(59) && s.matches(".*(müziği|şarkıyı)?\\s*(durdur|duraklat).*") && (s.contains("müzik") || s.contains("şarkı"))) { muzik("dur"); return "Tamam."; }
+        if (ozAcik(59) && s.matches(".*(müziği|şarkıyı) (aç|başlat|devam).*|.*müzik çal.*")) { muzik("cal"); return ""; }
+        if (ozAcik(60) && s.matches(".*(sonraki|diğer|geç).*(şarkı|parça).*|.*şarkıyı geç.*")) { muzik("sonraki"); return ""; }
+        if (ozAcik(60) && s.matches(".*(önceki).*(şarkı|parça).*")) { muzik("onceki"); return ""; }
+        if (ozAcik(61) && s.matches(".*(ne çalıyor|bu şarkı ne|hangi şarkı).*")) return calanSarki();
         // gözlük sesi
-        if (s.matches(".*(sesi|sesini) (aç|yükselt|arttır|artır).*")) return sesAyarla(ayar().getInt("ses", 80) + 15);
-        if (s.matches(".*(sesi|sesini) (kıs|azalt|düşür).*")) return sesAyarla(ayar().getInt("ses", 80) - 15);
+        if (ozAcik(63) && s.matches(".*(sesi|sesini) (aç|yükselt|arttır|artır).*")) return sesAyarla(ayar().getInt("ses", 80) + 15);
+        if (ozAcik(63) && s.matches(".*(sesi|sesini) (kıs|azalt|düşür).*")) return sesAyarla(ayar().getInt("ses", 80) - 15);
         // çeviri
         m = Pattern.compile("çeviri mod(u|unu)? (aç|başlat)?\\s*(ingilizce|almanca|fransızca|ispanyolca|italyanca|rusça|arapça|japonca|korece|çince)?").matcher(s);
-        if (s.contains("çeviri") && s.contains("kapat")) { ceviriDil = null; return "Çeviri modu kapandı."; }
-        if (m.find()) { String dil = m.group(3) == null ? "ingilizce" : m.group(3); ceviriDil = dil; return "Çeviri modu açık. Söylediklerini " + dil + "ye çevireceğim. Kapatmak için çeviriyi kapat de."; }
+        if (ozAcik(13) && s.contains("çeviri") && s.contains("kapat")) { ceviriDil = null; return "Çeviri modu kapandı."; }
+        if (ozAcik(13) && m.find()) { String dil = m.group(3) == null ? "ingilizce" : m.group(3); ceviriDil = dil; return "Çeviri modu açık. Söylediklerini " + dil + "ye çevireceğim. Kapatmak için çeviriyi kapat de."; }
         // telefon ve gözlük
-        if (s.matches(".*(telefonumu bul|telefon nerede|telefonu çal).*")) { zilCal(); return ""; }
-        if (s.matches(".*(gözlüğü kapat|kendini kapat).*")) { konus("Görüşürüz."); ana.postDelayed(() -> yaz("KAPAN"), 2500); return ""; }
+        if (ozAcik(65) && s.matches(".*(telefonumu bul|telefon nerede|telefonu çal).*")) { zilCal(); return ""; }
+        if (ozAcik(81) && s.matches(".*(gözlüğü kapat|kendini kapat).*")) { konus("Görüşürüz."); ana.postDelayed(() -> yaz("KAPAN"), 2500); return ""; }
         return null;
     }
 
@@ -794,7 +798,7 @@ public class GozlukServis extends Service {
         durum("Remi düşünüyor…"); yaz("BIP:2");
         String istem = ozelIstem != null ? ozelIstem
                 : "Sen Remi'sin, kullanıcının ekransız akıllı gözlüğündeki sesli asistan. Cevabın sesli okunacak: kısa, doğal, en fazla üç cümle; liste, tablo, emoji, bağlantı ve kod kullanma.\n"
-                + yetenek.baglam() + "\nSoru: " + soru;
+                + (ozAcik(4) ? yetenek.baglam() : "") + "\nSoru: " + soru;
         arkada(() -> {
             String cevap;
             try {
@@ -825,6 +829,7 @@ public class GozlukServis extends Service {
 
     void gecmisEkle(String soru, String cevap) {
         sonCevap = cevap;
+        if (!ozAcik(6)) return;                         // konuşma geçmişi kapalı: kaydetme
         try {
             JSONArray l = new JSONArray(ayar().getString("gecmis", "[]"));
             l.put(new JSONObject().put("t", System.currentTimeMillis()).put("s", soru).put("c", cevap));
@@ -938,7 +943,7 @@ public class GozlukServis extends Service {
                 .put("sanal", sanal).put("kayitta", kayit != null).put("adim", yetenek == null ? -1 : yetenek.bugunkuAdim()); } catch (Exception ignored) { }
         return j;
     }
-    void bul() { if (bagli) yaz("BUL"); }
+    void bul() { if (bagli && ozAcik(74)) yaz("BUL"); }
 
     /** İki dokunuşla onaylanacak iş (varsayılan 10 sn içinde). */
     void onayla(Runnable r) { onayla(r, 10_000); }

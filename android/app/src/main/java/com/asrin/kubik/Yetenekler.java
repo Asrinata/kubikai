@@ -73,33 +73,33 @@ final class Yetenekler {
     // ===================================================================== yönlendirme
     String komut(String c, String asil) {
         String r;
-        if ((r = dunyaSaati(c)) != null) return r;
-        if ((r = kronometre(c)) != null) return r;
-        if ((r = calarSaat(c)) != null) return r;
-        if ((r = hesap(c)) != null) return r;
-        if ((r = birim(c)) != null) return r;
-        if ((r = doviz(c)) != null) return r;
-        if (c.matches(".*(günaydın|günüm nasıl|günün özeti|brifing|bugün beni ne bekliyor|iyi akşamlar remi).*")) { brifing(false); return ""; }
-        if (c.matches("^(bunu|son cevabı|bu cevabı) (kaydet|not al|not et|hatırla)$")) {
+        if (s.ozAcik(21) && (r = dunyaSaati(c)) != null) return r;
+        if (s.ozAcik(25) && (r = kronometre(c)) != null) return r;
+        if (s.ozAcik(26) && (r = calarSaat(c)) != null) return r;
+        if (s.ozAcik(c.contains("yüzde") ? 17 : c.contains("kişi") ? 18 : 16) && (r = hesap(c)) != null) return r;
+        if (s.ozAcik(19) && (r = birim(c)) != null) return r;
+        if (s.ozAcik(20) && (r = doviz(c)) != null) return r;
+        if (s.ozAcik(32) && c.matches(".*(günaydın|günüm nasıl|günün özeti|brifing|bugün beni ne bekliyor|iyi akşamlar remi).*")) { brifing(false); return ""; }
+        if (s.ozAcik(8) && c.matches("^(bunu|son cevabı|bu cevabı) (kaydet|not al|not et|hatırla)$")) {
             if (s.sonCevap.isEmpty()) return "Kaydedecek bir cevap yok.";
             s.notEkle(s.sonCevap); return "Son cevabı notlarına ekledim.";
         }
-        if ((r = park(c)) != null) return r;
-        if ((r = hafiza(c, asil)) != null) return r;
-        if ((r = odak(c)) != null) return r;
-        if ((r = havaEk(c)) != null) return r;
-        if ((r = yol(c, asil)) != null) return r;
-        if ((r = konumPaylas(c)) != null) return r;
-        if ((r = acil(c)) != null) return r;
-        if ((r = cevapsiz(c)) != null) return r;
-        if ((r = sms(c, asil)) != null) return r;
-        if ((r = ara(c)) != null) return r;
-        if ((r = fener(c)) != null) return r;
-        if ((r = zilModu(c)) != null) return r;
-        if ((r = adim(c)) != null) return r;
-        if ((r = medyaSar(c)) != null) return r;
-        if (c.matches(".*bildirim.*özetle.*|.*mesajları özetle.*")) { bildirimOzeti(); return ""; }
-        if ((r = uygulamaAc(c)) != null) return r;
+        if (s.ozAcik(c.matches(".*(nerede|nerde|nereye|yerim).*") ? 43 : 42) && (r = park(c)) != null) return r;
+        if (s.ozAcik(29) && (r = hafiza(c, asil)) != null) return r;
+        if (s.ozAcik(34) && (r = odak(c)) != null) return r;
+        if (s.ozAcik(c.matches(".*(güneş|gün batımı|gün doğumu|karar|ağar|ezan).*") ? 40 : c.matches(".*(yağmur|şemsiye).*") ? 39 : 38) && (r = havaEk(c)) != null) return r;
+        if (s.ozAcik(c.matches("^(en yakın|yakındaki|yakınlarda|buralarda).*") ? 45 : 44) && (r = yol(c, asil)) != null) return r;
+        if (s.ozAcik(46) && (r = konumPaylas(c)) != null) return r;
+        if (s.ozAcik(56) && (r = acil(c)) != null) return r;
+        if (s.ozAcik(54) && (r = cevapsiz(c)) != null) return r;
+        if (s.ozAcik(53) && (r = sms(c, asil)) != null) return r;
+        if (s.ozAcik(52) && (r = ara(c)) != null) return r;
+        if (s.ozAcik(68) && (r = fener(c)) != null) return r;
+        if (s.ozAcik(69) && (r = zilModu(c)) != null) return r;
+        if (s.ozAcik(70) && (r = adim(c)) != null) return r;
+        if (s.ozAcik(62) && (r = medyaSar(c)) != null) return r;
+        if (s.ozAcik(11) && c.matches(".*bildirim.*özetle.*|.*mesajları özetle.*")) { bildirimOzeti(); return ""; }
+        if (s.ozAcik(71) && (r = uygulamaAc(c)) != null) return r;
         return null;
     }
 

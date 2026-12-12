@@ -150,6 +150,14 @@ nav button.on{color:var(--m)}
 .kurulum .satir{border-bottom:0;padding:11px 16px}
 .kurulum .nokta{width:22px;height:22px;border-radius:50%;border:1.5px solid #c7c7cc;flex:none}
 .kurulum button{border:0;background:var(--m);color:#fff;border-radius:99px;padding:7px 13px;font:600 12.5px system-ui;flex:none}
+.soluk{opacity:.55}
+.yeniNokta{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--k);vertical-align:1px}
+.ozHepsi{display:flex;gap:8px;margin:4px 0 2px}
+.ozHepsi button{flex:1;border:0;background:var(--z);border-radius:12px;padding:10px;font:600 13px system-ui;color:var(--m)}
+body.yaziKapali .yazi,body.yaziKapali #oneri{display:none!important}
+body.pilKapali #pil{display:none!important}
+body.bulKapali #hizli .dug:nth-child(3){display:none!important}
+body.bulKapali #hizli{grid-template-columns:repeat(3,1fr)}
 .acil{width:100%;border:0;border-radius:12px;padding:11px 13px;font:inherit;margin-top:8px;background:#fff}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -195,7 +203,7 @@ nav button.on{color:var(--m)}
     <div><b id="bHat">0</b><small>hatırlatıcı</small></div>
     <div><b id="bNot">0</b><small>not</small></div>
   </div>
-  <button class="ozKart" onclick="ozellikAc()"><b>100</b><span style="flex:1;position:relative">Neler yapabilir<small>Remi AI Glasses özellikleri</small></span><svg class="i"><use href="#i-ileri"/></svg></button>
+  <button class="ozKart" onclick="ozellikAc()"><b>100</b><span style="flex:1;position:relative">Özellikler<small>100 özelliği aç ya da kapat</small></span><svg class="i"><use href="#i-ileri"/></svg></button>
   <div id="hatBlok"><h2>Hatırlatıcılar</h2><div class="liste" id="hatirlaticilar"></div></div>
   <div id="notBlok"><h2>Notlar</h2><div class="liste" id="notlar"></div></div>
   <p class="ipucu">Gözlüğe “not al süt alınacak” ya da “20 dakika sonra çayı hatırlat” demen yeter.</p>
@@ -214,6 +222,7 @@ nav button.on{color:var(--m)}
 <section class="sayfa" id="s-ozellik">
   <div class="ozBas"><button onclick="sekme('gozluk')"><svg class="i"><use href="#i-geri"/></svg></button><div><div class="ad">Neler yapabilir</div><small style="color:var(--g)" id="ozSay"></small></div></div>
   <div class="filtre" id="filtre"></div>
+  <div class="ozHepsi"><button onclick="ozHepsi(true)">Hepsini aç</button><button onclick="ozHepsi(false)">Hepsini kapat</button></div>
   <div id="ozListe"></div>
 </section>
 
@@ -318,16 +327,50 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => sekme(b.d
 const DURUM = {var: 'Var', yeni: 'Yeni', sonra: 'Yakında', donanim: 'Donanım gerekir'};
 let ozFiltre = 'hepsi';
 function ozellikAc() { sekme('ozellik'); ozellikCiz(); }
+// özellik numarası -> Ayarlar'daki anahtar (ikisi aynı şeyi açar/kapatır)
+const OZ_AYAR = {2: 'remi_sesi', 3: 'baglam', 31: 'takvim_anons', 33: 'sabah_ozeti', 35: 'mola_hatirlat', 47: 'bildirim_oku', 49: 'arama_anons', 67: 'tel_pil_uyari', 73: 'pil_uyari', 75: 'unutma'};
+// gözlüğün temeli: kapatılırsa gözlük çalışmaz ya da donanımda sabit
+const OZ_TEMEL = {1: 'Gözlüğün ana işlevi', 76: 'Gözlük yazılımında sabit', 77: 'Gözlük yazılımında sabit', 78: 'Ayarlar’dan değiştirilir', 79: 'Ayarlar’dan değiştirilir',
+  80: 'Ayarlar’dan değiştirilir', 85: 'Gizlilik için hep açık', 86: 'Remi sekmesinden yapılır', 87: 'Ayarlar’dan seçilir', 88: 'Gizlilik için hep açık'};
+function ozAcikMi(no) {
+  if (OZ_AYAR[no]) { const a = J(Gozluk.ayarlar, {}); return !!a[OZ_AYAR[no]]; }
+  return !J(Gozluk.kapaliOzellikler, []).includes(String(no));
+}
+function ozDegis(no, ac) {
+  Gozluk.ozellikAyarla(no, ac);
+  if (OZ_AYAR[no]) Gozluk.anahtar(OZ_AYAR[no], ac);
+  ozUygula(); ozellikCiz(); ayarCiz();
+}
+function ozHepsi(ac) {
+  if (!ac && !confirm('Temel olmayan tüm özellikler kapatılsın mı?')) return;
+  OZELLIKLER.forEach((o, i) => { const no = i + 1; if ((o[2] === 'var' || o[2] === 'yeni') && !OZ_TEMEL[no]) { Gozluk.ozellikAyarla(no, ac); if (OZ_AYAR[no]) Gozluk.anahtar(OZ_AYAR[no], ac); } });
+  ozUygula(); ozellikCiz(); ayarCiz();
+}
+// arayüzde görünen özellikler: 5 yazı kutusu, 6 geçmiş, 72 pil, 74 bul, 84 test gözlüğü
+function ozUygula() {
+  const k = new Set(J(Gozluk.kapaliOzellikler, []));
+  document.body.classList.toggle('yaziKapali', k.has('5'));
+  document.body.classList.toggle('pilKapali', k.has('72'));
+  document.body.classList.toggle('bulKapali', k.has('74'));
+}
 function ozellikCiz() {
   const say = {hepsi: OZELLIKLER.length}; OZELLIKLER.forEach(o => say[o[2]] = (say[o[2]] || 0) + 1);
-  $('#ozSay').textContent = `${say.var + say.yeni} özellik hazır · ${say.yeni} yeni`;
+  let acikSay = 0;
+  OZELLIKLER.forEach((o, i) => { if ((o[2] === 'var' || o[2] === 'yeni') && (OZ_TEMEL[i + 1] || ozAcikMi(i + 1))) acikSay++; });
+  $('#ozSay').textContent = `${acikSay} / ${say.var + say.yeni} özellik açık`;
   $('#filtre').innerHTML = [['hepsi', 'Hepsi'], ['yeni', 'Yeni'], ['var', 'Var'], ['sonra', 'Yakında'], ['donanim', 'Donanım gerekir']]
     .map(([k, t]) => `<button class="${k === ozFiltre ? 'on' : ''}" onclick="ozFiltre='${k}';ozellikCiz()">${t} · ${say[k] || 0}</button>`).join('');
   let h = '', grup = '';
   OZELLIKLER.forEach((o, i) => {
+    const no = i + 1;
     if (ozFiltre !== 'hepsi' && o[2] !== ozFiltre) return;
     if (o[0] !== grup) { if (grup) h += '</div>'; grup = o[0]; h += `<h2>${esc(grup)}</h2><div class="liste">`; }
-    h += `<div class="satir"><div class="m">${i + 1}. ${esc(o[1])}${o[3] ? `<small>${esc(o[3])}</small>` : ''}</div><span class="etiket e-${o[2]}">${DURUM[o[2]]}</span></div>`;
+    const hazir = o[2] === 'var' || o[2] === 'yeni', acik = hazir && (OZ_TEMEL[no] || ozAcikMi(no));
+    const alt = !hazir ? (o[2] === 'donanim' ? 'Bu gözlükte donanımı yok' : 'Henüz yok, yakında') + (o[3] ? ' · ' + o[3] : '') : OZ_TEMEL[no] ? OZ_TEMEL[no] : o[3];
+    const sag = !hazir ? `<span class="etiket e-${o[2]}">${DURUM[o[2]]}</span>`
+      : OZ_TEMEL[no] ? '<span class="etiket e-donanim">Hep açık</span>'
+      : `<label class="anah"><input type="checkbox" ${acik ? 'checked' : ''} onchange="ozDegis(${no},this.checked)"><span></span></label>`;
+    h += `<div class="satir${hazir ? '' : ' soluk'}"><div class="m">${no}. ${esc(o[1])}${o[2] === 'yeni' ? ' <span class="yeniNokta">yeni</span>' : ''}${alt ? `<small>${esc(alt)}</small>` : ''}</div>${sag}</div>`;
   });
   $('#ozListe').innerHTML = h + (grup ? '</div>' : '');
 }
@@ -482,7 +525,7 @@ function izinCiz() {
 }
 window.izinYenile = () => { izinCiz(); kurulumCiz(); };
 window.guncelle = () => { cihazCiz(); listelerCiz(); $('#testAnah').checked = !!J(Gozluk.hesap, {}).test; if ($('#s-remi').classList.contains('on')) sohbetCiz(false); };
-cihazCiz(); kurulumCiz(); listelerCiz(); ayarCiz(); hesapGuncelle();
+cihazCiz(); kurulumCiz(); listelerCiz(); ayarCiz(); hesapGuncelle(); ozUygula();
 (() => { const h = J(Gozluk.hesap, {}); let gec = null; try { gec = localStorage.getItem('girisGecildi'); } catch (e) {} if (!h.oturum && !gec) girisAc(); })();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { kurulumCiz(); izinCiz(); guncelle(); hesapGuncelle(); } });
 setInterval(cihazCiz, 4000);

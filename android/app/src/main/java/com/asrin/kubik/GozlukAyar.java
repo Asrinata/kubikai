@@ -93,7 +93,7 @@ public class GozlukAyar extends Activity {
         if (ayar().getBoolean(GozlukServis.SANAL, false)) return;
         GozlukServis s = GozlukServis.aktif;
         if (s != null && s.bagliMi()) return;          // gerçek gözlük bağlıyken dokunma
-        if (ayar().getBoolean(YONETICI, false)) sanalBul();
+        if (ayar().getBoolean(YONETICI, false) && GozlukServis.ozAcik(ayar(), 84)) sanalBul();
     }
 
     // ------------------------------------------------------------------ hesap: gözlük uygulamasında giriş
@@ -335,10 +335,10 @@ public class GozlukAyar extends Activity {
                         sonuc.put("ok", false).put("hata", "Sunucu oturum vermedi. Remi uygulamasıyla girmeyi dene.");
                     } else {
                         Object d = r.opt("detail");
-                        sonuc.put("ok", false).put("hata", d instanceof String ? d : r.optInt("_kod") >= 500 ? "Sunucu şu an kapalı. Biraz sonra dene." : "Kullanıcı adı ya da parola yanlış.");
+                        sonuc.put("ok", false).put("hata", (d instanceof String ? d : r.optInt("_kod") >= 500 ? "Sunucu şu an kapalı. Biraz sonra dene." : "Kullanıcı adı ya da parola yanlış.") + " (kod " + r.optInt("_kod") + ")");
                     }
                 } catch (Exception e) {
-                    try { sonuc.put("ok", false).put("hata", "İnternete bağlanılamadı."); } catch (Exception ignored) { }
+                    try { sonuc.put("ok", false).put("hata", "İnternete bağlanılamadı (" + e.getClass().getSimpleName() + ")."); } catch (Exception ignored) { }
                 }
                 String js = "window.girisSonuc && girisSonuc(" + sonuc + ")";
                 w.post(() -> w.evaluateJavascript(js, null));
@@ -351,6 +351,16 @@ public class GozlukAyar extends Activity {
             if (test) runOnUiThread(() -> testAyarla(false));
             if (oturum != null) new Thread(() -> { try { istek("/auth/logout", "POST", "{}", oturum); } catch (Exception ignored) { } }).start();
             hesapCiz();
+        }
+        @JavascriptInterface public String kapaliOzellikler() {
+            Set<String> k = ayar().getStringSet(GozlukServis.KAPALI, null);
+            return new JSONArray(k == null ? new ArrayList<String>() : new ArrayList<>(k)).toString();
+        }
+        @JavascriptInterface public void ozellikAyarla(int no, boolean ac) {
+            Set<String> k = ayar().getStringSet(GozlukServis.KAPALI, null);
+            Set<String> yeni = new HashSet<>(); if (k != null) yeni.addAll(k);
+            if (ac) yeni.remove(Integer.toString(no)); else yeni.add(Integer.toString(no));
+            ayar().edit().putStringSet(GozlukServis.KAPALI, yeni).apply();
         }
         @JavascriptInterface public void testAc(boolean ac) { runOnUiThread(() -> testAyarla(ac)); }
         @JavascriptInterface public void remiAc() { runOnUiThread(() -> startActivity(new Intent(GozlukAyar.this, MainActivity.class))); }
