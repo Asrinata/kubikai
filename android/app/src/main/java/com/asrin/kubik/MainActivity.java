@@ -115,11 +115,9 @@ public class MainActivity extends Activity {
     private void oturumKaydet() {
         if (web == null) return;
         web.evaluateJavascript("(function(){try{return localStorage.getItem('kubik.token')}catch(e){return null}})()", v -> {
-            android.content.SharedPreferences.Editor e = getSharedPreferences(GozlukServis.AYARLAR, MODE_PRIVATE).edit();
             String t = v == null || "null".equals(v) ? null : v.replaceAll("^\"|\"$", "");
             if (t == null || t.isEmpty()) return;          // gözlük uygulamasında ayrıca giriş yapılmış olabilir
-            e.putString(GozlukServis.OTURUM_ANA, t);   // gözlük uygulamasının kendi oturumunu ezmez
-            e.apply();
+            GozlukServis.anaOturumYaz(MainActivity.this, t);   // gözlüğün kendi oturumunu ezmez
         });
     }
 
@@ -141,9 +139,7 @@ public class MainActivity extends Activity {
     /** Sitedeki Profil > "Kübit anahtarlığını eşle" butonu buradan çağırır. */
     private class Kopru {
         @JavascriptInterface public void oturum(String t) {
-            android.content.SharedPreferences.Editor e = getSharedPreferences(GozlukServis.AYARLAR, MODE_PRIVATE).edit();
-            if (t == null || t.isEmpty() || "null".equals(t)) e.remove(GozlukServis.OTURUM_ANA); else e.putString(GozlukServis.OTURUM_ANA, t);
-            e.commit();
+            GozlukServis.anaOturumYaz(MainActivity.this, t);
         }
         @JavascriptInterface public void kubitEsle() { runOnUiThread(MainActivity.this::kubitEsle); }
         @JavascriptInterface public void kubitAnahtar(String anahtar) {   // yönetici paneli > Kübit anahtarı

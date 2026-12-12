@@ -56,6 +56,20 @@ public class GozlukAyar extends Activity {
         w.getSettings().setDomStorageEnabled(true);
         w.addJavascriptInterface(new Kopru(), "Gozluk");
         w.setBackgroundColor(0xFFFFFFFF);
+        // confirm()/alert() WebChromeClient olmadan gösterilmez, confirm hep "hayır" döner (Çıkış, Geçmişi sil, Eşlemeyi kaldır çalışmıyordu)
+        w.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override public boolean onJsConfirm(WebView v, String adres, String mesaj, android.webkit.JsResult sonuc) {
+                new android.app.AlertDialog.Builder(GozlukAyar.this).setMessage(mesaj)
+                        .setPositiveButton("Evet", (d, i) -> sonuc.confirm()).setNegativeButton("Vazgeç", (d, i) -> sonuc.cancel())
+                        .setOnCancelListener(d -> sonuc.cancel()).show();
+                return true;
+            }
+            @Override public boolean onJsAlert(WebView v, String adres, String mesaj, android.webkit.JsResult sonuc) {
+                new android.app.AlertDialog.Builder(GozlukAyar.this).setMessage(mesaj)
+                        .setPositiveButton("Tamam", (d, i) -> sonuc.confirm()).setOnCancelListener(d -> sonuc.confirm()).show();
+                return true;
+            }
+        });
         w.setWebViewClient(new android.webkit.WebViewClient() {   // mailto ve dış linkler kendi uygulamalarında açılsın
             @Override public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) {
                 android.net.Uri u = r.getUrl();
@@ -343,7 +357,7 @@ public class GozlukAyar extends Activity {
                         if (me.optInt("_kod") != 200) {
                             sonuc.put("ok", false).put("hata", "Giriş yapıldı ama hesap doğrulanamadı (" + me.optInt("_kod") + "). Tekrar dene.");
                         } else {
-                            ayar().edit().putString(GozlukServis.OTURUM, token).putString(KULLANICI, me.optString("username", kullanici.trim()))
+                            ayar().edit().remove(GozlukServis.CIKIS).putString(GozlukServis.OTURUM, token).putString(KULLANICI, me.optString("username", kullanici.trim()))
                                     .putBoolean(YONETICI, "admin".equals(me.optString("role"))).apply();
                             sonuc.put("ok", true);
                         }
@@ -363,7 +377,9 @@ public class GozlukAyar extends Activity {
         @JavascriptInterface public void cikisYap() {
             String oturum = ayar().getString(GozlukServis.OTURUM, null);
             boolean test = ayar().getBoolean(GozlukServis.SANAL, false);
-            ayar().edit().remove(GozlukServis.OTURUM).remove(GozlukServis.OTURUM_ANA).remove(KULLANICI).putBoolean(YONETICI, false).apply();
+            String ana = ayar().getString(GozlukServis.OTURUM_ANA, null);
+            ayar().edit().putString(GozlukServis.CIKIS, ana == null ? "" : ana)   // aynı Remi oturumu gözlüğe geri kopyalanmasın
+                    .remove(GozlukServis.OTURUM).remove(GozlukServis.OTURUM_ANA).remove(KULLANICI).putBoolean(YONETICI, false).apply();
             if (test) runOnUiThread(() -> testAyarla(false));
             if (oturum != null) new Thread(() -> { try { istek("/auth/logout", "POST", "{}", oturum); } catch (Exception ignored) { } }).start();
             hesapCiz();
@@ -390,6 +406,8 @@ public class GozlukAyar extends Activity {
                 Toast.makeText(GozlukAyar.this, "bildirim".equals(ne) ? "Remi'nin bildirim erişimini kapat" : "İzinler'e gir ve kapatmak istediğini \"İzin verme\" yap", Toast.LENGTH_LONG).show();
             });
         }
+        /** "Google ile devam et": kullanıcı açıkça giriş istiyor, çıkış işaretini kaldır ki Remi'deki oturum gelsin. */
+        @JavascriptInterface public void remiIleGiris() { ayar().edit().remove(GozlukServis.CIKIS).commit(); remiAc(); }
         @JavascriptInterface public void remiAc() { runOnUiThread(() -> startActivity(new Intent(GozlukAyar.this, MainActivity.class))); }
 
         @JavascriptInterface public String uygulamalar() {

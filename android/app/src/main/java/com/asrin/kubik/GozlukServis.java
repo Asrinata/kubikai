@@ -90,7 +90,14 @@ import java.util.regex.Pattern;
 public class GozlukServis extends Service {
     static final String AYARLAR = "gozluk", ADRES = "adres", OTURUM = "oturum", SANAL = "sanal";
     /** Gözlük uygulamasında açılan oturum önce; yoksa ana Remi uygulamasınınki. */
-    static final String OTURUM_ANA = "oturum_ana";
+    static final String OTURUM_ANA = "oturum_ana", CIKIS = "cikis_oturum";
+    /** Remi uygulamasının oturumunu gözlüğe yazar; gözlükte çıkış yapılmışsa aynı oturumu geri getirmez (Remi'de yeniden girince gelir). */
+    static void anaOturumYaz(android.content.Context c, String t) {
+        android.content.SharedPreferences a = c.getSharedPreferences(AYARLAR, android.content.Context.MODE_PRIVATE);
+        if (t == null || t.isEmpty() || "null".equals(t)) { a.edit().remove(OTURUM_ANA).remove(CIKIS).commit(); return; }
+        if (t.equals(a.getString(CIKIS, null))) return;
+        a.edit().putString(OTURUM_ANA, t).remove(CIKIS).commit();
+    }
     static String oturumAl(android.content.SharedPreferences a) { String t = a.getString(OTURUM, null); return t != null ? t : a.getString(OTURUM_ANA, null); }
     private static final UUID SERVIS = UUID.fromString("5e3a0001-7265-6d69-2d67-6f7a6c756b00");
     private static final UUID KONTROL = UUID.fromString("5e3a0002-7265-6d69-2d67-6f7a6c756b00");

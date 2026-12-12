@@ -125,16 +125,17 @@ nav button.on{color:var(--m)}
 .avatar{width:34px;height:34px;border-radius:50%;border:0;background:var(--z);color:var(--m);font:600 14px system-ui;display:grid;place-items:center;padding:0}
 .avatar.yok{color:var(--gl)}
 /* giriş ekranı */
-.giris{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column;padding:max(56px,8vh) 26px 28px;animation:gir .25s ease;overflow-y:auto}
-.giris .logo{font-size:54px}
-.giris h1{font:600 26px/1.2 system-ui;letter-spacing:-.02em;margin:26px 0 6px}
-.giris p{color:var(--g);margin:0 0 24px}
+.giris{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column;padding:18px 24px 18px;animation:gir .25s ease;overflow-y:auto}
+.gUst{display:flex;justify-content:space-between;align-items:center}
+.giris .logo{font-size:32px}
+.giris h1{font:600 25px/1.2 system-ui;letter-spacing:-.02em;margin:clamp(16px,6vh,48px) 0 4px}
+.giris p{color:var(--g);margin:0 0 18px}
 .giris label{display:block;font-size:13px;color:var(--g);margin:0 0 6px 2px}
-.giris input{width:100%;border:0;border-radius:14px;background:var(--z);padding:15px 16px;font:inherit;font-size:16px;outline:none;margin-bottom:14px}
+.giris input{width:100%;border:0;border-radius:14px;background:var(--z);padding:14px 16px;font:inherit;font-size:16px;outline:none;margin-bottom:10px}
 .giris input:focus{box-shadow:0 0 0 2px var(--m)}
-.giris .hata{color:#d92d20;font-size:14px;min-height:20px;margin:-4px 2px 6px}
-.giris .gec{border:0;background:none;color:var(--g);font:inherit;margin-top:14px;padding:8px}
-.giris .kucuk{font-size:12.5px;color:var(--gl);text-align:center;margin-top:auto;padding-top:24px}
+.giris .hata{color:#d92d20;font-size:13.5px;margin:0 2px 6px}.giris .hata:empty{display:none}
+.giris .gec{border:0;background:var(--z);border-radius:99px;color:var(--m);font:500 13.5px system-ui;padding:8px 14px}
+.giris .kucuk{font-size:12.5px;color:var(--gl);text-align:center;margin-top:14px}
 /* hesap kartı */
 .hesap{display:flex;align-items:center;gap:14px;background:var(--z);border-radius:20px;padding:16px;margin-top:6px}
 .hesap .avatar{width:48px;height:48px;font-size:19px;background:#fff}
@@ -318,21 +319,19 @@ body.dokunKapali .dokunBlok,body.mikKapali .mikSatir,body.hizKapali .hizSatir,bo
   </div>
 </div>
 <div class="giris" id="giris" hidden>
-  <span class="logo">rem<i>ı</i></span>
+  <div class="gUst"><span class="logo">rem<i>ı</i></span><button class="gec" type="button" onclick="girisKapat(true)">Şimdilik geç</button></div>
   <h1>Gözlüğüne hoş geldin</h1>
-  <p>Remi hesabınla giriş yap; sesli cevaplar ve daha iyi Türkçe anlama açılsın.</p>
+  <p>Remi hesabınla giriş yap.</p>
   <form id="girisForm" onsubmit="event.preventDefault();girisGonder()">
-    <label for="gKullanici">Kullanıcı adı</label><input id="gKullanici" autocomplete="username" autocapitalize="none" spellcheck="false" required>
-    <label for="gParola">Parola</label><input id="gParola" type="password" autocomplete="current-password" required>
-    <label class="onay"><input type="checkbox" id="gOnay"> <span><a href="#" onclick="event.preventDefault();kvkkAc()">KVKK aydınlatma metnini</a> okudum, kabul ediyorum.</span></label>
+    <input id="gKullanici" placeholder="Kullanıcı adı" aria-label="Kullanıcı adı" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <input id="gParola" type="password" placeholder="Parola" aria-label="Parola" autocomplete="current-password" required>
+    <label class="onay"><input type="checkbox" id="gOnay"> <span><a href="#" onclick="event.preventDefault();kvkkAc()">KVKK metnini</a> okudum, kabul ediyorum.</span></label>
     <div class="hata" id="gHata"></div>
     <button class="ana" id="gDug">Giriş yap</button>
   </form>
   <div class="veya">veya</div>
   <button class="ana ikincil google" type="button" onclick="googleIle()"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Google ile devam et</button>
-  <p class="ipucu" style="text-align:center">Remi uygulaması açılır; Google ile girip geri dönünce gözlük de girmiş olur.</p>
-  <button class="gec" onclick="girisKapat(true)">Şimdilik geç</button>
-  <div class="kucuk">Hesabın yok mu? Remi uygulamasından kayıt ol.</div>
+  <div class="kucuk">Google’da Remi uygulaması açılır, girip geri dön. Hesabın yoksa Remi’den kayıt ol.</div>
 </div>
 <nav>
   <button class="on" data-s="gozluk"><svg class="i"><use href="#i-gozluk"/></svg>Gözlük</button>
@@ -470,7 +469,7 @@ function onayVarMi() {
   if ($('#gOnay').checked) { try { localStorage.setItem('kvkkOnay', '1'); } catch (e) {} return true; }
   $('#gHata').textContent = 'Devam etmek için KVKK metnini onayla.'; return false;
 }
-function googleIle() { if (onayVarMi()) Gozluk.remiAc(); }
+function googleIle() { if (onayVarMi()) Gozluk.remiIleGiris(); }
 function girisGonder() {
   if (!onayVarMi()) return;
   const d = $('#gDug'); d.disabled = true; d.innerHTML = '<span class="donen"></span>Giriş yapılıyor…'; $('#gHata').textContent = '';
