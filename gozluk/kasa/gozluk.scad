@@ -321,9 +321,11 @@ module lens2d(g=0){
 }
 // burun: köprünün altında tepesi yuvarlak, aşağı açılan kemer; pedler çerçeveyle tek parça,
 // kemerin iki yanında arkaya doğru eğimle uzanır (asetat gözlüklerdeki gibi)
+burunTip = "ped";               // "ped": kollu oval burun pedleri (metal köprülü klasik gözlükler gibi) / "kemer": tek parça kemer
 burunTepe = 5;                   // kemer tepesinin yarıçapı (tepe genişliği = 2 × bu)
 pedD      = 4.5;                 // pedlerin çerçeve arkasından derinliği
-module burun_acik2d(){           // yanları cam kenarını izler, aşağı doğru açılır
+module burun_acik2d(){ if (burunTip=="kemer") burun_kemer2d(); }
+module burun_kemer2d(){           // yanları cam kenarını izler, aşağı doğru açılır
   rn = bridge/2 - burunTepe;     // burun yanındaki çerçeve kalınlığı
   offset(r=-1.5) offset(r=1.5) union(){
     translate([0, kopruY-burunTepe]) circle(burunTepe, $fn=48);
@@ -348,6 +350,21 @@ module nosepads(){
   for (s=[-1,1]) hull(){
     translate([0,0,Fd-0.5]) linear_extrude(0.5) ped2d(s, 0);
     translate([0,0,Fd+pedD-0.5]) linear_extrude(0.5) ped2d(s, 1.8);
+  }
+}
+// kollu oval pedler: köprünün yanından arkaya uzanan ince kol, ucunda burna bakan eğik oval ped
+pedK = [6.6, -3.5];              // kolun çerçeveden çıktığı yer (x, y)
+pedU = [[6.3, -5.5], [8.6, -15]];// pedin üst ve alt ucu (x, y)
+pedZ = [Fd+2.8, Fd+7.3];         // pedin derinlik aralığı (çerçeve arkasından)
+pedA = 1.3;                      // arkaya doğru dışa açılma (burun yüze doğru genişler)
+module kollu_pedler(){
+  for (s=[-1,1]) {
+    hull()                                                    // ped: yuvarlak köşeli ince oval
+      for (u=pedU, z=pedZ) translate([s*(u[0] + (z==pedZ[1] ? pedA : 0)), u[1], z]) sphere(r=0.85, $fn=16);
+    hull(){                                                   // kol
+      translate([s*pedK[0], pedK[1], Fd-0.6]) sphere(r=0.95, $fn=16);
+      translate([s*(pedU[0][0]+0.6), (pedU[0][1]+pedU[1][1])/2+2, pedZ[0]+0.6]) sphere(r=0.85, $fn=16);
+    }
   }
 }
 // eski ayrı pedler (çift köprülü varyantlar için)
@@ -386,7 +403,10 @@ module frame2d(){
       translate([s*(xEnd-3), kas[1]+3]) circle(3);
     } else
     rrect(kas[0], kas[1], kas[2], kas[3], 3, 3);               // kaş
-    translate([-bridge/2, -lensH/2]) square([bridge, topY-1.5+lensH/2]);   // köprü dolgusu (altına kemer oyulur)
+    if (burunTip=="kemer")
+      translate([-bridge/2, -lensH/2]) square([bridge, topY-1.5+lensH/2]);   // köprü dolgusu (altına kemer oyulur)
+    else
+      translate([-6, kopruY]) square([12, aile ? min(lensH/2, topY-1.5-kopruY) : lensH/2]);   // köprü (altı kemer olur)
     menteseler();
     if (stil==5) for (s=[-1,1]) hull(){                        // kedi göz kanadı
       translate([s*(xEnd-4), topY+3]) circle(5);
@@ -398,10 +418,11 @@ module frame2d(){
 }
 
 module frame(){
+  if (!cift && burunTip=="ped") kollu_pedler();
   difference(){
     union(){
       rslab(Fd, 1.6, 0.8) frame2d();
-      if (cift) nosepads_eski(); else nosepads();
+      if (cift) nosepads_eski(); else if (burunTip=="kemer") nosepads();
       for (m=[0,1]) mirror([m,0,0]) intersection(){
         place_R() lug_local();
         translate([-200,-200,0]) cube([400,400,100]);
