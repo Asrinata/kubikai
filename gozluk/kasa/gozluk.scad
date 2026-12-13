@@ -319,11 +319,42 @@ module lens1(){   // +x = dış taraf
 module lens2d(g=0){
   for (s=[-1,1]) translate([s*lensCX,0]) mirror([s<0?1:0,0]) offset(r=g) lens1();
 }
-// burun pedleri: çerçeveyle tek parça, rim arkasında gizli, burna doğru açılı
+// burun: köprünün altında tepesi yuvarlak, aşağı açılan kemer; pedler çerçeveyle tek parça,
+// kemerin iki yanında arkaya doğru eğimle uzanır (asetat gözlüklerdeki gibi)
+burunTepe = 5;                   // kemer tepesinin yarıçapı (tepe genişliği = 2 × bu)
+pedD      = 4.5;                 // pedlerin çerçeve arkasından derinliği
+module burun_acik2d(){           // yanları cam kenarını izler, aşağı doğru açılır
+  rn = bridge/2 - burunTepe;     // burun yanındaki çerçeve kalınlığı
+  offset(r=-1.5) offset(r=1.5) union(){
+    translate([0, kopruY-burunTepe]) circle(burunTepe, $fn=48);
+    difference(){
+      polygon([[-bridge/2, kopruY-burunTepe], [bridge/2, kopruY-burunTepe],
+               [12, -lensH/2-rim-6], [-12, -lensH/2-rim-6]]);
+      lens2d(rn);
+    }
+  }
+}
+module ped2d(s, ic=0){           // s: taraf; ic: kemer kenarından içeri ne kadar boş kalsın
+  difference(){
+    intersection(){
+      offset(r=3.4) burun_acik2d();
+      translate([s>0 ? 0 : -50, -lensH/2+3]) square([50, kopruY-5+lensH/2-3]);
+    }
+    offset(r=ic) burun_acik2d();
+    lens2d(1.2);
+  }
+}
+module nosepads(){
+  for (s=[-1,1]) hull(){
+    translate([0,0,Fd-0.5]) linear_extrude(0.5) ped2d(s, 0);
+    translate([0,0,Fd+pedD-0.5]) linear_extrude(0.5) ped2d(s, 1.8);
+  }
+}
+// eski ayrı pedler (çift köprülü varyantlar için)
 module pad2d(s, sh=0){
   translate([-s*sh,0]) hull(){ translate([s*6.2,-4]) circle(1.4); translate([s*9.4,-14]) circle(1.4); }
 }
-module nosepads(){
+module nosepads_eski(){
   for (s=[-1,1]) hull(){
     translate([0,0,Fd-0.5]) linear_extrude(0.5) pad2d(s, 0);
     translate([0,0,Fd+4]) linear_extrude(0.5) offset(r=-0.3) pad2d(s, 1.2);
@@ -344,7 +375,7 @@ module frame2d(){
     rrect(kas[0], kas[1], kas[2], kas[3], 2.4, 2.4);
     translate([-3, topY-browH-4]) square([6, 5]);              // orta bağ
   } else
-  offset(r=-2.5) offset(r=2.5) union(){
+  offset(r=1.2) offset(delta=-1.2) difference(){ offset(r=-2.5) offset(r=2.5) union(){
     if (rimAlt < rim) {                                        // kaşlı: üst kalın, alt ince tel
       lens2d(rimAlt);
       intersection(){ lens2d(rim); translate([-300,-3]) square([600,300]); }
@@ -355,19 +386,22 @@ module frame2d(){
       translate([s*(xEnd-3), kas[1]+3]) circle(3);
     } else
     rrect(kas[0], kas[1], kas[2], kas[3], 3, 3);               // kaş
-    translate([-6, kopruY]) square([12, aile ? min(lensH/2, topY-1.5-kopruY) : lensH/2]);             // köprü (altı kemer olur)
+    translate([-bridge/2, -lensH/2]) square([bridge, topY-1.5+lensH/2]);   // köprü dolgusu (altına kemer oyulur)
     menteseler();
     if (stil==5) for (s=[-1,1]) hull(){                        // kedi göz kanadı
       translate([s*(xEnd-4), topY+3]) circle(5);
       translate([s*(lensCX+lensW/2-6), topY-10]) circle(6);
     }
   }
+    burun_acik2d();
+  }
 }
+
 module frame(){
   difference(){
     union(){
       rslab(Fd, 1.6, 0.8) frame2d();
-      nosepads();
+      if (cift) nosepads_eski(); else nosepads();
       for (m=[0,1]) mirror([m,0,0]) intersection(){
         place_R() lug_local();
         translate([-200,-200,0]) cube([400,400,100]);
