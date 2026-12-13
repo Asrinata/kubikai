@@ -355,7 +355,7 @@ module nosepads(){
 // kollu oval pedler: köprünün yanından arkaya uzanan ince kol, ucunda burna bakan eğik oval ped
 pedK = [6.6, -3.5];              // kolun çerçeveden çıktığı yer (x, y)
 pedU = [[6.3, -5.5], [8.6, -15]];// pedin üst ve alt ucu (x, y)
-pedZ = [Fd+2.8, Fd+7.3];         // pedin derinlik aralığı (çerçeve arkasından)
+pedZ = [Fd-0.2, Fd+6.5];         // pedin derinlik aralığı: çerçeveye yapışık başlar, desteksiz basılır
 pedA = 1.3;                      // arkaya doğru dışa açılma (burun yüze doğru genişler)
 module kollu_pedler(){
   for (s=[-1,1]) {
