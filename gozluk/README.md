@@ -1,5 +1,7 @@
 # Remi Gözlük
 
+**Her şey tek belgede (parça listesi, bağlantılar, baskı, montaj): [HER_SEY.md](HER_SEY.md)**
+
 Ekransız akıllı gözlük: ESP32-C3 Super Mini + INMP441 mikrofon + PAM8302 hoparlör.
 Gözlük telefona BLE ile bağlanır; dinleme, yazıya çevirme, Remi'ye sorma ve seslendirme
 telefondaki **Remi Gözlük** uygulamasında (`GozlukServis`) yapılır. Ses, BLE üzerinden
