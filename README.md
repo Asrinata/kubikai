@@ -61,8 +61,7 @@ Görüntü telefonda işlenir, sunucuya yalnız okunan sayı gider.
 
 Ekransız akıllı gözlük için yazılım ve donanım. Telefonda **Remi Gözlük** simgesiyle açılır
 (ya da sitede `KubikApp.gozlukAc()`). Eşleştirme, dokunma hareketleri, bildirim okuma, hatırlatıcılar,
-notlar, çeviri modu ve Remi sohbet geçmişi buradan yönetilir. Gözlük yazılımı ve bağlantılar için
-[`gozluk/README.md`](gozluk/README.md) dosyasına bak.
+notlar, çeviri modu ve Remi sohbet geçmişi buradan yönetilir.
 
 ## API
 
