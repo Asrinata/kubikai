@@ -42,7 +42,7 @@ const invite = new URLSearchParams(location.search).get('davet');
 if (invite && /^[a-z0-9_.-]{3,32}$/.test(invite)) {
   try { sessionStorage.setItem('kubik-davet', invite); } catch {}
   if (!registerMode) $('#authToggle').click();
-  $('#authSubtitle').textContent = `${invite} seni davet etti: kayıt olunca ikiniz de Max+ ve 500 Küp kazanırsınız.`;
+  $('#authSubtitle').textContent = `${invite} seni davet etti: kayıt olunca ikiniz de Agent planı ve 500 Küp kazanırsınız.`;
 }
 const inviteCode = () => { try { return sessionStorage.getItem('kubik-davet') || ''; } catch { return ''; } };
 const inviteLink = name => (window.KUBIK_PAGES ? location.origin + location.pathname : PUBLIC_SITE) + '?davet=' + encodeURIComponent(name);
@@ -90,7 +90,7 @@ async function openProfile() {
     // bağlantılar
     const links = node('div', 'button-row');
     const apiButton = node('button', 'secondary', '⌘ API platformu'); apiButton.type = 'button';
-    apiButton.onclick = () => { if (!p.api) return toast('API platformu Max+ ve üstü planlarda var.'); location.href = asset('gelistirici.html'); };
+    apiButton.onclick = () => { if (!p.api) return toast('API platformu Agent ve üstü planlarda var.'); location.href = asset('gelistirici.html'); };
     const tour = node('button', 'secondary', 'Rehberi tekrar göster'); tour.type = 'button'; tour.onclick = () => { dialog.close(); startTour(true); };
     links.append(apiButton, tour);
     if (window.KubikApp?.kubitEsle) {   // Android uygulaması: Kübit anahtarlığını Bluetooth ile eşle
@@ -103,7 +103,7 @@ async function openProfile() {
     }
     for (const [href, text] of [['docs.html', 'Remi Docs'], ['modeller.html', 'Model ömürleri']]) { const a = node('a', 'secondary', text); a.href = asset(href); a.target = '_blank'; a.rel = 'noopener'; links.append(a); }
     box.replaceChildren(head, node('h3', '', 'Kostümler'), skins, shopButton,
-      node('h3', '', `Arkadaş davet et · ${p.invite.used}/${p.invite.limit}`), node('p', 'fine', 'Arkadaşın bu linkle kayıt olunca ikiniz de Max+ (30 gün) ve 500 Küp alırsınız.'), inviteRow,
+      node('h3', '', `Arkadaş davet et · ${p.invite.used}/${p.invite.limit}`), node('p', 'fine', 'Arkadaşın bu linkle kayıt olunca ikiniz de Agent planı (30 gün) ve 500 Küp alırsınız.'), inviteRow,
       node('h3', '', 'E-posta ' + (p.email_verified ? '· doğrulandı ✓' : '· doğrulanmadı')), mail,
       node('h3', '', `Başarımlar · ${done}/${p.achievements.length}`), badges, links);
   } catch (error) { box.replaceChildren(node('p', 'muted', error.message)); }
@@ -144,15 +144,15 @@ function startTour(force) {
 // ---------------------------------------------------------------- destek asistanı (önce hazır cevaplar, sonra yapay zekâ)
 const FAQ = [
   [/küp|kup|kazan/i, 'Küp kazanmak için: hesap açınca 2000, her gün ilk mesaj 100, her mesaj 10 (günde 200’e kadar), yanıtlara 👍/👎 vermek 25, onaylanan “Düzelt ve öğret” 50, 1000 Küp üstü her alışverişte 200 geri, arkadaş daveti 500.'],
-  [/plan|hyper|ultra|max/i, 'Planlar Planım penceresinde, Küp ile 30 günlüğüne alınır. HyperAI en üst plan (30.000 Küp).'],
-  [/davet|arkada/i, 'Profil > Arkadaş davet et’teki linki paylaş. Arkadaşın kayıt olunca ikiniz de Max+ ve 500 Küp alırsınız (en fazla 3 davet).'],
+  [/plan|hyper|ultra|max/i, 'Planlar Planım penceresinde, Küp ile 30 günlüğüne alınır. Hyper en üst plan (30.000 Küp).'],
+  [/davet|arkada/i, 'Profil > Arkadaş davet et’teki linki paylaş. Arkadaşın kayıt olunca ikiniz de Agent planı ve 500 Küp alırsınız (en fazla 3 davet).'],
   [/mağaza|magaza|kostüm|skin|maskot/i, 'Maskot kostümleri Mağaza’da Küp ile alınır (Planım ya da Profil > Mağaza). Aldığın kostümü Profil’den değiştirebilirsin.'],
-  [/api|anahtar|geliştir/i, 'API platformu Max+ ve üstünde: Profil > API platformu. Belgeler Remi Docs sayfasında.'],
+  [/api|anahtar|geliştir/i, 'API platformu Agent ve üstünde: Profil > API platformu. Belgeler Remi Docs sayfasında.'],
   [/e-?posta|mail/i, 'Profil > E-posta: adresini yaz, gelen 6 haneli kodu gir.'],
   [/limit|token|sınır|yenile/i, 'Limit 5 saatlik oturum ve haftalık. Model adının yanındaki halkaya tıkla; “Token yenile” 1000 Küp.'],
   [/sil|kvkk|gizlilik/i, 'Hesabını “Gizlilik ve koşullar” penceresinin en altından silebilirsin.'],
-  [/code|kod/i, 'Remi Code Max+ ve üstünde. Remi dosyaları yazar, VM’de çalıştırır, sağdaki listeden indirirsin.'],
-  [/work/i, 'Remi Work: sana özel linkten yazanlara yapay zekâ cevap verir. Max ve üstü planlarda istenir.'],
+  [/code|kod/i, 'Remi Code Agent ve üstünde. Remi dosyaları yazar, VM’de çalıştırır, sağdaki listeden indirirsin.'],
+  [/work/i, 'Remi Work: sana özel linkten yazanlara yapay zekâ cevap verir. Pro ve üstü planlarda istenir.'],
 ];
 const support = {conversation: null, busy: false};
 function supportSay(role, text) { const b = node('div', 'bubble ' + (role === 'user' ? 'me' : 'them')); b.append(node('p', '', text)); $('#supportMessages').append(b); $('#supportMessages').scrollTop = 1e9; return b; }

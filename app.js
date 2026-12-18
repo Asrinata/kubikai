@@ -13,11 +13,11 @@ const T = {
     q_reliable:'Güvenilir (kontrol turu)', q_ultrareliable:'Ultra Reliable', multitask:'Yapay zeka multitask',
     multitask_help:'Remi 2.0 bir soruyu kaç modele sorsun? Cevaplar karşılaştırılır, en iyisi seçilir. Çok model = daha yavaş.', old_models:'Eski modeller', old_models_help:'Model seçicide eski modelleri de göster: Remi 1.0, Apex 5.5, Remi 3.0 ve diğerleri tek tek.', past_chats:'Geçmiş sohbetleri oku', past_chats_help:'Cevaplamadan önce diğer sohbetlerindeki ilgili kısımlara bakar; daha önce konuştuklarınızı hatırlar.', surprises:'Sürprizler', surprises_help:'Gizli oyunlar ve efektler: /snake, çift tıkla bit dalgası, ekran koruyucu… Kapatınca hiçbiri çalışmaz.', m_auto:'Otomatik',
     m_cok_az:'Çok az (1 YZ)', m_az:'Az (2 YZ)', m_orta:'Orta (3 YZ)', m_fazla:'Fazla (4 YZ)', m_cok_fazla:'Çok fazla (5 YZ)', m_ultraai:'UltraAI (6 YZ)', m_hepsi:'Hepsi',
-    language:'Dil', language_help:'Arayüz ve cevap dili.', plans:'Planlar', plans_help:'Planlar parayla değil Küp ile alınır ve 30 gün sürer. Günlük haklar her gece yarısı yenilenir.', kup:'Küp', buy:'Al', need_kup:'Küp yetmiyor', days_left:'gün kaldı', earn_title:'Küp nasıl kazanılır?', earn_welcome:'Hesap açınca', earn_daily:'Her gün ilk mesajında', earn_message:'Her mesaj (günde en fazla 20)', earn_teach:'Onaylanan her “Düzelt ve öğret”', earn_feedback:'Yanıtlara 👍/👎 (günde en fazla 4)', earn_buy:'1000 Küp ve üstü her alışverişte geri', earn_invite:'Davet ettiğin arkadaş kayıt olunca (ikinize de Max+)', earn_note:'Küp parayla satın alınamaz, devredilemez ve nakde çevrilemez.', bought:'Plan alındı!', buy_confirm:'Küp ile 30 günlük alınsın mı? Başka bir planın varsa onun yerine geçer.', kup_admin:'Küp yönetimi', grant:'Küp ver', grant_user:'Kullanıcı adı', grant_amount:'Miktar', pack_locked:'Paket gerekir', files:'Proje dosyaları', session:'5 saatlik oturum', weekly:'Haftalık', resets_in:'sonra yenilenir', resets_at:'yenilenir', refill:'Token yenile', refill_help:'5 saatlik limitini hemen sıfırlar (haftalık limit aynı kalır).', refilled:'Oturum yenilendi!', work_share:'Bu linki paylaş; yazanlara yapay zekâ senin talimatlarınla cevap verir.', copy:'Kopyala', copied:'Kopyalandı', work_auto:'Yapay zekâ cevaplasın', work_write:'Mesaj yaz…', work_settings:'Work ayarları', work_title:'Görünen ad', save:'Kaydet', work_requests:'Work istekleri', work_buy:'Remi Work', work_help:'WhatsApp gibi: sana yazanlara yapay zekâ cevap verir, sen istediğin an araya girersin.', work_request:'Work isteği gönder', work_requested:'İsteğin gönderildi', work_open:'Work açık', work_need_max:'Max ve üstü planlarda istenebilir', work_empty:'Henüz kimse yazmadı. Linkini paylaş!', work_pick:'Soldan bir sohbet seç.', you:'Sen', no_requests_w:'Bekleyen Work isteği yok.', refresh:'Yenile', download:'İndir', no_files:'Henüz dosya yok. Remi dosya oluşturunca burada görünür.',
+    language:'Dil', language_help:'Arayüz ve cevap dili.', plans:'Planlar', plans_help:'Planlar parayla değil Küp ile alınır ve 30 gün sürer. Günlük haklar her gece yarısı yenilenir.', kup:'Küp', buy:'Al', need_kup:'Küp yetmiyor', days_left:'gün kaldı', earn_title:'Küp nasıl kazanılır?', earn_welcome:'Hesap açınca', earn_daily:'Her gün ilk mesajında', earn_message:'Her mesaj (günde en fazla 20)', earn_teach:'Onaylanan her “Düzelt ve öğret”', earn_feedback:'Yanıtlara 👍/👎 (günde en fazla 4)', earn_buy:'1000 Küp ve üstü her alışverişte geri', earn_invite:'Davet ettiğin arkadaş kayıt olunca (ikinize de Agent)', earn_note:'Küp parayla satın alınamaz, devredilemez ve nakde çevrilemez.', bought:'Plan alındı!', buy_confirm:'Küp ile 30 günlük alınsın mı? Başka bir planın varsa onun yerine geçer.', kup_admin:'Küp yönetimi', grant:'Küp ver', grant_user:'Kullanıcı adı', grant_amount:'Miktar', pack_locked:'Paket gerekir', files:'Proje dosyaları', session:'5 saatlik oturum', weekly:'Haftalık', resets_in:'sonra yenilenir', resets_at:'yenilenir', refill:'Token yenile', refill_help:'5 saatlik limitini hemen sıfırlar (haftalık limit aynı kalır).', refilled:'Oturum yenilendi!', work_share:'Bu linki paylaş; yazanlara yapay zekâ senin talimatlarınla cevap verir.', copy:'Kopyala', copied:'Kopyalandı', work_auto:'Yapay zekâ cevaplasın', work_write:'Mesaj yaz…', work_settings:'Work ayarları', work_title:'Görünen ad', save:'Kaydet', work_requests:'Work istekleri', work_buy:'Remi Work', work_help:'WhatsApp gibi: sana yazanlara yapay zekâ cevap verir, sen istediğin an araya girersin.', work_request:'Work isteği gönder', work_requested:'İsteğin gönderildi', work_open:'Work açık', work_need_max:'Pro ve üstü planlarda istenebilir', work_empty:'Henüz kimse yazmadı. Linkini paylaş!', work_pick:'Soldan bir sohbet seç.', you:'Sen', no_requests_w:'Bekleyen Work isteği yok.', refresh:'Yenile', download:'İndir', no_files:'Henüz dosya yok. Remi dosya oluşturunca burada görünür.',
     members:'Plan sahipleri', hibernating_banner:'Sunucu uyku modunda. Sohbete devam etmek için sohbet penceresine bir şey yaz.', hibernating:'uyku modunda',
     ready:'hazır', selected:'seçildi', not_installed:'kurulu değil', unreachable:'Sunucuya ulaşılamıyor', ask:'Remi’ye bir şey sor…', ask_code:'Ne geliştirmek istiyorsun?',
     commands:'Komutlar', commands_help:'Bir modeli tek başına kullanmak için mesajın başına komut yaz:', unlimited:'Sınırsız (token bitene kadar)', per_day:'/ gün',
-    storage:'depolama', tokens:'token', messages_l:'mesaj', photos:'fotoğraf', wait_yes:'Yoğunlukta sıra beklenir', wait_no:'Bekleme yok', code_yes:'Remi Code var', code_no:'Code yok',
+    storage:'depolama', tokens:'token', messages_l:'mesaj', photos:'fotoğraf', wait_yes:'Yoğunlukta sıra beklenir', wait_no:'Bekleme yok', code_yes:'Remi Code var', code_no:'Code yok', agents_title:'Ajanlar', agents_tag:'AJAN', agents_none:'Ajan yok', agent_work:'Work ajanı: linkinden senin yerine cevaplar', agent_code:'Code ajanı: kod yazar, VM’de çalıştırır', agent_research:'Araştırma ajanı: derin web araştırması yapar', agent_team:'Ajan ekibi: birden çok YZ aynı soruda birlikte çalışır',
     current_plan:'Mevcut planın', request:'İstek gönder', requested:'İstek gönderildi · geri çek', need_account:'Plan için hesap aç', accept:'Kabul', reject:'Reddet',
     no_requests:'Bekleyen istek yok.', no_members:'Henüz plan sahibi yok.', request_sent:'İsteğin gönderildi. Onaylanınca planın değişir.', ultrapack_locked:'Ultrapack',
     consulted:'model karşılaştırıldı', chose:'seçilen', welcome_eyebrow:'BİRLİKTE BİR ADIM İLERİ', welcome_title:'Aklında ne var?', welcome_sub:'Bir soruyla başla. Bir fikri geliştir. Yeni bir şey keşfet.',
@@ -30,11 +30,11 @@ const T = {
     q_reliable:'Reliable (review pass)', q_ultrareliable:'Ultra Reliable', multitask:'AI multitask',
     multitask_help:'How many models should Remi 2.0 ask? Answers are compared and the best one wins. More models = slower.', old_models:'Old models', old_models_help:'Also list older models one by one in the model picker: Remi 1.0, Apex 5.5, Remi 3.0 and more.', past_chats:'Read past chats', past_chats_help:'Before answering, looks at related parts of your other chats so it remembers what you talked about.', surprises:'Surprises', surprises_help:'Hidden games and effects: /snake, double-click bit wave, screensaver… When off, none of them run.', m_auto:'Automatic',
     m_cok_az:'Very few (1 AI)', m_az:'Few (2 AI)', m_orta:'Medium (3 AI)', m_fazla:'Many (4 AI)', m_cok_fazla:'Very many (5 AI)', m_ultraai:'UltraAI (6 AI)', m_hepsi:'All',
-    language:'Language', language_help:'Interface and reply language.', plans:'Plans', plans_help:'Plans are bought with Küp, not money, and last 30 days. Daily limits reset every midnight.', kup:'Küp', buy:'Buy', need_kup:'Not enough Küp', days_left:'days left', earn_title:'How to earn Küp', earn_welcome:'When you sign up', earn_daily:'Your first message each day', earn_message:'Each message (max 20 a day)', earn_teach:'Each approved “Correct and teach”', earn_feedback:'Rating a reply 👍/👎 (max 4 a day)', earn_buy:'Back on every purchase of 1000 Küp or more', earn_invite:'When a friend you invite signs up (Max+ for both)', earn_note:'Küp cannot be bought with money, transferred or cashed out.', bought:'Plan bought!', buy_confirm:'Buy for 30 days with Küp? It replaces any other plan you have.', kup_admin:'Küp management', grant:'Give Küp', grant_user:'Username', grant_amount:'Amount', pack_locked:'Pack required', files:'Project files', session:'5-hour session', weekly:'Weekly', resets_in:'until reset', resets_at:'resets', refill:'Refill tokens', refill_help:'Resets your 5-hour limit right away (weekly limit stays).', refilled:'Session refilled!', work_share:'Share this link; the AI answers with your instructions.', copy:'Copy', copied:'Copied', work_auto:'AI replies', work_write:'Write a message…', work_settings:'Work settings', work_title:'Display name', save:'Save', work_requests:'Work requests', work_buy:'Remi Work', work_help:'Like WhatsApp: the AI answers people who message you, and you can step in any time.', work_request:'Request Work', work_requested:'Request sent', work_open:'Work is on', work_need_max:'Available to request on Max and above', work_empty:'Nobody has written yet. Share your link!', work_pick:'Pick a chat on the left.', you:'You', no_requests_w:'No pending Work requests.', refresh:'Refresh', download:'Download', no_files:'No files yet. Files Remi creates appear here.',
+    language:'Language', language_help:'Interface and reply language.', plans:'Plans', plans_help:'Plans are bought with Küp, not money, and last 30 days. Daily limits reset every midnight.', kup:'Küp', buy:'Buy', need_kup:'Not enough Küp', days_left:'days left', earn_title:'How to earn Küp', earn_welcome:'When you sign up', earn_daily:'Your first message each day', earn_message:'Each message (max 20 a day)', earn_teach:'Each approved “Correct and teach”', earn_feedback:'Rating a reply 👍/👎 (max 4 a day)', earn_buy:'Back on every purchase of 1000 Küp or more', earn_invite:'When a friend you invite signs up (Agent for both)', earn_note:'Küp cannot be bought with money, transferred or cashed out.', bought:'Plan bought!', buy_confirm:'Buy for 30 days with Küp? It replaces any other plan you have.', kup_admin:'Küp management', grant:'Give Küp', grant_user:'Username', grant_amount:'Amount', pack_locked:'Pack required', files:'Project files', session:'5-hour session', weekly:'Weekly', resets_in:'until reset', resets_at:'resets', refill:'Refill tokens', refill_help:'Resets your 5-hour limit right away (weekly limit stays).', refilled:'Session refilled!', work_share:'Share this link; the AI answers with your instructions.', copy:'Copy', copied:'Copied', work_auto:'AI replies', work_write:'Write a message…', work_settings:'Work settings', work_title:'Display name', save:'Save', work_requests:'Work requests', work_buy:'Remi Work', work_help:'Like WhatsApp: the AI answers people who message you, and you can step in any time.', work_request:'Request Work', work_requested:'Request sent', work_open:'Work is on', work_need_max:'Available to request on Pro and above', work_empty:'Nobody has written yet. Share your link!', work_pick:'Pick a chat on the left.', you:'You', no_requests_w:'No pending Work requests.', refresh:'Refresh', download:'Download', no_files:'No files yet. Files Remi creates appear here.',
     members:'Plan holders', hibernating_banner:'Server is hibernating. To continue chatting, write something in the chat window.', hibernating:'hibernating',
     ready:'ready', selected:'selected', not_installed:'not installed', unreachable:'Server unreachable', ask:'Ask Remi anything…', ask_code:'What do you want to build?',
     commands:'Commands', commands_help:'To use a single model, start your message with a command:', unlimited:'Unlimited (until tokens run out)', per_day:'/ day',
-    storage:'storage', tokens:'tokens', messages_l:'messages', photos:'photos', wait_yes:'Waits in queue when busy', wait_no:'No waiting', code_yes:'Remi Code included', code_no:'No Code',
+    storage:'storage', tokens:'tokens', messages_l:'messages', photos:'photos', wait_yes:'Waits in queue when busy', wait_no:'No waiting', code_yes:'Remi Code included', code_no:'No Code', agents_title:'Agents', agents_tag:'AGENTS', agents_none:'No agents', agent_work:'Work agent: answers for you from your link', agent_code:'Code agent: writes code and runs it in a VM', agent_research:'Research agent: does deep web research', agent_team:'Agent team: several AIs work on one question together',
     current_plan:'Your current plan', request:'Send request', requested:'Request sent · withdraw', need_account:'Create an account first', accept:'Accept', reject:'Reject',
     no_requests:'No pending requests.', no_members:'No plan holders yet.', request_sent:'Request sent. Your plan changes once it is approved.', ultrapack_locked:'Ultrapack',
     consulted:'models compared', chose:'chosen', welcome_eyebrow:'ONE STEP FURTHER, TOGETHER', welcome_title:'What’s on your mind?', welcome_sub:'Start with a question. Grow an idea. Discover something new.',
@@ -197,8 +197,26 @@ function dosyaFarki(ham) {
   }
   return kutu;
 }
+// Plan adları sunucudan (store.TIERS) gelir; görünen adlar burada. Anahtarlar (free, maxplus...) değişmez, veritabanı onları tutuyor.
+const PLAN_ADI = {free:'Free', plus:'Plus', max:'Pro', maxplus:'Agent', super:'Agent Pro', ultra:'Studio', ultramax:'Studio Max', hyper:'Hyper'};
+const PAKET_ADI = {free:'Free', plus:'Plus', max:'Pro', maxplus:'Agent', ultra:'Agent Pro', hyper:'Hyper'};
+function planAdlariniYenile() {
+  for (const [id, plan] of Object.entries(siteStatus.tiers || {})) plan.name = PLAN_ADI[id] || plan.name;
+  for (const [id, pack] of Object.entries(siteStatus.packs || {})) pack.name = PAKET_ADI[id] || pack.name;
+  if (account?.plan) account.plan.name = PLAN_ADI[account.tier] || account.plan.name;
+}
+// Ajanlar sunucunun zaten uyguladığı kilitlerden çıkar: Work (work_min_tiers), Code (plan.code), paket seviyeleri.
+function planAjanlari(id, plan) {
+  const pack = (siteStatus.packs || {})[plan.pack] || {}, list = [];
+  if ((siteStatus.work_min_tiers || []).includes(id)) list.push('agent_work');
+  if (plan.code) list.push('agent_code');
+  if (['deepsearch', 'supersearch'].includes(pack.search_effort)) list.push('agent_research');
+  if (['ultraai', 'hepsi'].includes(pack.multitask)) list.push('agent_team');
+  return list;
+}
 async function refreshAccount() {
   account = await api('/me');
+  planAdlariniYenile();
   const guest = account.role === 'guest';
   $('#memoryButton').hidden = guest;
   $('#memoryUsage').textContent = formatBytes(account.memory_bytes) + ' / ' + formatBytes(account.memory_limit);
@@ -256,6 +274,7 @@ $('#conversationSearch')?.addEventListener('input', () => { filterConversations(
 async function refreshSite() {
   try {
     siteStatus = await api('/status');
+    planAdlariniYenile();
     $('#searchControl').hidden = !siteStatus.search_enabled || siteStatus.search_max_effort === 'off';
     if (siteStatus.admin_url) $('#adminLink').href = siteStatus.admin_url;
     $('#accessBadge').textContent = siteStatus.access_mode === 'beta' ? 'BETA · ERKEN ERİŞİM' : 'HERKESE AÇIK';
@@ -556,18 +575,22 @@ $('#prompt').addEventListener('keydown', event => {      // komut listesi açık
   else if (event.key === 'Enter' && !event.shiftKey && /^\/[\p{L}\d.-]*$/u.test($('#prompt').value)) { const ilk = hint.querySelector('button'); if (ilk) { event.preventDefault(); event.stopImmediatePropagation(); ilk.click(); } }
 }, true);
 async function renderPlans() {
-  const tiers = siteStatus.tiers || {}, packs = siteStatus.packs || {}, cards = $('#planCards'); cards.replaceChildren();
+  const tiers = siteStatus.tiers || {}, cards = $('#planCards'); cards.replaceChildren();
   const guest = account?.role === 'guest', balance = account?.kup ?? 0;
   $('#kupBalance').textContent = guest ? '' : `${balance.toLocaleString(lang)} ${t('kup')}`;
   for (const [id, plan] of Object.entries(tiers)) {
     const card = node('div', 'plan-card' + (account?.tier === id ? ' current' : '') + (id === 'hyper' ? ' hyper' : '')), list = node('ul');
+    const ajanlar = planAjanlari(id, plan);
     card.append(node('h3', '', plan.name));
-    if (plan.pack !== 'free') card.append(node('span', 'tag', (packs[plan.pack]?.name || '').toUpperCase()));
+    if (ajanlar.length) card.append(node('span', 'tag', `${ajanlar.length} ${t('agents_tag')}`));
     card.append(node('div', 'price', plan.price ? `${plan.price.toLocaleString(lang)} ${t('kup')} / 30 gün` : '—'));
     for (const line of [`${formatBytes(plan.storage)} ${t('storage')}`, `${plan.tokens.toLocaleString(lang)} ${t('tokens')} ${t('per_day')}`,
       plan.messages ? `${plan.messages} ${t('messages_l')} ${t('per_day')}` : t('unlimited'), `${plan.photos} ${t('photos')} ${t('per_day')}`,
-      t(plan.wait ? 'wait_yes' : 'wait_no'), t(plan.code ? 'code_yes' : 'code_no')]) list.append(node('li', '', line));
-    card.append(list);
+      t(plan.wait ? 'wait_yes' : 'wait_no')]) list.append(node('li', '', line));
+    const ajanListe = node('ul', 'agents');
+    for (const ajan of ajanlar) ajanListe.append(node('li', '', t(ajan)));
+    if (!ajanlar.length) ajanListe.append(node('li', 'muted', t('agents_none')));
+    card.append(list, node('b', 'agents-title', t('agents_title')), ajanListe);
     const button = node('button', 'secondary');
     if (account?.tier === id) {
       const left = account.tier_until ? Math.max(0, Math.ceil((account.tier_until * 1000 - Date.now()) / 864e5)) : null;

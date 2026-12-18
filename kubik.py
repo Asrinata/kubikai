@@ -8,7 +8,7 @@
     print(sohbet.sor("Python'da liste nasıl sıralanır?"))
     print(sohbet.sor("Tersten?"))
 
-Anahtar: Kübik > Profil > API platformu (Max+ ve üstü). Belgeler: https://asrinata.github.io/kubikai/docs.html#api
+Anahtar: Kübik > Profil > API platformu (Agent ve üstü). Belgeler: https://asrinata.github.io/kubikai/docs.html#api
 """
 import json
 import time

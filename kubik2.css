@@ -159,3 +159,5 @@ body.code-theme #stars{opacity:1}
 .auth-download:hover{text-decoration:none}
 .sha{font-size:10px;text-align:center;overflow-wrap:anywhere;margin:0 0 8px}.sha code{font-size:9px}
 .terms-check{font-weight:400;font-size:12px;line-height:1.5;margin:6px 0 4px!important}.terms-check input{margin-top:2px}
+.plan-card .agents-title{font-size:12px;letter-spacing:.5px;margin-top:4px}
+.plan-card ul.agents{margin-top:-4px}

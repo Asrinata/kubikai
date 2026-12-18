@@ -11,8 +11,8 @@
 <article><h3>Model</h3><p>Varsayılan model Qwen3.5 9B (Apache 2.0 lisanslı açık model, bu sunucuda çalışır). Model seçiciden kendi eğittiğimiz modellere ya da Kübik 2.0’a (birkaç açık modele sorup en iyi cevabı seçer) geçebilirsin.</p></article>
 <article><h3>Slaytlar</h3><p>Soldaki menüden Slaytlar’ı seç ve konunu yaz. Kübik sunumu slayt destesi olarak hazırlar: slaytlar arasında gez, tam ekran sun, PDF olarak kaydet. Dört tema var: Sade Beyaz, Gece, Pastel, Kağıt.</p></article>
 <article><h3>3D Make</h3><p>3D yazıcıda basılacak bir şey tarif et; Kübik milimetre ölçülü bir model çıkarır. Modeli fareyle döndürüp incele, <b>STL indir</b> ile dilimleyiciye aktar. Görünüm three.js (MIT) ile tarayıcında çizilir.</p></article>
-<article><h3>Code</h3><p>Max+ ve üstü planlarda. Kübik dosyaları yazar, sana ayrılan sanal makinede çalıştırır, hataları düzeltir. Dosyaları sağdaki listeden indirir, sitelerin canlı önizlemesini görürsün.</p></article>
-<article><h3>Work</h3><p>Sana özel bir link. O linkten yazanlara yapay zekâ senin talimatlarınla cevap verir; istediğin an araya girersin. Max ve üstü planlarda istenir.</p></article>
+<article><h3>Code</h3><p>Agent ve üstü planlarda. Kübik dosyaları yazar, sana ayrılan sanal makinede çalıştırır, hataları düzeltir. Dosyaları sağdaki listeden indirir, sitelerin canlı önizlemesini görürsün.</p></article>
+<article><h3>Work</h3><p>Sana özel bir link. O linkten yazanlara yapay zekâ senin talimatlarınla cevap verir; istediğin an araya girersin. Pro ve üstü planlarda istenir.</p></article>
 <article><h3>Ayarlar</h3><p>Düşünme (Hızlı → Ultra Think), verimlilik (Verimli → Ultra Reliable), multitask (kaç modele sorulsun), web araması derinliği ve dil. Planının paketi hangi seviyelerin açık olduğunu belirler.</p></article>
 <article><h3>Düzelt ve öğret</h3><p>Yanlış bir cevabı düzeltip gönder; yönetici onaylarsa Kübik’in sonraki eğitimine girer ve sana Küp kazandırır.</p></article>
 <article><h3>Profil ve başarımlar</h3><p>Profilinde başarımların, maskot kostümün, arkadaş davet linkin, e-posta doğrulaman ve API platformu var.</p></article>
@@ -29,7 +29,7 @@
 <h3>Küp nasıl kazanılır?</h3><ul class="earn">
 <li><b>2000</b> hesap açınca</li><li><b>100</b> her gün ilk mesajında</li><li><b>10</b> her mesajda (günde en fazla 200)</li>
 <li><b>25</b> bir yanıta 👍/👎 verince (günde en fazla 100)</li><li><b>50</b> onaylanan her “Düzelt ve öğret”</li>
-<li><b>200</b> 1000 Küp ve üstü her alışverişte geri</li><li><b>500 + Max+</b> davet ettiğin arkadaş kayıt olunca (ikinize de, en fazla 3 kez)</li></ul>
+<li><b>200</b> 1000 Küp ve üstü her alışverişte geri</li><li><b>500 + Agent</b> davet ettiğin arkadaş kayıt olunca (ikinize de, en fazla 3 kez)</li></ul>
 <p class="fine">Küp parayla satın alınamaz, satılamaz, başkasına devredilemez ve nakde çevrilemez; parasal değeri yoktur.</p></section>
 
 <section id="kurallar"><h2>Kurallar ve ban sebepleri</h2>
@@ -47,7 +47,7 @@
 <p class="fine">Haber, eğitim, korunma ya da merak sorusu sormak ihlal değildir. Hata olduğunu düşünüyorsan <a href="mailto:kubik.iletisim@gmail.com">kubik.iletisim@gmail.com</a> adresine yaz.</p></section>
 
 <section id="api"><h2>API</h2>
-<p>API platformu <b>Max+ ve üstü</b> planlarda. <a href="gelistirici.html">API Platformu</a> sayfasından (Kübik’te <b>Profil → API platformu</b>) anahtar oluştur (en fazla 5 anahtar, anahtar başına saatte 60 istek). Anahtar yalnız bir kez gösterilir; kimseyle paylaşma. Kullanım grafiğini ve canlı test istasyonunu aynı sayfada bulursun.</p>
+<p>API platformu <b>Agent ve üstü</b> planlarda. <a href="gelistirici.html">API Platformu</a> sayfasından (Kübik’te <b>Profil → API platformu</b>) anahtar oluştur (en fazla 5 anahtar, anahtar başına saatte 60 istek). Anahtar yalnız bir kez gösterilir; kimseyle paylaşma. Kullanım grafiğini ve canlı test istasyonunu aynı sayfada bulursun.</p>
 <p>Kübik bir Raspberry Pi’de çalıştığı için cevap birkaç saniye ile birkaç dakika sürebilir. Bu yüzden API eşzamansızdır: önce iş açarsın, sonra sonucunu sorarsın.</p>
 <h3>Uç noktalar</h3>
 <div class="table-wrap"><table class="data-table"><tr><th>İstek</th><th>Ne yapar</th></tr>
@@ -87,7 +87,7 @@ console.log(result.text);</code></pre>
 <details><summary>Kübik ücretli mi?</summary><p>Hayır. Planlar parayla değil Küp ile alınır; Küp de Kübik’i kullandıkça kazanılır.</p></details>
 <details><summary>Cevaplar neden bazen yavaş?</summary><p>Kübik bir Raspberry Pi’de çalışıyor. Bir süre kimse yazmazsa model uyku moduna geçer; ilk mesaj onu uyandırır ve birkaç dakika sürebilir. Sonraki cevaplar daha hızlıdır.</p></details>
 <details><summary>Mesajlarım bir yapay zekâ şirketine gidiyor mu?</summary><p>Hayır. Cevaplar Kübik’in kendi sunucusundaki açık modellerle üretilir. Ayrıntılar Gizlilik ve koşullar penceresinde.</p></details>
-<details><summary>Code neden açılmıyor?</summary><p>Code Max+ ve üstü planlarda var. Planım’dan Küp ile alabilirsin.</p></details>
+<details><summary>Code neden açılmıyor?</summary><p>Code Agent ve üstü planlarda var. Planım’dan Küp ile alabilirsin.</p></details>
 <details><summary>Arkadaş davetinden ödül alamadım.</summary><p>Arkadaşının senin davet linkinle kayıt olması gerekir. Bir kişi en fazla 3 kez ödül alır; daha yüksek bir planın varsa o düşmez, yalnız Küp eklenir.</p></details>
 <details><summary>Limitim doldu, ne yapabilirim?</summary><p>5 saatlik limit ilk mesajından 5 saat sonra, haftalık limit pazartesi 00:00’da yenilenir. Beklemek istemezsen “Token yenile” (1000 Küp) ya da daha yüksek bir plan.</p></details>
 <details><summary>Hesabım neden askıya alındı?</summary><p>Giriş ekranında sebebi ve süresi yazar. Ban sebepleri yukarıda. Hata olduğunu düşünüyorsan kubik.iletisim@gmail.com’a yaz.</p></details>

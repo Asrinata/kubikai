@@ -13,7 +13,7 @@
     {id: 'quality', ad: () => document.querySelector('[data-i18n=quality]')?.textContent || 'Verimlilik'},
     {id: 'multitask', ad: () => 'Multitask', kisalt: t => t.replace(/^.*\((\d+)\s*(?:YZ|AI)\).*$/i, '$1 agent')},   // 'Az (2 YZ)' -> '2 agent'
   ];
-  const kisa = t => t.replace(/\s*[·—-]?\s*🔒.*$/u, '').replace(/\s*\(.*?\)\s*/g, '').trim();   // 'Derin · 🔒 Max+ Pack' -> 'Derin'
+  const kisa = t => t.replace(/\s*[·—-]?\s*🔒.*$/u, '').replace(/\s*\(.*?\)\s*/g, '').trim();   // 'Derin · 🔒 Agent' -> 'Derin'
   let acik = null;
 
   function kur() {

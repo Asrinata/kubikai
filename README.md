@@ -65,7 +65,7 @@ notlar, çeviri modu ve Remi sohbet geçmişi buradan yönetilir.
 
 ## API
 
-Max+ ve üstü planlarda Profil → API platformu'ndan anahtar alınır. Tek dosyalık Python kütüphanesi:
+Agent ve üstü planlarda Profil → API platformu'ndan anahtar alınır. Tek dosyalık Python kütüphanesi:
 [`kubik.py`](kubik.py) · Ayrıntılar: [docs.html#api](https://asrinata.github.io/kubikai/docs.html#api)
 
 ```python
