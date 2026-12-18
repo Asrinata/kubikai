@@ -245,3 +245,37 @@ html.tavi:is(#t,html):is(#v,html) .conversation-snippet{display:block;margin-top
 }
 /* Code modu: Klik'ten kalan koyu hale (inset:-60px) beyaz temada görünmüyor ama sohbet alanında yatay kaydırma çubuğu açıyordu */
 html.tavi:is(#t,html):is(#v,html) body.code-theme .welcome::before{content:none!important}
+/* ---------------------------------------------------------------- cila: gönder, anahtarlar, hesap satırı */
+/* gönder: klik3 40x36 verip %50 köşe veriyordu, düğme yumurta gibi basık çıkıyordu; telefonda 64px hap */
+html.tavi:is(#t,html):is(#v,html) .composer-controls .send-button{width:36px!important;height:36px!important;flex:0 0 36px;border-radius:50%!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.12)!important;transition:transform .16s,background-color .16s,box-shadow .16s}
+html.tavi:is(#t,html):is(#v,html) .composer-controls .send-button:hover{background:#000!important;transform:scale(1.06);box-shadow:0 4px 12px rgba(0,0,0,.2)!important}
+html.tavi:is(#t,html):is(#v,html) .composer-controls .send-button:active{transform:scale(.94)}
+html.tavi:is(#t,html):is(#v,html) .send-button::before{width:17px;height:17px}
+/* boş yazı kutusunda gönder soluk durur, yazınca koyulaşır (tıklanabilir kalır) */
+html.tavi:is(#t,html):is(#v,html) .composer:has(#prompt:placeholder-shown):not(:has(#attachmentStatus:not(:empty))) .send-button{background:#e4e4e8!important;color:#8a8a92!important;box-shadow:none!important}
+html.tavi:is(#t,html):is(#v,html) .attach-file{display:grid!important;place-items:center;padding:0!important}
+/* anahtarlar: Klik'in koyu tema renkleri beyazda ters görünüyordu (açık = beyaz zemin, siyah top) */
+html.tavi:is(#t,html):is(#v,html) input[type=checkbox]{background:#e4e4e8!important;border:0!important;transition:background-color .18s}
+html.tavi:is(#t,html):is(#v,html) input[type=checkbox]::after{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .18s}
+html.tavi:is(#t,html):is(#v,html) input[type=checkbox]:checked{background:#141416!important}
+html.tavi:is(#t,html):is(#v,html) input[type=checkbox]:checked::after{background:#fff}
+/* hesap satırı üstünde Klik'ten kalan siyah çizgi */
+html.tavi:is(#t,html):is(#v,html) .account-row{border-top-color:var(--line)!important}
+@media (max-width:760px){
+  html.tavi:is(#t,html):is(#v,html) .composer-controls .send-button{width:40px!important;height:40px!important;flex-basis:40px;margin:0 auto}
+}
+@media (max-width:760px){
+  /* + düğmesi telefonda 40x46 basık hap oluyordu */
+  html.tavi:is(#t,html):is(#v,html) .composer-controls .attach-file{width:40px!important;height:40px!important;border-radius:50%!important;align-self:center}
+  /* kayan çip satırı sağ kenarda yazı ortasından kesiliyordu: yumuşak solma */
+  html.tavi:is(#t,html):is(#v,html) .ayar-cipler{-webkit-mask:linear-gradient(90deg,#000 82%,transparent);mask:linear-gradient(90deg,#000 82%,transparent)}
+}
+/* bağlantı yok bandı: tam genişlik beyaz şerit + Klik'in 60px siyah gölgesi, giriş ekranında "Oturum açmadan devam et"i örtüp tıklanmaz yapıyordu */
+html.tavi:is(#t,html):is(#v,html) .notice.cevrimdisi{top:12px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);
+  padding:8px 14px;border-radius:999px;background:#141416!important;color:#fff!important;border:0!important;box-shadow:0 6px 20px rgba(0,0,0,.16)!important;font-size:12.5px}
+@media (max-width:760px){
+  html.tavi:is(#t,html):is(#v,html) .notice.cevrimdisi{top:64px;text-align:center}
+  /* giriş ekranında üstte marka ve devam düğmesi var: bant alta */
+  html.tavi:is(#t,html):is(#v,html) body:has(#auth:not([hidden])) .notice.cevrimdisi{top:auto;bottom:16px}
+}
