@@ -5,7 +5,8 @@ html.tavi:is(#t,html):is(#v,html){--paper:#fff;--side:#f7f7f8;--card:#fff;--ink:
   color-scheme:light;background:#fff;color:var(--ink)}
 html.tavi:is(#t,html):is(#v,html) body{background:#fff;color:var(--ink);font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
 html.tavi:is(#t,html):is(#v,html) .workspace,html.tavi:is(#t,html):is(#v,html) .main,html.tavi:is(#t,html):is(#v,html) .chat-panel,html.tavi:is(#t,html):is(#v,html) .chat-and-code,html.tavi:is(#t,html):is(#v,html) .messages{background:#fff!important;color:var(--ink)}
-html.tavi:is(#t,html):is(#v,html) :where(button,input,select,textarea){color:inherit}
+/* tv-* düğmeleri hariç: bu kuralın iki id gücü .tv-dugme.koyu{color:#fff}'i eziyor, PDF / STL indir yazısı siyah üstüne siyah kalıyordu */
+html.tavi:is(#t,html):is(#v,html) :where(button:not([class*="tv-"]),input,select,textarea){color:inherit}
 
 /* ---------------------------------------------------------------- giriş ekranı */
 html.tavi:is(#t,html):is(#v,html) .auth-screen{background:#fff!important}
@@ -123,10 +124,11 @@ html.tavi:is(#t,html):is(#v,html) .job-status{color:var(--muted)!important}
 
 /* ---------------------------------------------------------------- slayt destesi */
 .tv-deste,.tv-model{margin:10px 0 6px;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden;box-shadow:var(--tv-golge);max-width:760px}
-.tv-sahne{aspect-ratio:16/9;position:relative;outline:none;background:#fafafa}
+.tv-sahne{aspect-ratio:16/9;position:relative;outline:none;background:#fafafa;container-type:inline-size}
 .tv-sahne:fullscreen{background:#000;display:grid;place-items:center}
 .tv-sahne:fullscreen .tv-slayt{width:min(100vw,177.78vh);height:min(56.25vw,100vh);font-size:min(2.2vw,3.9vh)}
-.tv-slayt{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:6% 8%;font-size:clamp(9px,1.45vw,15px);overflow:hidden}
+.tv-slayt{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:6% 8%;font-size:clamp(9px,1.45vw,15px);font-size:2.2cqi;overflow:hidden}
+/* yazı boyu slaydın kendi genişliğine göre (tam ekranla aynı oran): telefonda 9px alt sınırı maddeleri, küçük resimlerde 4px kapak başlığını kesiyordu */
 .tv-sahne:fullscreen .tv-slayt{position:relative}
 .tv-slayt h2{margin:0 0 .7em;font:700 2.3em/1.1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.035em}
 .tv-slayt ul{margin:0;padding-left:1.2em;display:grid;gap:.55em}
@@ -150,8 +152,8 @@ html.tavi:is(#t,html):is(#v,html) .job-status{color:var(--muted)!important}
 .tv-dugme.koyu{background:#141416;border-color:#141416;color:#fff}
 .tv-dugme.koyu:hover{background:#000}
 .tv-serit{display:flex;gap:8px;overflow-x:auto;padding:0 12px 12px;scrollbar-width:thin}
-.tv-kucuk{flex:none;width:120px;aspect-ratio:16/9;position:relative;border:2px solid transparent;border-radius:8px;overflow:hidden;padding:0;background:none;cursor:pointer}
-.tv-kucuk .tv-slayt{font-size:4px}
+.tv-kucuk{flex:none;width:120px;aspect-ratio:16/9;position:relative;border:2px solid transparent;border-radius:8px;overflow:hidden;padding:0;background:none;cursor:pointer;container-type:inline-size}
+.tv-kucuk .tv-slayt{font-size:4px;font-size:2.2cqi}
 .tv-kucuk.secili{border-color:#2f6bff}
 
 /* ---------------------------------------------------------------- 3D */
@@ -175,6 +177,7 @@ html.tavi:is(#t,html):is(#v,html) .job-status{color:var(--muted)!important}
   html.tavi:is(#t,html):is(#v,html) body.tv-bos .messages{padding-top:4vh!important}
   .tv-3d{height:300px}
   .tv-alt{flex-wrap:wrap}
+  .tv-alt .tv-bilgi{order:-1;flex:1 0 100%}   /* başlık kendi satırında, düğmeler altta tek sırada (önceden ‹ tek başına bir satırdaydı) */
   html.tavi:is(#t,html):is(#v,html) .sidebar{width:270px}
 }
 
@@ -216,3 +219,29 @@ html.tavi:is(#t,html):is(#v,html) #conversationList{min-height:180px}
 /* boş ana sayfa telefonda ekrana sığmayınca üst kısım (logo) kesiliyor ve yukarı kaydırılamıyordu */
 html.tavi:is(#t,html):is(#v,html) body.tv-bos .chat-panel{justify-content:safe center!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
 html.tavi:is(#t,html):is(#v,html) body.tv-bos .messages{flex-shrink:0!important}
+/* ---------------------------------------------------------------- sığdırma düzeltmeleri */
+/* kod bloğu: eski koyu temanın code{background:#0b0b0e} kuralı açık kutuda her satırı siyah şerit yapıyordu */
+html.tavi:is(#t,html):is(#v,html) .message pre code{background:transparent!important;color:inherit!important;padding:0}
+/* Kopyala: -18px üst boşluk düğmeyi kutunun alt kenarına bindiriyordu */
+html.tavi:is(#t,html):is(#v,html) .code-actions{margin:8px 0 16px;padding:0}
+/* kaydırma çubuğu: eski temanın siyah kalın çubuğu beyaz zeminde içeriğin üstüne biniyordu */
+html.tavi:is(#t,html):is(#v,html) ::-webkit-scrollbar-thumb{background:#d6d6db;border:2px solid transparent;background-clip:padding-box}
+/* sohbet başlıkları: flex içinde text-overflow çalışmaz, uzun başlıklar "…" olmadan kesiliyordu */
+html.tavi:is(#t,html):is(#v,html) .conversation-entry .conversation-open{display:block}
+html.tavi:is(#t,html):is(#v,html) .conversation-snippet{display:block;margin-top:2px}
+/* ayarlar (telefon): klik3'ün align-items:center'ı kısa satırları (Dil) ortaya kaydırıyordu */
+@media (max-width:700px){html.tavi:is(#t,html):is(#v,html) .setting-row{align-items:stretch}}
+@media (max-width:760px){
+  /* giriş: alt alta dizilince sol kenarda ince gri çizgi kalıyordu */
+  html.tavi:is(#t,html):is(#v,html) .auth-form-area{border-left:0!important}
+  /* Code açıkken yardım düğmesi right:350px ile ekranın soluna taşıp menü düğmesinin üstüne biniyordu */
+  html.tavi:is(#t,html):is(#v,html) body:has(#codePanel:not([hidden])) .support-button{right:12px!important}
+}
+/* tablet / dar masaüstü: sağ alttaki yardım düğmesi gönder düğmesinin üstüne biniyordu; telefondaki gibi üst çubuğa alınır */
+@media (min-width:761px) and (max-width:1200px){
+  html.tavi:is(#t,html):is(#v,html) .support-button{top:7px!important;bottom:auto!important;right:12px!important;width:38px!important;height:38px!important;border-radius:12px!important}
+  html.tavi:is(#t,html):is(#v,html) body:has(#codePanel:not([hidden])) .support-button{right:12px!important}
+  html.tavi:is(#t,html):is(#v,html) .topbar{padding-right:60px!important}
+}
+/* Code modu: Klik'ten kalan koyu hale (inset:-60px) beyaz temada görünmüyor ama sohbet alanında yatay kaydırma çubuğu açıyordu */
+html.tavi:is(#t,html):is(#v,html) body.code-theme .welcome::before{content:none!important}
