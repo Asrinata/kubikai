@@ -1,0 +1,49 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search);
+const W = +q.get('w') || 1600, Hh = +q.get('h') || 1000;
+const r = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+r.setPixelRatio(1); r.setSize(W, Hh); r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = +(q.get('exp') || 1.0); r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const sc = new THREE.Scene();
+sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const renk = q.get('renk') || '#141416';
+const M = {
+  govde: new THREE.MeshPhysicalMaterial({color: renk, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.9}),
+  yazi: new THREE.MeshPhysicalMaterial({color: '#a7a7ad', roughness: 0.35, metalness: 0.6, envMapIntensity: 1.2}),
+  nokta: new THREE.MeshPhysicalMaterial({color: '#ff3b2f', roughness: 0.3, clearcoat: 1, emissive: '#ff2a1a', emissiveIntensity: 0.25}),
+  cam: new THREE.MeshPhysicalMaterial({color: '#20252d', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.62, clearcoat: 1, envMapIntensity: 1.6}),
+};
+const g = new THREE.Group(); sc.add(g);
+const yukle = (ad, m) => new Promise(ok => new STLLoader().load((q.get('on')||'r_') + ad + '.stl', geo => {
+  const n = toCreasedNormals(geo, Math.PI / 7); const me = new THREE.Mesh(n, m);
+  me.castShadow = ad !== 'cam'; me.receiveShadow = true; g.add(me); ok();
+}));
+await Promise.all([['cerceve','govde'],['sag','govde'],['sol','govde'],['yazi','yazi'],['nokta','nokta']].map(([a,m]) => yukle(a, M[m])));
+const kutu = new THREE.Box3().setFromObject(g), mer = kutu.getCenter(new THREE.Vector3());
+g.position.sub(mer);
+const alt = kutu.min.y - mer.y;
+// yumuşak gölge zemini
+const zemin = new THREE.Mesh(new THREE.CircleGeometry(300, 96), new THREE.ShadowMaterial({opacity: +(q.get('golge') || 0.22)}));
+zemin.rotation.x = -Math.PI / 2; zemin.position.y = alt - 6; zemin.receiveShadow = true; sc.add(zemin);
+const isik = new THREE.DirectionalLight('#ffffff', 2.2); isik.position.set(-60, 260, -90); isik.castShadow = true;
+isik.shadow.mapSize.set(4096, 4096); isik.shadow.radius = 18; isik.shadow.blurSamples = 25;
+Object.assign(isik.shadow.camera, {left: -420, right: 420, top: 420, bottom: -420, near: 1, far: 800});
+sc.add(isik);
+const dolgu = new THREE.DirectionalLight('#dfe6ff', 0.7); dolgu.position.set(160, 60, -40); sc.add(dolgu);
+const kenar = new THREE.DirectionalLight('#ffffff', 1.4); kenar.position.set(-120, 80, 200); sc.add(kenar);
+const kam = new THREE.PerspectiveCamera(+(q.get('fov') || 26), W / Hh, 1, 3000);
+const [az, el, d] = (q.get('kam') || '-38,14,430').split(',').map(Number);
+const A = az * Math.PI / 180, E = el * Math.PI / 180;
+kam.position.set(Math.sin(A) * Math.cos(E) * d, Math.sin(E) * d, -Math.cos(A) * Math.cos(E) * d);
+const hedef = (q.get('hedef') || '0,0,0').split(',').map(Number);
+kam.lookAt(...hedef);
+r.render(sc, kam);
+window.HAZIR = r.domElement.toDataURL('image/png');
+</script></body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "remi-gorsel",
+  "version": "1.0.0",
+  "dependencies": {
+    "three": "^0.170.0",
+    "playwright": "^1.48.0"
+  },
+  "private": true
+}
