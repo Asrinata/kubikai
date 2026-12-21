@@ -88,7 +88,8 @@ import java.util.regex.Pattern;
  * Telefon -> gözlük: CAL:BASLA, CAL:BITTI, DUR, BIP:1-5, SES:0-100, MIK:0-4, DINLE, DINLEME, DURUM, BUL, KAPAN
  *
  * Kameralı gözlük (v2, gozluk/KAMERA_PLAN.md bölüm 5): 0005 karakteristiği varsa kamera vardır. Telefon FOTO[:QVGA|:SVGA] yazar,
- * gözlük FOTO+ bayt crc32 → 0005'ten parçalar → FOTO. (ya da FOTO! neden) gönderir. 0005 yoksa (eski gözlük) kamera özellikleri
+ * gözlük FOTO+ bayt crc32 → 0005'ten parçalar → FOTO. (ya da FOTO! neden) gönderir. Telefon FOTODOKUN:n ile "Fotoğraf çek"
+ * atanmış dokunuşu bildirir; o dokunuşta gözlük DOKUN:n yerine FOTO:DOKUN + FOTO+ gönderir. 0005 yoksa (eski gözlük) kamera özellikleri
  * gizlenir, "ne görüyorsun" gibi sözler eskisi gibi Remi'ye yazı olarak gider.
  */
 public class GozlukServis extends Service {
@@ -277,6 +278,7 @@ public class GozlukServis extends Service {
                 abone(kontrolKar); abone(sesUpKar); abone(fotoKar);
                 bagli = true; bagliZaman = System.currentTimeMillis(); bekleme = 3000;
                 yaz("SES:" + ayar().getInt("ses", 80)); yaz("MIK:" + mikDegeri()); yaz("UYKU:" + (ozAcik(77) ? 1 : 0)); yaz("DURUM");
+                fotoDokunGonder();
                 durum("Bağlı");
             });
         }
@@ -344,6 +346,7 @@ public class GozlukServis extends Service {
             durum("Dinliyor…");
         } else if (s.startsWith("KAYIT:BITTI")) {
             ByteArrayOutputStream k = kayit; kayit = null; kayitTelefondan = false;
+            if (s.endsWith("|FOTO")) return;                  // kayıt fotoğraf için kesildi: yarım sesi yazıya çevirme
             durum("Bağlı");
             if (k == null || k.size() < 16000 * 2 * 4 / 10) { yaz("BIP:3"); return; }   // 0.4 sn'den kısa
             byte[] b = k.toByteArray(); short[] pcm = new short[b.length / 2];
@@ -351,7 +354,8 @@ public class GozlukServis extends Service {
             yaziyaCevir(pcm);
         } else if (s.startsWith("FOTO+")) fotoBasladi(s);
         else if (s.equals("FOTO.")) ana.postDelayed(this::fotoBitti, 120);   // kuyrukta kalmış son parçalar önce işlensin
-        else if (s.startsWith("FOTO!")) fotoHatasi("Gözlük fotoğraf çekemedi (" + FotoBirlestirici.hataNedeni(s) + ").");
+        else if (s.startsWith("FOTO!")) fotoGozlukHatasi(FotoBirlestirici.hataNedeni(s));
+        else if (s.equals("FOTO:DOKUN")) fotoDokunustan();
         else if (s.startsWith("DOKUN:")) hareket(s.substring(6));
         else if (s.startsWith("PIL:")) {
             String[] p = s.substring(4).split("\\|");
@@ -820,7 +824,7 @@ public class GozlukServis extends Service {
 
     // ======================================================================== kamera (kameralı gözlük ya da deneme gözlüğünde telefon)
     /** Süren fotoğraf işi: istenen tür, kullanıcının sözü, gelen parçalar. */
-    private static final class FotoIs { String tur, soru; FotoBirlestirici b; boolean yenidenIstendi, at; long bas; }
+    private static final class FotoIs { String tur, soru; FotoBirlestirici b; boolean yenidenIstendi, at, dokunus; long bas; }
     private FotoIs fotoIs;
     private static final long FOTO_BASLIK_SURESI = 8000, FOTO_SESSIZLIK = 4000, FOTO_EN_UZUN = 45_000;
 
@@ -869,16 +873,33 @@ public class GozlukServis extends Service {
     }
     private void bekciKur(long ms) { ana.removeCallbacks(fotoBekci); ana.postDelayed(fotoBekci, ms); }
 
-    /** FOTO+ geldi. Telefon istemeden geldiyse gözlükte 2 dokunuşla başlatılmıştır: "ne görüyorsun" gibi davran. */
+    /** Gözlükte "Fotoğraf çek" atanmış dokunuş: FOTO:DOKUN, ardından gözlüğün kendi başlattığı FOTO+ gelir. Telefon FOTO yazmaz. */
+    private void fotoDokunustan() {
+        if (fotoIs != null) return;                       // zaten bir fotoğraf bekleniyor: gelen FOTO+ onundur
+        dokunustanFotoIs();
+        bekciKur(FOTO_BASLIK_SURESI);
+    }
+    private FotoIs dokunustanFotoIs() {
+        FotoIs f = new FotoIs(); f.tur = "gor"; f.soru = GorselSoru.baslik("gor"); f.bas = System.currentTimeMillis(); f.dokunus = true;
+        f.at = !acik(KAMERA, false) || !ozAcik(GorselSoru.ozellik("gor"));   // kamera kapalıysa parçalar alınır ama hiçbir yere gitmez
+        fotoIs = f;
+        if (!f.at) { sustur(false); durum("Fotoğraf çekiliyor…"); }
+        return f;
+    }
+    /** Gözlükte dokunuşla fotoğraf: kamera açık ve bir dokunuşa "Fotoğraf çek" atanmışsa o dokunuş sayısı, değilse 0. */
+    int fotoDokunSayisi() {
+        if (!acik(KAMERA, false) || !ozAcik(GorselSoru.ozellik("gor")) || !ozAcik(78)) return 0;   // 78 kapalı: varsayılan eylemler (foto yok)
+        for (int n = 1; n <= 3; n++) if ("foto".equals(ayar().getString("dokun" + n, ""))) return n;
+        return 0;
+    }
+    /** Her bağlanışta ve ilgili ayar değişince gözlüğe FOTODOKUN:n. Eski (kamerasız) gözlüğe gönderilmez. */
+    void fotoDokunGonder() { if (bagli && kameraVar && !sanal) yaz("FOTODOKUN:" + fotoDokunSayisi()); }
+
+    /** FOTO+ geldi. Telefon istemeden (FOTO:DOKUN da gelmeden) geldiyse dokunuşla başlamış sayılır: "ne görüyorsun". */
     private void fotoBasladi(String satir) {
         FotoBirlestirici b = FotoBirlestirici.baslik(satir);
         if (b == null) { if (fotoIs != null) fotoHatasi("Gözlükten gelen fotoğraf bilgisi okunamadı."); return; }
-        if (fotoIs == null) {
-            FotoIs f = new FotoIs(); f.tur = "gor"; f.soru = GorselSoru.baslik("gor"); f.bas = System.currentTimeMillis();
-            f.at = !acik(KAMERA, false) || !ozAcik(GorselSoru.ozellik("gor"));   // kamera kapalıysa parçalar alınır ama hiçbir yere gitmez
-            fotoIs = f;
-            if (!f.at) sustur(false);
-        }
+        if (fotoIs == null) dokunustanFotoIs();
         fotoIs.b = b;
         if (!fotoIs.at) durum("Fotoğraf geliyor…");
         bekciKur(FOTO_SESSIZLIK);
@@ -915,7 +936,7 @@ public class GozlukServis extends Service {
         FotoIs f = fotoIs;
         if (f == null) return;
         if (f.b != null) { fotoBitti(); return; }
-        if (!f.yenidenIstendi && bagli && System.currentTimeMillis() - f.bas < FOTO_EN_UZUN) {
+        if (!f.yenidenIstendi && !f.dokunus && bagli && System.currentTimeMillis() - f.bas < FOTO_EN_UZUN) {   // dokunuşta telefon FOTO yazmaz
             f.yenidenIstendi = true;
             yaz(FotoBirlestirici.istek(cozunurluk()));
             bekciKur(FOTO_BASLIK_SURESI);
@@ -923,6 +944,19 @@ public class GozlukServis extends Service {
         }
         fotoHatasi("Gözlük fotoğraf göndermedi. Kamera bağlantısını kontrol et.");
     };
+    /** FOTO! neden: geçici hatalarda (KAMERA, CEKIM, ZAMAN) bir kez yeniden iste; PIL, ABONE, BOYUT, BELLEK'te isteme. */
+    private void fotoGozlukHatasi(String neden) {
+        FotoIs f = fotoIs;
+        if (f == null) return;
+        if (!FotoBirlestirici.yenidenDenenmez(neden) && !f.yenidenIstendi && !f.at && bagli && System.currentTimeMillis() - f.bas < FOTO_EN_UZUN) {
+            f.yenidenIstendi = true; f.b = null;
+            durum("Fotoğraf yeniden isteniyor…");
+            yaz(FotoBirlestirici.istek(cozunurluk()));
+            bekciKur(FOTO_BASLIK_SURESI);
+            return;
+        }
+        fotoHatasi(FotoBirlestirici.hataCumlesi(neden));
+    }
     private void fotoHatasi(String metin) {
         boolean at = fotoIs != null && fotoIs.at;
         fotoSonu();
@@ -1278,6 +1312,7 @@ public class GozlukServis extends Service {
     void ozellikDegisti(int no) {
         if (no == 77) yaz("UYKU:" + (ozAcik(77) ? 1 : 0));
         else if (no == 79) yaz("MIK:" + mikDegeri());
+        else if (no == 78 || no == GorselSoru.ozellik("gor")) fotoDokunGonder();
         else if (no == 76 && ozAcik(76) && !bagli) baglan();
     }
     void sesAyarlaDisaridan(int v) { sesAyarla(v); }

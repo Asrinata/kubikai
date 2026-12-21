@@ -20,7 +20,7 @@ public class FotoBirlestiriciTest {
     /** MTU 247 → parça verisi en fazla 242 bayt. */
     private static final int VERI = 242;
 
-    private static byte[] ornek(int n, long tohum) { byte[] b = new byte[n]; new Random(tohum).nextBytes(b); b[0] = (byte) 0xFF; b[1] = (byte) 0xD8; return b; }
+    private static byte[] ornek(int n, long tohum) { byte[] b = new byte[n]; new Random(tohum).nextBytes(b); if (n >= 2) { b[0] = (byte) 0xFF; b[1] = (byte) 0xD8; } return b; }
 
     /** Gözlüğün yapacağı gibi: 2 bayt sıra no (LE) + veri. */
     private static List<byte[]> parcala(byte[] foto, int boy) {
@@ -141,5 +141,64 @@ public class FotoBirlestiriciTest {
         assertEquals("FOTO", FotoBirlestirici.istek(null));
         assertEquals("FOTO:QVGA", FotoBirlestirici.istek("QVGA"));
         assertEquals("FOTO:SVGA", FotoBirlestirici.istek("SVGA"));
+    }
+
+    @Test public void crc_zlib_ile_ayni_ve_8_haneli_kucuk_hex() {
+        // IEEE 802.3 / zlib CRC-32 bilinen değeri: crc32("123456789") = cbf43926 (python: zlib.crc32(b"123456789"))
+        assertEquals(0xcbf43926L, FotoBirlestirici.crc32("123456789".getBytes(java.nio.charset.StandardCharsets.US_ASCII)));
+        // gözlüğün yazdığı biçim: 8 hane, küçük harf, baştaki sıfırlar korunur
+        byte[] foto = ornek(777, 11);
+        String hex = String.format("%08x", FotoBirlestirici.crc32(foto));
+        FotoBirlestirici f = FotoBirlestirici.baslik("FOTO+ 777 " + hex);
+        for (byte[] p : parcala(foto, VERI)) f.parca(p);
+        assertEquals(FotoBirlestirici.Sonuc.TAMAM, f.bitir());
+        assertEquals(0x0000abcdL, FotoBirlestirici.baslik("FOTO+ 10 0000abcd").crc);
+    }
+
+    @Test public void her_mtu_icin_parca_boyu_sabit_varsayilmaz() {
+        // MTU 23 → 18, 185 → 180, 247 → 242, 517 → 512 bayt veri
+        for (int boy : new int[]{18, 180, 242, 512}) for (int n : new int[]{1, boy - 1, boy, boy + 1, 48_313}) {
+            byte[] foto = ornek(n, boy * 31L + n);
+            FotoBirlestirici f = FotoBirlestirici.baslik(baslikSatiri(foto));
+            for (byte[] p : parcala(foto, boy)) f.parca(p);
+            assertEquals("boy " + boy + " n " + n, FotoBirlestirici.Sonuc.TAMAM, f.bitir());
+            assertArrayEquals(foto, f.jpeg());
+        }
+    }
+
+    @Test public void tek_fotografta_karisik_parca_boylari() {
+        byte[] foto = ornek(5_000, 12);
+        FotoBirlestirici f = FotoBirlestirici.baslik(baslikSatiri(foto));
+        int i = 0, no = 0; int[] boylar = {242, 100, 18, 242, 7};
+        while (i < foto.length) {
+            int n = Math.min(boylar[no % boylar.length], foto.length - i);
+            byte[] p = new byte[n + 2]; p[0] = (byte) no; p[1] = (byte) (no >> 8);
+            System.arraycopy(foto, i, p, 2, n); f.parca(p); i += n; no++;
+        }
+        assertEquals(FotoBirlestirici.Sonuc.TAMAM, f.bitir());
+        assertArrayEquals(foto, f.jpeg());
+    }
+
+    @Test public void ayni_sira_no_farkli_veriyle_gelirse_bozuk() {
+        byte[] foto = ornek(1_000, 13);
+        FotoBirlestirici f = FotoBirlestirici.baslik(baslikSatiri(foto));
+        List<byte[]> l = parcala(foto, VERI);
+        for (byte[] p : l) f.parca(p);
+        byte[] sahte = l.get(1).clone(); sahte[5] ^= 0x55;
+        f.parca(sahte);
+        assertEquals(FotoBirlestirici.Sonuc.BOZUK, f.bitir());
+    }
+
+    @Test public void foto_hata_nedenleri() {
+        for (String n : new String[]{"ABONE", "BOYUT", "PIL", "BELLEK", "KAMERA", "CEKIM", "ZAMAN"}) {
+            String c = FotoBirlestirici.hataCumlesi(n);
+            assertTrue(n, c.endsWith(".") && !c.contains("(" + n + ")"));
+        }
+        assertTrue(FotoBirlestirici.hataCumlesi("YENI").contains("YENI"));
+        assertTrue(FotoBirlestirici.yenidenDenenmez("PIL"));
+        assertTrue(FotoBirlestirici.yenidenDenenmez("ABONE"));
+        assertFalse(FotoBirlestirici.yenidenDenenmez("ZAMAN"));
+        assertFalse(FotoBirlestirici.yenidenDenenmez("CEKIM"));
+        assertFalse(FotoBirlestirici.yenidenDenenmez("KAMERA"));
     }
 }

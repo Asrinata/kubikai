@@ -24,6 +24,7 @@ final class FotoBirlestirici {
     final long crc;
     private final TreeMap<Integer, byte[]> parcalar = new TreeMap<>();
     private int alinan, tekrar;
+    private boolean celiskili;   // aynı sıra no farklı veriyle ikinci kez geldi
 
     FotoBirlestirici(int beklenen, long crc) { this.beklenen = beklenen; this.crc = crc & 0xFFFFFFFFL; }
 
@@ -49,7 +50,11 @@ final class FotoBirlestirici {
     boolean parca(byte[] v) {
         if (v == null || v.length < 2) return false;
         int no = (v[0] & 0xFF) | ((v[1] & 0xFF) << 8);
-        if (parcalar.containsKey(no)) { tekrar++; return true; }
+        if (parcalar.containsKey(no)) {   // aynı veri: zararsız tekrar; farklı veri: fotoğraf bozuk (plan: telefon atar)
+            tekrar++;
+            if (!java.util.Arrays.equals(parcalar.get(no), java.util.Arrays.copyOfRange(v, 2, v.length))) celiskili = true;
+            return true;
+        }
         byte[] veri = new byte[v.length - 2];
         System.arraycopy(v, 2, veri, 0, veri.length);
         parcalar.put(no, veri);
@@ -80,6 +85,7 @@ final class FotoBirlestirici {
 
     /** FOTO. geldi (ya da beklenen bayt doldu): sonuç. */
     Sonuc bitir() {
+        if (celiskili) return Sonuc.BOZUK;
         if (parcalar.isEmpty() || !eksikler().isEmpty()) return alinan > beklenen ? Sonuc.BOZUK : Sonuc.EKSIK;
         if (alinan != beklenen) return Sonuc.BOZUK;
         return crc32(jpeg()) == crc ? Sonuc.TAMAM : Sonuc.BOZUK;
@@ -98,6 +104,24 @@ final class FotoBirlestirici {
     static String hataNedeni(String satir) {
         String n = satir == null || satir.length() <= 5 ? "" : satir.substring(5).trim();
         return n.isEmpty() ? "bilinmiyor" : n;
+    }
+
+    /** FOTO! nedenleri (KAMERA_PLAN.md bölüm 5). Bunlarda yeniden istemek işe yaramaz. */
+    static boolean yenidenDenenmez(String neden) {
+        return "ABONE".equals(neden) || "PIL".equals(neden) || "BOYUT".equals(neden) || "BELLEK".equals(neden);
+    }
+    /** Kullanıcıya söylenecek cümle. */
+    static String hataCumlesi(String neden) {
+        switch (neden == null ? "" : neden) {
+            case "ABONE": return "Gözlük fotoğrafı gönderemedi çünkü telefon fotoğraf kanalına bağlanamadı. Gözlüğü yeniden bağlamayı dene.";
+            case "BOYUT": return "Gözlük bu çözünürlüğü desteklemiyor. Uygulamada kamera çözünürlüğünü değiştir.";
+            case "PIL": return "Gözlüğün pili fotoğraf çekmek için fazla düşük. Önce şarj et.";
+            case "BELLEK": return "Gözlüğün belleği fotoğraf için yetmedi. Daha düşük çözünürlük seç.";
+            case "KAMERA": return "Gözlüğün kamerası açılamadı. Biraz sonra tekrar dene; sürerse gözlüğü kapatıp aç.";
+            case "CEKIM": return "Gözlük fotoğrafı çekemedi. Tekrar dene.";
+            case "ZAMAN": return "Fotoğraf gözlükten zamanında gelmedi. Telefonu gözlüğe yaklaştırıp tekrar dene.";
+            default: return "Gözlük fotoğraf çekemedi (" + neden + ").";
+        }
     }
 
     /** Uygulamanın gözlüğe yazacağı istek: VGA varsayılan olduğu için düz "FOTO". */

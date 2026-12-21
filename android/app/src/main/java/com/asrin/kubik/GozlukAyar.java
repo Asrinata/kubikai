@@ -274,7 +274,8 @@ public class GozlukAyar extends Activity {
         }
         @JavascriptInterface public void anahtar(String ad, boolean deger) { ayar().edit().putBoolean(ad, deger).apply(); }
         @JavascriptInterface public void secim(String ad, String deger) {
-            if (ad.startsWith("dokun") || "acil_kisi".equals(ad)) ayar().edit().putString(ad, deger == null ? "" : deger.trim()).apply();
+            if (ad.startsWith("dokun") || "acil_kisi".equals(ad)) ayar().edit().putString(ad, deger == null ? "" : deger.trim()).commit();
+            if (ad.startsWith("dokun")) { GozlukServis s = GozlukServis.aktif; if (s != null) runOnUiThread(s::fotoDokunGonder); }
             else if (GozlukServis.KAMERA_COZ.equals(ad) && ("QVGA".equals(deger) || "VGA".equals(deger) || "SVGA".equals(deger))) ayar().edit().putString(ad, deger).apply();
         }
 
@@ -283,8 +284,9 @@ public class GozlukAyar extends Activity {
         @JavascriptInterface public void kameraAc(boolean ac) {
             SharedPreferences.Editor e = ayar().edit().putBoolean(GozlukServis.KAMERA, ac);
             if (ac) e.putBoolean("kamera_onay", true);
-            e.apply();
+            e.commit();
             GozlukServis s = GozlukServis.aktif;
+            if (s != null) runOnUiThread(s::fotoDokunGonder);
             if (ac && s != null && s.sanalMi() && !izinVar(android.Manifest.permission.CAMERA))
                 runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.CAMERA}, IZIN + 1));
         }

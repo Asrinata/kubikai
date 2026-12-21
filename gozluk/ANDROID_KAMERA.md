@@ -17,12 +17,27 @@ Dal: `claude/gozluk-android`. Protokol: `KAMERA_PLAN.md` bölüm 5.
 ### Akış
 
 1. Sesli komut (`GorselSoru.tur`): "ne görüyorsun", "önümde ne var" → `gor`; "bunu oku", "ne yazıyor" → `oku`;
-   "bu ne" → `bune`; "fotoğraf çek" → `cek`. Gözlükten 2 dokunuş: ya gözlük kendisi `FOTO+` gönderir (telefon istemediği
-   için `gor` sayılır) ya da Ayarlar → Dokunma hareketlerinde "Fotoğraf çek" seçilir.
+   "bu ne" → `bune`; "fotoğraf çek" → `cek`. Dokunuşla fotoğraf: Ayarlar → Dokunma hareketlerinde bir dokunuşa
+   "Fotoğraf çek" atanır; telefon gözlüğe `FOTODOKUN:n` bildirir, gözlük o dokunuşta `FOTO:DOKUN` + `FOTO+` gönderir
+   (telefon `FOTO` yazmaz, `gor` sayılır). `FOTODOKUN` bilmeyen eski firmware `DOKUN:n` gönderirse telefon kendisi `FOTO` ister.
 2. Telefon `FOTO` / `FOTO:QVGA` / `FOTO:SVGA` yazar (Ayarlar → Kamera → Çözünürlük; VGA varsayılan ve düz `FOTO`).
 3. Parçalar sıra numarasına göre birleşir, boyut ve CRC32 kontrol edilir. Eksik/bozuk/zaman aşımı → bir kez daha `FOTO`.
 4. "Fotoğrafları telefonda sakla" açıksa kaydedilir.
 5. Remi'ye sorulur (aşağıda), cevap seslendirilir, konuşma geçmişine "Fotoğraf: …" olarak yazılır, galeride fotoğrafın altında görünür.
+
+### Firmware ile uyum (KAMERA_PLAN.md bölüm 5, firmware dalı `claude/gozluk-firmware`)
+
+- `FOTODOKUN:<n>`: her bağlanışta (yalnız 0005 varsa) ve kamera anahtarı, dokunuş atamaları, özellik 78 ya da 91
+  değişince gönderilir. n = kamera açık ve bir dokunuşa "Fotoğraf çek" atanmışsa o dokunuş sayısı, değilse 0.
+- `FOTO:DOKUN`: sıradaki `FOTO+` dokunuştan sayılır ("ne görüyorsun"). Başlık 8 sn'de gelmezse telefon `FOTO` yazmaz,
+  kullanıcıya söyler. CRC/eksik hatasında ise bir kez `FOTO` ister.
+- `FOTO! <neden>`: her neden için Türkçe cümle (`FotoBirlestirici.hataCumlesi`). `KAMERA`, `CEKIM`, `ZAMAN`'da bir kez
+  yeniden istenir; `PIL`, `ABONE`, `BOYUT`, `BELLEK`'te istenmez.
+- Parça boyu sabit varsayılmaz (her MTU'da test edildi: 18/180/242/512 bayt ve tek fotoğrafta karışık boylar).
+  Aynı sıra no aynı veriyle gelirse yok sayılır, farklı veriyle gelirse fotoğraf bozuk sayılır.
+- CRC-32 `java.util.zip.CRC32` (IEEE/zlib); `crc32("123456789") = cbf43926` testte doğrulandı; 8 haneli küçük harf
+  hex, baştaki sıfırlarla okunur.
+- `KAYIT:BITTI|FOTO`: fotoğraf için kesilen yarım kayıt yazıya çevrilmez.
 
 ### Eski (kamerasız) gözlük
 
