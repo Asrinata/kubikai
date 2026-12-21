@@ -181,6 +181,10 @@ static void testPil() {
   KONTROL(pilYuzde(3000) == 0);
   KONTROL(pilYuzde(0) == -1);
   KONTROL(pilYuzde(5000) == -1);
+  int a[5] = {2300, 2310, 4095, 2305, 0}; KONTROL(ortanca(a, 5) == 2305);   // uç değerler dışlanır
+  int b[4] = {4, 1, 3, 2}; KONTROL(ortanca(b, 4) == 2);
+  int c[1] = {7}; KONTROL(ortanca(c, 1) == 7);
+  KONTROL(ortanca(c, 0) == 0);
 }
 
 static void testYogunluk() {

@@ -155,12 +155,19 @@ inline FotoKomut fotoKomutuCoz(const char *s, FotoBoyut &boyut) {
 }
 
 // ---------------- pil ----------------
-// adcMv: GPIO33'te ölçülen gerilim. ust/alt: bölücü dirençleri (kΩ). Döner: pil mV.
+// adcMv: GPIO12'de (ADC2_CH5) ölçülen gerilim. ust/alt: bölücü dirençleri (kΩ). Döner: pil mV.
 inline int pilMv(int adcMv, int ustK, int altK) { return (int)((long)adcMv * (ustK + altK) / altK); }
 // Eski gözlükle aynı eğri: 3300 mV = %0, 4150 mV = %100. Makul aralık dışı (bölücü yok/bozuk) → -1.
 inline int pilYuzde(int mv) {
   if (mv < 2800 || mv > 4600) return -1;
   return sinirla((mv - 3300) * 100 / (4150 - 3300), 0, 100);
+}
+
+// Ortanca (n ≤ 32): tek tük bozuk ADC okumasını (ör. radyo yayını anında) ortalamadan dışlar. Diziyi sıralar.
+inline int ortanca(int *a, int n) {
+  if (n <= 0) return 0;
+  for (int i = 1; i < n; i++) { int x = a[i], j = i - 1; while (j >= 0 && a[j] > x) { a[j + 1] = a[j]; j--; } a[j + 1] = x; }
+  return (n & 1) ? a[n / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
 }
 
 // ---------------- ses çıkışı: 16 bit → 8 bit sigma-delta yoğunluğu ----------------

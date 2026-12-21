@@ -2,16 +2,16 @@
 //  Remi Gözlük v2 — kameralı, ekransız akıllı gözlük yazılımı (AI-Thinker ESP32-CAM)
 //
 //  Donanım:  ESP32-CAM (ESP32, 4 MB PSRAM, OV2640)  ·  INMP441 mikrofon (I2S1)
-//            PAM8302 amfi + 8Ω hoparlör (GPIO12 sigma-delta → 1kΩ/22nF süzgeç)  ·  TTP223 dokunmatik
-//            3.7V LiPo + TP4056  ·  pil ölçümü: 82k/100k bölücü → GPIO33
+//            PAM8302 amfi + 8Ω hoparlör (GPIO1/U0T sigma-delta → 1kΩ/22nF süzgeç)  ·  TTP223 dokunmatik
+//            3.7V LiPo + TP4056  ·  pil ölçümü: 82k/100k bölücü → GPIO12 (ADC2)  ·  gizlilik ışığı: GPIO4
 //  Ortak plan (pinler, güç, protokol): gozluk/KAMERA_PLAN.md
 //
 //  Telefonla tek bağlantı: Bluetooth LE. Ses 16 kHz IMA-ADPCM (eski gözlükle aynı paketler, aynı UUID'ler,
 //  aynı KONTROL komutları: eski telefon uygulaması değişmeden çalışır). Yeni: KONTROL'e `FOTO` yazılınca
 //  kamera açılır, JPEG 0005 karakteristiğinden parça parça gelir, sonra kamera yine kapanır.
 //
-//  Dokunma:  basılı tut = konuş  ·  1/2/3 dokunuş = telefona bildirilir. Telefon 0005'e aboneyse ayarlı
-//            dokunuş (varsayılan 2) fotoğraf çeker ("ne görüyorsun").
+//  Dokunma:  basılı tut = konuş  ·  1/2/3 dokunuş = telefona bildirilir. FOTODOKUN:n açıksa ve telefon
+//            0005'e aboneyse n dokunuş fotoğraf çeker ("ne görüyorsun"). Varsayılan kapalı.
 //
 //  Derleme:  arduino-cli compile --fqbn esp32:esp32:esp32cam gozluk/RemiGozlukCam
 //            (Arduino ESP32 çekirdeği 3.x, NimBLE-Arduino 2.x). Yükleme ve ilk açılış: README.md
@@ -27,24 +27,30 @@
 #include "driver/gpio.h"
 #include "driver/rtc_io.h"
 #include "soc/rtc_cntl_reg.h"
+#include "driver/ledc.h"
+#include "esp_adc/adc_oneshot.h"
+#include "esp_adc/adc_cali.h"
+#include "esp_adc/adc_cali_scheme.h"
+#include "esp_log.h"
 #include "remi_cekirdek.h"
 
 using namespace remi;
 
 #define SURUM "k1"
 
-// Pil bölücüsü takılı değilse 0 yap: GPIO33 yine kart üstü kırmızı LED olarak kullanılır, yüzde -1 gider.
+// Pil bölücüsü takılı değilse 0 yap: yüzde -1 gider.
 #ifndef PIL_BOLUCU
 #define PIL_BOLUCU 1
 #endif
-const int PIL_UST_K = 82, PIL_ALT_K = 100;          // pil+ → 82k → GPIO33 → 100k → GND
+const int PIL_UST_K = 82, PIL_ALT_K = 100;          // pil+ → 82k → GPIO12 → 100k → GND
 const int FOTO_PIL_EN_AZ = 3450;                    // bunun altında kamera açılmaz (FOTO! PIL)
 
-// Seri günlük TX'ten (GPIO1) akar; RX (GPIO3) amfi SD pini olur.
-#ifndef GUNLUK
-#define GUNLUK 1
+// GPIO1 (U0T) ses çıkışıdır. HATA_AYIKLA=1 ile derlenirse seri günlük (115200) GPIO1'den akar ve
+// hoparlör SUSAR (ikisi aynı pini kullanamaz). RX (GPIO3) her durumda amfi SD pini olur.
+#ifndef HATA_AYIKLA
+#define HATA_AYIKLA 0
 #endif
-#if GUNLUK
+#if HATA_AYIKLA
 #define G(...) Serial.printf(__VA_ARGS__)
 #else
 #define G(...) do {} while (0)
@@ -52,11 +58,13 @@ const int FOTO_PIL_EN_AZ = 3450;                    // bunun altında kamera aç
 
 // ---------------- pinler (KAMERA_PLAN.md bölüm 2) ----------------
 const int MIK_SCK = 14, MIK_WS = 15, MIK_SD = 13;   // INMP441 (L/R → GND: sol kanal), I2S1
-const int HOP = 12;                                 // sigma-delta → 1kΩ → (22nF GND'ye) → PAM8302 A+
+const int HOP = 1;                                  // U0T: sigma-delta → 1kΩ → (22nF GND'ye) → PAM8302 A+
 const int AMFI_SD = 3;                              // PAM8302 SD (UART RX pini; bağlı değilse amfi hep açık)
 const int DOKUN = 2;                                // TTP223 OUT (ext0 ile uykudan uyandırır)
-const int PIL = 33;                                 // bölücü (PIL_BOLUCU=1) ya da kırmızı LED (ters mantık)
-const int FLAS = 4;                                 // beyaz flaş LED: hep kapalı tutulur
+const int PIL = 12;                                 // ADC2_CH5, bölücü. Açılış pini: eFuse adımı zorunlu (README)
+const int LED = 33;                                 // kart üstü kırmızı LED (ters mantık), kayıtta yanar
+const int FLAS = 4;                                 // beyaz flaş LED: yalnız kamera açıkken, düşük PWM (gizlilik ışığı)
+const int ISIK_DOLULUK = 8;                         // 10 bit'te 8/1024 ≈ %0.8: görünür ama göz almaz
 // kamera (AI-Thinker)
 const int CAM_PWDN = 32, CAM_XCLK = 0, CAM_SIOD = 26, CAM_SIOC = 27, CAM_VSYNC = 25, CAM_HREF = 23, CAM_PCLK = 22;
 const int CAM_D7 = 35, CAM_D6 = 34, CAM_D5 = 39, CAM_D4 = 36, CAM_D3 = 21, CAM_D2 = 19, CAM_D1 = 18, CAM_D0 = 5;
@@ -80,7 +88,7 @@ volatile bool bagli = false, fotoAbone = false;
 volatile uint16_t baglantiNo = 0xFFFF;
 uint32_t baglandiMs = 0; bool mtuIstendi = false;
 bool uykuAcik = true;                               // uygulamadan kapatılabilir (UYKU:0)
-int sesSeviye = 80, mikKazanc = 2, fotoDokun = 2;   // ses 0..100 ; mikrofon 0..4 (her adım ×2) ; 0 = kapalı
+int sesSeviye = 80, mikKazanc = 2, fotoDokun = 0;   // ses 0..100 ; mikrofon 0..4 (her adım ×2) ; 0 = kapalı
 uint32_t sonEtkinlik = 0;
 
 enum Kip { BOS, KAYIT, CALMA };
@@ -99,7 +107,7 @@ int halkaDolu() { return (yazI - okuI + HALKA) % HALKA; }
 void halkaBosalt() { portENTER_CRITICAL(&kilit); okuI = yazI; portEXIT_CRITICAL(&kilit); }
 
 // =====================================================================================
-//  Ses çıkışı: sigma-delta (SDM) GPIO12 + 16 kHz zamanlayıcı kesmesi
+//  Ses çıkışı: sigma-delta (SDM) GPIO1 (U0T) + 16 kHz zamanlayıcı kesmesi
 //
 //  Neden LEDC PWM değil: 8 bit PWM 312.5 kHz'te tek, güçlü bir taşıyıcı üretir; 1kΩ/22nF (7.2 kHz) bunu ancak
 //  ~33 dB bastırır ve PAM8302'nin kendi ~300 kHz anahtarlamasıyla karışınca duyulur fark tonları (vınlama)
@@ -123,6 +131,9 @@ static bool IRAM_ATTR ornekKesmesi(gptimer_handle_t, const gptimer_alarm_event_d
 }
 
 bool cikisKur() {
+#if HATA_AYIKLA
+  return false;                                     // GPIO1 seri günlükte
+#endif
   sdm_config_t sc = {};
   sc.gpio_num = HOP; sc.clk_src = SDM_CLK_SRC_DEFAULT; sc.sample_rate_hz = 10 * 1000 * 1000;
   if (sdm_new_channel(&sc, &sdmKanal) != ESP_OK) return false;
@@ -195,13 +206,7 @@ void gonder(const String &satir) {
   kontrolKar->setValue((const uint8_t *)satir.c_str(), satir.length());
   kontrolKar->notify();
 }
-void led(bool yanik) {                              // kırmızı LED yalnız bölücü yokken LED'dir
-#if !PIL_BOLUCU
-  digitalWrite(PIL, yanik ? LOW : HIGH);
-#else
-  (void)yanik;
-#endif
-}
+void led(bool yanik) { digitalWrite(LED, yanik ? LOW : HIGH); }
 
 // kısa sesler: 1 dinliyorum, 2 tamam, 3 hata, 4 bağlandı, 5 kapanıyor
 void bip(int tur) {
@@ -298,16 +303,37 @@ void calmaHazirla() {
 }
 
 // =====================================================================================
-//  Pil (GPIO33). Ayrıntı ve güvenilirlik: README.md "Pil ölçümü"
+//  Pil (GPIO12 = ADC2_CH5). ADC2'yi yalnız Wi-Fi sürücüsü kilitler; bu yazılımda Wi-Fi hiç başlatılmaz.
+//  Her okumanın dönüş değeri denetlenir; 16 okumanın ortancası alınır (tek tük radyo kaynaklı sapma dışlanır).
+//  Okuma olmazsa 0 döner, yüzde -1 gider. Ayrıntı: README.md "Pil ölçümü"
 // =====================================================================================
-int pilOku() {
+adc_oneshot_unit_handle_t adc2 = nullptr;
+adc_cali_handle_t adcKal = nullptr;
+int pilHata = 0;
+
+void pilKur() {
 #if PIL_BOLUCU
-  uint32_t t = 0;
-  for (int i = 0; i < 16; i++) t += analogReadMilliVolts(PIL);
-  return pilMv((int)(t / 16), PIL_UST_K, PIL_ALT_K);
-#else
-  return 0;
+  adc_oneshot_unit_init_cfg_t uc = {};
+  uc.unit_id = ADC_UNIT_2; uc.ulp_mode = ADC_ULP_MODE_DISABLE;
+  if (adc_oneshot_new_unit(&uc, &adc2) != ESP_OK) { adc2 = nullptr; return; }
+  adc_oneshot_chan_cfg_t kc = {};
+  kc.atten = ADC_ATTEN_DB_12; kc.bitwidth = ADC_BITWIDTH_12;
+  adc_oneshot_config_channel(adc2, ADC_CHANNEL_5, &kc);           // ADC2_CH5 = GPIO12
+  adc_cali_line_fitting_config_t lc = {};
+  lc.unit_id = ADC_UNIT_2; lc.atten = ADC_ATTEN_DB_12; lc.bitwidth = ADC_BITWIDTH_12;
+  if (adc_cali_create_scheme_line_fitting(&lc, &adcKal) != ESP_OK) adcKal = nullptr;
 #endif
+}
+
+int pilOku() {
+  if (!adc2 || !adcKal) return 0;
+  int mv[16], n = 0;
+  for (int i = 0; i < 16; i++) {
+    int ham = 0, v = 0;
+    if (adc_oneshot_read(adc2, ADC_CHANNEL_5, &ham) == ESP_OK && adc_cali_raw_to_voltage(adcKal, ham, &v) == ESP_OK) mv[n++] = v;
+  }
+  if (n < 12) { pilHata++; G("pil: ADC2 okunamadı (%d/16)\n", n); return 0; }
+  return pilMv(ortanca(mv, n), PIL_UST_K, PIL_ALT_K);
 }
 void durumGonder() {
   int mv = pilOku();
@@ -319,8 +345,26 @@ void durumGonder() {
 // =====================================================================================
 bool kameraAcik = false;
 
+// Gizlilik ışığı: kamera açıkken flaş LED'i çok düşük PWM'le yanar. Kamera XCLK'i LEDC zamanlayıcı 0 /
+// kanal 0'ı kullanır; ışık zamanlayıcı 1 / kanal 1'de. Doluluk sabit ve küçük: tam parlaklık imkânsız.
+void isik(bool acik) {
+  if (acik) {
+    ledc_timer_config_t t = {};
+    t.speed_mode = LEDC_LOW_SPEED_MODE; t.duty_resolution = LEDC_TIMER_10_BIT; t.timer_num = LEDC_TIMER_1;
+    t.freq_hz = 5000; t.clk_cfg = LEDC_AUTO_CLK;
+    ledc_timer_config(&t);
+    ledc_channel_config_t k = {};
+    k.gpio_num = FLAS; k.speed_mode = LEDC_LOW_SPEED_MODE; k.channel = LEDC_CHANNEL_1; k.timer_sel = LEDC_TIMER_1;
+    k.duty = ISIK_DOLULUK; k.hpoint = 0;
+    ledc_channel_config(&k);
+  } else {
+    ledc_stop(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_1, 0);
+    pinMode(FLAS, OUTPUT); digitalWrite(FLAS, LOW);   // pini LEDC'den geri al, kesin sönük
+  }
+}
+
 void kameraKapat() {
-  if (kameraAcik) { esp_camera_deinit(); kameraAcik = false; }
+  if (kameraAcik) { esp_camera_deinit(); kameraAcik = false; isik(false); }
   pinMode(CAM_PWDN, OUTPUT); digitalWrite(CAM_PWDN, HIGH);
 }
 
@@ -346,9 +390,10 @@ const char *kameraAc(framesize_t boyut) {
   WRITE_PERI_REG(RTC_CNTL_BROWN_OUT_REG, bod);
   if (e != ESP_OK) { G("kamera: init %s\n", esp_err_to_name(e)); kameraKapat(); return "KAMERA"; }
   kameraAcik = true;
+  isik(true);                                       // açılış tepesinden sonra: brownout payına eklenmesin
 #if PIL_BOLUCU
   int mv = pilOku();                                // yük altındaki pil: çok düştüyse devam etme
-  if (mv < FOTO_PIL_EN_AZ - 150) { G("kamera: yükte pil %d mV\n", mv); kameraKapat(); return "PIL"; }
+  if (mv > 0 && mv < FOTO_PIL_EN_AZ - 150) { G("kamera: yükte pil %d mV\n", mv); kameraKapat(); return "PIL"; }
 #endif
   return nullptr;
 }
@@ -509,9 +554,12 @@ void uyu() {
   digitalWrite(FLAS, LOW); gpio_hold_en((gpio_num_t)FLAS);
   digitalWrite(AMFI_SD, LOW); gpio_hold_en((gpio_num_t)AMFI_SD);
   gpio_deep_sleep_hold_en();                        // dijital pinler (GPIO3) uykuda da tutulsun
-  rtc_gpio_isolate((gpio_num_t)HOP);                // GPIO12: uykuda kaçak akım olmasın
+  rtc_gpio_isolate(GPIO_NUM_12);                    // GPIO12 (pil bölücü): uykuda pad ayrılsın
   esp_sleep_enable_ext0_wakeup((gpio_num_t)DOKUN, 1);
-  G("uyku\n"); Serial.flush();
+  G("uyku\n");
+#if HATA_AYIKLA
+  Serial.flush();
+#endif
   esp_deep_sleep_start();
 }
 
@@ -543,25 +591,24 @@ void setup() {
   pinMode(FLAS, OUTPUT); digitalWrite(FLAS, LOW);
   gpio_hold_dis((gpio_num_t)CAM_PWDN); gpio_hold_dis((gpio_num_t)FLAS);
   gpio_hold_dis((gpio_num_t)AMFI_SD); gpio_deep_sleep_hold_dis();
-  rtc_gpio_hold_dis((gpio_num_t)HOP); rtc_gpio_deinit((gpio_num_t)HOP);
+  rtc_gpio_hold_dis(GPIO_NUM_12); rtc_gpio_deinit(GPIO_NUM_12);
   bool dokunarakUyandi = esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT0;
   if (dokunarakUyandi) rtc_gpio_deinit((gpio_num_t)DOKUN);
 
-#if GUNLUK
+#if HATA_AYIKLA
   Serial.begin(115200);
+#else
+  esp_log_level_set("*", ESP_LOG_NONE);             // GPIO1 sese ayrıldı; sürücü günlükleri de sussun
 #endif
-  pinMode(AMFI_SD, OUTPUT); amfi(false);            // UART RX'i GPIO3'ten ayırır; TX günlüğü sürer
+  pinMode(AMFI_SD, OUTPUT); amfi(false);            // UART RX'i GPIO3'ten ayırır
   pinMode(DOKUN, INPUT);
   uyanmaDokunusu = dokunarakUyandi && digitalRead(DOKUN);
   setCpuFrequencyMhz(CPU_BOS);                      // Bluetooth ve ses için yeter, pil daha uzun gider
-#if PIL_BOLUCU
-  analogReadResolution(12); analogSetPinAttenuation(PIL, ADC_11db);
-#else
-  pinMode(PIL, OUTPUT); led(false);
-#endif
+  pinMode(LED, OUTPUT); led(false);
+  pilKur();
   tercih.begin("remi", false);
   sesSeviye = tercih.getInt("ses", 80); mikKazanc = tercih.getInt("mik", 2); uykuAcik = tercih.getBool("uyku", true);
-  fotoDokun = tercih.getInt("fdok", 2);
+  fotoDokun = tercih.getInt("fdok", 0);   // telefon her bağlanışta FOTODOKUN:<n> gönderir
 
   if (!cikisKur()) G("ses çıkışı kurulamadı\n");
   if (!mikKur()) G("mikrofon kurulamadı\n");
@@ -594,7 +641,7 @@ void mtuDongu() {
   if (!bagli || mtuIstendi || millis() - baglandiMs < 800) return;
   mtuIstendi = true;
   uint16_t mtu = sunucu->getPeerMTU(baglantiNo);
-  if (mtu < 247) { int rc = ble_gattc_exchange_mtu(baglantiNo, nullptr, nullptr); G("mtu iste: %u → rc %d\n", mtu, rc); }
+  if (mtu < 247) { int rc = ble_gattc_exchange_mtu(baglantiNo, nullptr, nullptr); G("mtu iste: %u → rc %d\n", mtu, rc); (void)rc; }
 }
 
 void loop() {
