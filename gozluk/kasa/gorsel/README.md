@@ -4,7 +4,7 @@
 
 1. Parçaları STL olarak çıkar (`kasa` klasöründe, örnek: varyant 22):
    ```
-   for p in cerceve sag sol yazi nokta; do
+   for p in cerceve sag sol nokta; do
      openscad -D 'part="yok"' -D "rp=\"$p\"" -D stil=22 -o gorsel/s22_$p.stl render.scad
    done
    ```
