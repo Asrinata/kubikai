@@ -1,0 +1,80 @@
+# Remi Gözlük Android: kamera desteği
+
+Dal: `claude/gozluk-android`. Protokol: `KAMERA_PLAN.md` bölüm 5.
+
+## Ne yapıldı
+
+| Parça | Dosya |
+|---|---|
+| BLE fotoğraf birleştirme (FOTO+ / parçalar / FOTO. / FOTO!, CRC32, eksik bulma) | `FotoBirlestirici.java` (Android'siz, birim testli) |
+| 0005 aboneliği, istek, zaman aşımı, bir kez yeniden isteme, Remi'ye sorma | `GozlukServis.java` → "kamera" bölümü |
+| Sesli komutlar ve Remi'ye giden istem | `GorselSoru.java` (birim testli) |
+| Telefonda saklama ve galeri | `FotoGaleri.java` (uygulamanın kendi klasörü `files/gozluk_foto`, en fazla 60) |
+| Deneme gözlüğünde telefonun arka kamerası | `TelefonKamera.java` (Camera2, ekransız tek çekim) |
+| Ayarlar, KVKK notu, galeri | `GozlukAyar.java`, `assets/gozluk/index.html`, `ozellikler.js` (89, 91, 92 artık "yeni") |
+| Testler | `app/src/test/.../FotoBirlestiriciTest.java` (11), `GorselSoruTest.java` (6) → `./gradlew testDebugUnitTest` |
+
+### Akış
+
+1. Sesli komut (`GorselSoru.tur`): "ne görüyorsun", "önümde ne var" → `gor`; "bunu oku", "ne yazıyor" → `oku`;
+   "bu ne" → `bune`; "fotoğraf çek" → `cek`. Gözlükten 2 dokunuş: ya gözlük kendisi `FOTO+` gönderir (telefon istemediği
+   için `gor` sayılır) ya da Ayarlar → Dokunma hareketlerinde "Fotoğraf çek" seçilir.
+2. Telefon `FOTO` / `FOTO:QVGA` / `FOTO:SVGA` yazar (Ayarlar → Kamera → Çözünürlük; VGA varsayılan ve düz `FOTO`).
+3. Parçalar sıra numarasına göre birleşir, boyut ve CRC32 kontrol edilir. Eksik/bozuk/zaman aşımı → bir kez daha `FOTO`.
+4. "Fotoğrafları telefonda sakla" açıksa kaydedilir.
+5. Remi'ye sorulur (aşağıda), cevap seslendirilir, konuşma geçmişine "Fotoğraf: …" olarak yazılır, galeride fotoğrafın altında görünür.
+
+### Eski (kamerasız) gözlük
+
+0005 karakteristiği yoksa `kameraVar = false`: Ayarlar'daki Kamera bölümü, galeri ve "Fotoğraf çek" eylemi gizlenir,
+özellik listesinde 89/91/92 "Kameralı gözlük (v2) gerekir" görünür. "Ne görüyorsun" gibi sözler önceki gibi yazı olarak
+Remi'ye gider. Başka hiçbir eski akış değişmedi.
+
+### Ayarlar ve gizlilik
+
+- Kamera **varsayılan kapalı**. İlk açılışta tam ekran not: neden, ne zaman, nereye gider, telefonda ne kalır, çevrendekiler.
+  KVKK aydınlatma metnine "Kamera" maddesi eklendi.
+- Fotoğrafları telefonda sakla: varsayılan kapalı. Kapatınca "telefondaki fotoğraflar da silinsin mi?" diye sorar.
+- Galeri: Gözlük sekmesi → Fotoğraflar (son 30 küçük resim; dokununca büyük resim, soru, Remi'nin cevabı, Sil).
+- Sunucuya gönderilen sohbet ve fotoğraf, cevap gelince siliniyor (`DELETE /api/conversations/{id}`, olmazsa ek).
+
+### Deneme gözlüğü (yönetici, telefonu sallama)
+
+Kamera istekleri telefonun arka kamerasına gider (`TelefonKamera`). Kamera açılınca kamera izni istenir; ekrandaki
+sap kumandasına "Kamera: ne görüyorsun?" düğmesi gelir. Uygulama ön plandayken çalışır (servis `camera` türünde ön plan
+servisi değil; deneme gözlüğü zaten uygulama açıkken kullanılır).
+
+## Remi API: resim desteği (koddan bulunan)
+
+- Gözlüğün kullandığı **`POST /api/kubit/sor`** (Kübit anahtarıyla) yalnız `{"soru": "…"}` alır; resim alanı yok
+  (`GozlukServis.remiyeSor`, `KubitServis`). **Görsel soru için kullanılamaz.**
+- Remi web uygulaması (`app.js`) resim gönderebiliyor: `POST /api/attachments?name=…` (gövde ham dosya,
+  `application/octet-stream`, en fazla 5 MB) → `{id}`; sonra `POST /api/chat` içinde `attachment_ids`; sonuç
+  `GET /api/jobs/{job_id}` → `state: done`, `result.text`. Yüklemede web arayüzü "Fotoğraf inceleniyor…" yazıyor.
+- Android bu yolu **oturum anahtarıyla** (Remi hesabına giriş, `Authorization: Bearer`) kullanıyor:
+  `/api/attachments` → `/api/chat` (`message`, `attachment_ids`, `conversation_id: null`, `mode: "chat"`,
+  `language: "tr"`, `past_chats: false`, `tool: ""`) → `/api/jobs/{id}` yoklama (1.2 sn, en fazla 3 dk) → sohbeti sil.
+  Giriş yapılmamışsa gözlük "Remi hesabına giriş yap" der. Kübit anahtarı tek başına yetmez.
+
+Sunucu kodu bu depoda yok; aşağıdakiler **doğrulanmadı**, sunucu tarafında bakılması gerekenler:
+
+1. `/api/attachments` Bearer oturumla JPEG kabul ediyor mu (web istemcisi de Bearer gönderiyor, büyük ihtimalle evet).
+2. **Resim, soruyla birlikte görüntü destekli modele gidiyor mu, yoksa yüklemede tek seferlik genel bir açıklamaya mı
+   çevriliyor?** Web istemcisindeki "Fotoğraf inceleniyor…" ve README'deki "ekran görüntüsü açıklamaları sohbet mesajı
+   olarak" ifadesi ikincisini düşündürüyor. Öyleyse "bunu oku" için açıklama yazının tamamını içermeli (OCR metni de
+   eklenmeli) ya da chat aşamasında resim, mesajla birlikte modele verilmeli.
+3. `/api/chat` `model_id`, `effort`, `quality` gibi alanlar olmadan varsayılanlarla çalışıyor mu (Android göndermiyor).
+   Varsayılan model görüntü desteklemiyorsa, görüntü destekli modelin `model_id`'si Android'e bildirilmeli.
+4. `DELETE /api/conversations/{id}` sohbetin eklerini (fotoğrafı) da siliyor mu. Silmiyorsa KVKK notu güncellenmeli
+   ya da ek ayrıca silinmeli.
+5. **Önerilen temiz çözüm:** Kübit anahtarıyla çalışan ayrı bir uç:
+   `POST /api/kubit/gor` (gövde: `{"soru": "…", "resim": "<base64 jpeg>"}` ya da multipart) → `{"id"}`; sonuç aynı
+   `GET /api/kubit/sor/{id}` ile. Resim saklanmadan doğrudan görüntü destekli modele verilsin, sohbet kaydı açılmasın.
+   Bu gelirse Android'de yalnız `GozlukServis.gorselSor` değişir; hesap girişi şartı da kalkar.
+
+Hata durumunda gözlüğün söylediği: 401 → yeniden giriş yap; 413 → çözünürlüğü düşür; 404/405 → sunucu güncellenmeli.
+
+## Denenmedi
+
+Gerçek kameralı gözlük ve gerçek sunucuyla uçtan uca deneme yapılmadı (bu ortamda cihaz yok). Derleme, birim testleri ve
+ayar sayfasının tarayıcıda sahte köprüyle açılışı denendi.

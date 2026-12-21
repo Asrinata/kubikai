@@ -81,6 +81,17 @@ Servis ve eski karakteristikler değişmez (`5e3a0001..0004-7265-6d69-2d67-6f7a6
   için Remi'nin görüntü modeline sorar ve cevabı seslendirir.
 - Ses akışı fotoğraf gönderilirken durur.
 
+Telefon tarafının davranışı (protokol değişmedi, firmware için bilgi; ayrıntı `gozluk/ANDROID_KAMERA.md`):
+
+- 0005 yoksa gözlük eski (kamerasız) sayılır; kamera özellikleri uygulamada gizlenir.
+- Zaman aşımı: `FOTO` sonrası `FOTO+` için 8 sn, parçalar arası 4 sn sessizlik, toplam 45 sn.
+- Eksik parça, CRC hatası ya da zaman aşımında telefon **bir kez** yeniden `FOTO` ister (parça bazında yeniden
+  gönderme komutu yok); ikincisi de olmazsa kullanıcıya söyler.
+- Telefon istemeden gelen `FOTO+` = gözlükte 2 dokunuş → "ne görüyorsun". Bu durumda `DOKUN:2` gönderme
+  (gönderilirse telefon aktarım sürerken gelen dokunuşları yok sayar, ama `FOTO+`'dan önce gelirse dokunuş eylemi çalışır).
+- Aktarım sürerken telefon gözlüğe ses (`CAL:BASLA`/0004) göndermez; o sırada gelen konuşmalar sonra söylenir.
+- Uygulamada kamera kapalıysa gözlüğün kendi başlattığı fotoğraf alınır ama kullanılmaz.
+
 ## 6. Görev dağılımı (bulut oturumları)
 
 | # | Oturum | Dal | Çıktı |
