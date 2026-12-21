@@ -86,6 +86,10 @@ import java.util.regex.Pattern;
  *
  * Gözlük -> telefon satırları: KAYIT:BASLA, KAYIT:BITTI|neden, DOKUN:1-3, PIL:mV|yüzde|sürüm, CALMA:BITTI, CALMA:KESILDI
  * Telefon -> gözlük: CAL:BASLA, CAL:BITTI, DUR, BIP:1-5, SES:0-100, MIK:0-4, DINLE, DINLEME, DURUM, BUL, KAPAN
+ *
+ * Kameralı gözlük (v2, gozluk/KAMERA_PLAN.md bölüm 5): 0005 karakteristiği varsa kamera vardır. Telefon FOTO[:QVGA|:SVGA] yazar,
+ * gözlük FOTO+ bayt crc32 → 0005'ten parçalar → FOTO. (ya da FOTO! neden) gönderir. 0005 yoksa (eski gözlük) kamera özellikleri
+ * gizlenir, "ne görüyorsun" gibi sözler eskisi gibi Remi'ye yazı olarak gider.
  */
 public class GozlukServis extends Service {
     static final String AYARLAR = "gozluk", ADRES = "adres", OTURUM = "oturum", SANAL = "sanal";
@@ -103,6 +107,9 @@ public class GozlukServis extends Service {
     private static final UUID KONTROL = UUID.fromString("5e3a0002-7265-6d69-2d67-6f7a6c756b00");
     private static final UUID SES_UP = UUID.fromString("5e3a0003-7265-6d69-2d67-6f7a6c756b00");
     private static final UUID SES_DN = UUID.fromString("5e3a0004-7265-6d69-2d67-6f7a6c756b00");
+    private static final UUID FOTO = UUID.fromString("5e3a0005-7265-6d69-2d67-6f7a6c756b00");
+    /** Kamera ayarları: kamera (varsayılan kapalı), çözünürlük QVGA/VGA/SVGA, fotoğrafları telefonda sakla (varsayılan kapalı). */
+    static final String KAMERA = "kamera", KAMERA_COZ = "kamera_coz", FOTO_SAKLA = "foto_sakla", KAMERALI = "kamerali_gozluk";
     private static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
     static final String SUNUCU = "https://kubik-ai.asrinatayilmazok.workers.dev";
     private static final String KANAL = "gozluk", UYARI = "gozluk_uyari";
@@ -117,8 +124,8 @@ public class GozlukServis extends Service {
 
     // ---- Bluetooth ----
     private BluetoothGatt gatt;
-    private BluetoothGattCharacteristic kontrolKar, sesUpKar, sesDnKar;
-    private boolean bagli;
+    private BluetoothGattCharacteristic kontrolKar, sesUpKar, sesDnKar, fotoKar;
+    private boolean bagli, kameraVar;
     long bagliZaman; private long bekleme = 3000;
     private static final class Is { BluetoothGattCharacteristic k; BluetoothGattDescriptor d; byte[] v; int tip; }
     private final ArrayDeque<Is> isler = new ArrayDeque<>();   // Android aynı anda tek GATT işi yapar
@@ -228,7 +235,8 @@ public class GozlukServis extends Service {
     private void kapat() {
         if (sanal) { sanalKayitta = false; sanalDur(); sanal = false; }
         isler.clear(); isMesgul = false; bagli = false;
-        kontrolKar = sesUpKar = sesDnKar = null;
+        kontrolKar = sesUpKar = sesDnKar = fotoKar = null; kameraVar = false;
+        if (fotoIs != null) { fotoIs = null; ana.removeCallbacks(fotoBekci); }
         if (gatt != null) { try { gatt.disconnect(); gatt.close(); } catch (SecurityException ignored) { } gatt = null; }
     }
     private void yenidenDene() {
@@ -264,7 +272,9 @@ public class GozlukServis extends Service {
                 if (sv == null) { durum("Bu cihaz Remi Gözlük değil"); return; }
                 kontrolKar = sv.getCharacteristic(KONTROL); sesUpKar = sv.getCharacteristic(SES_UP); sesDnKar = sv.getCharacteristic(SES_DN);
                 try { g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH); } catch (SecurityException ignored) { }
-                abone(kontrolKar); abone(sesUpKar);
+                fotoKar = sv.getCharacteristic(FOTO); kameraVar = fotoKar != null;   // eski (kamerasız) gözlükte yok
+                ayar().edit().putBoolean(KAMERALI, kameraVar).apply();               // bağlantı yokken de ayarlar görünsün diye
+                abone(kontrolKar); abone(sesUpKar); abone(fotoKar);
                 bagli = true; bagliZaman = System.currentTimeMillis(); bekleme = 3000;
                 yaz("SES:" + ayar().getInt("ses", 80)); yaz("MIK:" + mikDegeri()); yaz("UYKU:" + (ozAcik(77) ? 1 : 0)); yaz("DURUM");
                 durum("Bağlı");
@@ -282,6 +292,7 @@ public class GozlukServis extends Service {
         byte[] kopya = v.clone();
         if (SES_UP.equals(k.getUuid())) ana.post(() -> sesGeldi(kopya));
         else if (KONTROL.equals(k.getUuid())) ana.post(() -> satirGeldi(new String(kopya, StandardCharsets.UTF_8).trim()));
+        else if (FOTO.equals(k.getUuid())) ana.post(() -> fotoParca(kopya));
     }
 
     private void abone(BluetoothGattCharacteristic k) {
@@ -338,7 +349,10 @@ public class GozlukServis extends Service {
             byte[] b = k.toByteArray(); short[] pcm = new short[b.length / 2];
             java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(pcm);
             yaziyaCevir(pcm);
-        } else if (s.startsWith("DOKUN:")) hareket(s.substring(6));
+        } else if (s.startsWith("FOTO+")) fotoBasladi(s);
+        else if (s.equals("FOTO.")) ana.postDelayed(this::fotoBitti, 120);   // kuyrukta kalmış son parçalar önce işlensin
+        else if (s.startsWith("FOTO!")) fotoHatasi("Gözlük fotoğraf çekemedi (" + FotoBirlestirici.hataNedeni(s) + ").");
+        else if (s.startsWith("DOKUN:")) hareket(s.substring(6));
         else if (s.startsWith("PIL:")) {
             String[] p = s.substring(4).split("\\|");
             try { gozMv = Integer.parseInt(p[0]); gozPil = Integer.parseInt(p[1]); gozSurum = p.length > 2 ? p[2] : ""; } catch (Exception ignored) { }
@@ -367,6 +381,7 @@ public class GozlukServis extends Service {
     void dinle() { if (!bagli) return; kayitTelefondan = true; yaz("DINLE"); }
 
     private void hareket(String n) {
+        if (fotoIs != null) return;                       // fotoğraf gelirken (gözlük 2 dokunuşla kendi başlatmış olabilir) dokunuşları yok say
         if (ertelenen != null) { ana.removeCallbacks(ertelenen); ertelenen = null; konus("Vazgeçtim."); return; }
         if (aramaVar) {                                   // çalan arama: 1 sessize al, 2 reddet
             if ("1".equals(n) && ozAcik(50)) { aramaSessiz(); konus("Sessize alındı"); }
@@ -383,6 +398,7 @@ public class GozlukServis extends Service {
             case "muzik": muzik("oynat"); break;
             case "ozet": konus(ozet()); break;
             case "bildirim": bildirimleriOku(); break;
+            case "foto": { String r = kameraKomutu("gor", "Ne görüyorsun?"); if (r != null && !r.isEmpty()) konus(r); break; }
             default: break;
         }
     }
@@ -462,6 +478,8 @@ public class GozlukServis extends Service {
 
     /** Telefonda hemen yapılabilenler. Cevap ya da (kendi konuşuyorsa) "" döner; Remi'ye gidecekse null. */
     private String hizliKomut(String s, String asil) {
+        String tur = GorselSoru.tur(s);
+        if (tur != null) { String k = kameraKomutu(tur, asil); if (k != null) return k; }   // kamerasız gözlükte eskisi gibi Remi'ye gider
         String y = yetenek.komut(s, asil);
         if (y != null) return y;
         Calendar c = Calendar.getInstance();
@@ -800,6 +818,205 @@ public class GozlukServis extends Service {
     }
     private void zilDurdur() { if (zil != null) { try { zil.stop(); } catch (Exception ignored) { } zil = null; } }
 
+    // ======================================================================== kamera (kameralı gözlük ya da deneme gözlüğünde telefon)
+    /** Süren fotoğraf işi: istenen tür, kullanıcının sözü, gelen parçalar. */
+    private static final class FotoIs { String tur, soru; FotoBirlestirici b; boolean yenidenIstendi, at; long bas; }
+    private FotoIs fotoIs;
+    private static final long FOTO_BASLIK_SURESI = 8000, FOTO_SESSIZLIK = 4000, FOTO_EN_UZUN = 45_000;
+
+    boolean kameraKullanilir() { return sanal || kameraVar; }
+    /** Uygulama ekranı için: şu an bağlı olmasa da son bağlanan gözlük kameralı mıydı? */
+    boolean kameraliMi() { return sanal || kameraVar || (!bagli && acik(KAMERALI, false)); }
+    private String cozunurluk() { String c = ayar().getString(KAMERA_COZ, "VGA"); return "QVGA".equals(c) || "SVGA".equals(c) ? c : "VGA"; }
+
+    /**
+     * Kamera isteyen söz ya da dokunuş. null: bu gözlükte kamera yok, söz eskisi gibi Remi'ye gitsin.
+     * "": fotoğraf istendi (cevap sonra seslendirilir). Diğer: seslendirilecek açıklama (kamera kapalı vb.).
+     */
+    String kameraKomutu(String tur, String soru) {
+        if (!kameraKullanilir()) return null;
+        if (!acik(KAMERA, false)) return "Kamera kapalı. Remi Gözlük uygulamasında Ayarlar, Kamera bölümünden açabilirsin.";
+        if (!ozAcik(GorselSoru.ozellik(tur))) return "Bu özellik kapalı. Uygulamadaki özellik listesinden açabilirsin.";
+        if (fotoIs != null) return "Fotoğraf zaten geliyor, biraz bekle.";
+        fotoIste(tur, soru);
+        return "";
+    }
+
+    /** Uygulamadaki "Şimdi çek" düğmesi. */
+    void uygulamadanFoto() {
+        String r = kameraKomutu("gor", "Ne görüyorsun?");
+        if (r == null) konus("Bu gözlükte kamera yok.");
+        else if (!r.isEmpty()) konus(r);
+    }
+
+    private void fotoIste(String tur, String soru) {
+        sustur(false);
+        FotoIs f = new FotoIs(); f.tur = tur; f.soru = soru == null || soru.isEmpty() ? GorselSoru.baslik(tur) : soru; f.bas = System.currentTimeMillis();
+        fotoIs = f;
+        durum("Fotoğraf çekiliyor…");
+        if (sanal) {                                       // deneme gözlüğü: telefonun arka kamerası
+            sanalBip("2");
+            TelefonKamera.cek(this, cozunurluk(), (jpeg, hata) -> {
+                if (fotoIs != f) return;
+                if (jpeg != null) { fotoSonu(); fotoHazir(f, jpeg); }
+                else fotoHatasi("izin".equals(hata) ? "Deneme gözlüğü telefonun kamerasını kullanır. Remi Gözlük uygulamasında kamera iznini ver."
+                        : "Telefonun kamerasını açamadım. Uygulama açıkken tekrar dene.");
+            });
+            return;
+        }
+        yaz(FotoBirlestirici.istek(cozunurluk()));
+        bekciKur(FOTO_BASLIK_SURESI);
+    }
+    private void bekciKur(long ms) { ana.removeCallbacks(fotoBekci); ana.postDelayed(fotoBekci, ms); }
+
+    /** FOTO+ geldi. Telefon istemeden geldiyse gözlükte 2 dokunuşla başlatılmıştır: "ne görüyorsun" gibi davran. */
+    private void fotoBasladi(String satir) {
+        FotoBirlestirici b = FotoBirlestirici.baslik(satir);
+        if (b == null) { if (fotoIs != null) fotoHatasi("Gözlükten gelen fotoğraf bilgisi okunamadı."); return; }
+        if (fotoIs == null) {
+            FotoIs f = new FotoIs(); f.tur = "gor"; f.soru = GorselSoru.baslik("gor"); f.bas = System.currentTimeMillis();
+            f.at = !acik(KAMERA, false) || !ozAcik(GorselSoru.ozellik("gor"));   // kamera kapalıysa parçalar alınır ama hiçbir yere gitmez
+            fotoIs = f;
+            if (!f.at) sustur(false);
+        }
+        fotoIs.b = b;
+        if (!fotoIs.at) durum("Fotoğraf geliyor…");
+        bekciKur(FOTO_SESSIZLIK);
+    }
+    private void fotoParca(byte[] v) {
+        FotoIs f = fotoIs;
+        if (f == null || f.b == null) return;
+        f.b.parca(v);
+        bekciKur(f.b.dolu() ? 800 : FOTO_SESSIZLIK);       // hepsi geldiyse "FOTO." kaybolsa da çok bekleme
+    }
+    /** FOTO. geldi ya da parçalar sustu: birleştir, CRC'ye bak; eksik/bozuksa bir kez yeniden iste. */
+    private void fotoBitti() {
+        FotoIs f = fotoIs;
+        if (f == null || f.b == null) return;
+        FotoBirlestirici.Sonuc r = f.b.bitir();
+        if (r == FotoBirlestirici.Sonuc.TAMAM) {
+            fotoSonu();
+            if (f.at) konus("Kamera kapalı olduğu için fotoğrafı kullanmadım. Remi Gözlük uygulamasından açabilirsin.");
+            else fotoHazir(f, f.b.jpeg());
+            return;
+        }
+        if (!f.yenidenIstendi && !f.at && bagli && System.currentTimeMillis() - f.bas < FOTO_EN_UZUN) {
+            f.yenidenIstendi = true; f.b = null;
+            durum("Fotoğraf yeniden isteniyor…");
+            yaz(FotoBirlestirici.istek(cozunurluk()));
+            bekciKur(FOTO_BASLIK_SURESI);
+            return;
+        }
+        if (f.at) { fotoSonu(); bekleyenleriSoyle(); return; }
+        fotoHatasi(r == FotoBirlestirici.Sonuc.EKSIK ? "Fotoğraf eksik geldi. Gözlüğü telefona yaklaştırıp tekrar dene." : "Fotoğraf bozuk geldi. Tekrar dene.");
+    }
+    /** Zaman aşımı: başlık hiç gelmediyse bir kez daha iste, parçalar sustuysa elimizdekine bak. */
+    private final Runnable fotoBekci = () -> {
+        FotoIs f = fotoIs;
+        if (f == null) return;
+        if (f.b != null) { fotoBitti(); return; }
+        if (!f.yenidenIstendi && bagli && System.currentTimeMillis() - f.bas < FOTO_EN_UZUN) {
+            f.yenidenIstendi = true;
+            yaz(FotoBirlestirici.istek(cozunurluk()));
+            bekciKur(FOTO_BASLIK_SURESI);
+            return;
+        }
+        fotoHatasi("Gözlük fotoğraf göndermedi. Kamera bağlantısını kontrol et.");
+    };
+    private void fotoHatasi(String metin) {
+        boolean at = fotoIs != null && fotoIs.at;
+        fotoSonu();
+        if (at) { bekleyenleriSoyle(); return; }
+        yaz("BIP:3");
+        konus(metin);
+    }
+    /** Aktarım bitti: bekçiyi durdur. Fotoğraf sırasında biriken konuşmalar cevaptan sonra (CALMA:BITTI ile) sırayla söylenir. */
+    private void fotoSonu() {
+        fotoIs = null; ana.removeCallbacks(fotoBekci);
+        durum(bagli ? "Bağlı" : "Bağlantı yok");
+    }
+    private void bekleyenleriSoyle() {
+        if (!bekleyenKonusma.isEmpty()) ana.postDelayed(() -> { if (fotoIs == null && !caliyor && !bekleyenKonusma.isEmpty()) konus(bekleyenKonusma.poll()); }, 300);
+    }
+
+    /** Fotoğraf elde: istenirse telefonda sakla, Remi'nin görüntü destekli sohbetine sor, cevabı seslendir. */
+    private void fotoHazir(FotoIs f, byte[] jpeg) {
+        String ad = acik(FOTO_SAKLA, false) ? FotoGaleri.kaydet(this, jpeg, f.tur, f.soru) : null;
+        if (ad != null) GozlukAyar.yenile();
+        String on = !"cek".equals(f.tur) ? "" : ad != null ? "Fotoğrafı çektim. " : "Fotoğrafı çektim ama saklama kapalı olduğu için telefona kaydetmedim. ";
+        String oturum = oturumAl(ayar());
+        if (oturum == null) {
+            String m = on + "Fotoğrafı Remi'ye göndermek için Remi Gözlük uygulamasında Remi hesabına giriş yap.";
+            FotoGaleri.cevapYaz(this, ad, m); konus(m); return;
+        }
+        durum("Remi bakıyor…"); yaz("BIP:2");
+        String mesaj = GorselSoru.istem(f.tur, f.soru);
+        arkada(() -> {
+            String cevap;
+            try { cevap = temizle(gorselSor(jpeg, mesaj, oturum)); if (cevap.isEmpty()) cevap = "Remi bu fotoğraf için bir şey söylemedi."; }
+            catch (SunucuHatasi e) {
+                cevap = e.kod == 401 ? "Remi oturumun bitmiş. Remi Gözlük uygulamasında yeniden giriş yap."
+                        : e.kod == 413 ? "Fotoğraf çok büyük. Uygulamada kamera çözünürlüğünü düşür."
+                        : e.kod == 404 || e.kod == 405 ? "Remi sunucusu fotoğraf kabul etmiyor. Sunucunun güncellenmesi gerekiyor."
+                        : "Remi fotoğrafa bakamadı: " + e.getMessage();
+            } catch (Exception e) { cevap = "Remi'ye ulaşamadım. İnternet bağlantını kontrol et."; }
+            String c = on + cevap;
+            ana.post(() -> { durum(bagli ? "Bağlı" : "Bağlantı yok"); FotoGaleri.cevapYaz(this, ad, c); gecmisEkle("Fotoğraf: " + f.soru, c); konus(c); });
+        });
+    }
+
+    static final class SunucuHatasi extends Exception { final int kod; SunucuHatasi(int kod, String m) { super(m); this.kod = kod; } }
+    /** Remi sunucusuna JSON isteği (Remi uygulamasının kullandığı /api yolları, oturumla). */
+    private JSONObject jsonIstek(String yol, String yontem, JSONObject govde, String oturum) throws Exception {
+        HttpURLConnection c = baglanti(yol, oturum);
+        c.setRequestMethod(yontem); c.setRequestProperty("X-Kubik-Request", "1");
+        if (govde != null) {
+            c.setDoOutput(true); c.setRequestProperty("Content-Type", "application/json");
+            try (OutputStream o = c.getOutputStream()) { o.write(govde.toString().getBytes(StandardCharsets.UTF_8)); }
+        }
+        return yanit(c);
+    }
+    private static JSONObject yanit(HttpURLConnection c) throws Exception {
+        int kod = c.getResponseCode();
+        byte[] b;
+        try { b = oku(kod < 400 ? c.getInputStream() : c.getErrorStream()); } catch (Exception e) { b = new byte[0]; }
+        JSONObject j;
+        try { j = new JSONObject(b.length > 0 ? new String(b, StandardCharsets.UTF_8) : "{}"); } catch (Exception e) { j = new JSONObject(); }
+        if (kod >= 400) { Object d = j.opt("detail"); throw new SunucuHatasi(kod, d instanceof String ? (String) d : "HTTP " + kod); }
+        return j;
+    }
+    /**
+     * Fotoğrafı Remi'ye sorar. Kübit anahtarlı /api/kubit/sor yalnız yazı aldığı için Remi uygulamasının ek yolu kullanılır:
+     * POST /api/attachments (JPEG) → POST /api/chat {message, attachment_ids} → GET /api/jobs/{id} → result.text.
+     * Gizlilik için iş bitince açılan sohbet (yoksa ek) sunucudan silinir.
+     */
+    private String gorselSor(byte[] jpeg, String mesaj, String oturum) throws Exception {
+        HttpURLConnection c = baglanti("/api/attachments?name=gozluk-" + System.currentTimeMillis() + ".jpg", oturum);
+        c.setRequestMethod("POST"); c.setDoOutput(true); c.setFixedLengthStreamingMode(jpeg.length);
+        c.setRequestProperty("X-Kubik-Request", "1"); c.setRequestProperty("Content-Type", "application/octet-stream");
+        try (OutputStream o = c.getOutputStream()) { o.write(jpeg); }
+        String ek = yanit(c).optString("id", "");
+        if (ek.isEmpty()) throw new SunucuHatasi(500, "fotoğraf yüklenemedi");
+        String sohbet = "";
+        try {
+            JSONObject bas = jsonIstek("/api/chat", "POST", new JSONObject().put("message", mesaj).put("attachment_ids", new JSONArray().put(ek))
+                    .put("conversation_id", JSONObject.NULL).put("mode", "chat").put("language", "tr").put("past_chats", false).put("tool", ""), oturum);
+            sohbet = bas.optString("conversation_id", "");
+            String is = bas.getString("job_id");
+            for (int i = 0; i < 150; i++) {
+                Thread.sleep(1200);
+                JSONObject j = jsonIstek("/api/jobs/" + is, "GET", null, oturum);
+                String d = j.optString("state");
+                if ("done".equals(d)) { JSONObject r = j.optJSONObject("result"); return r == null ? "" : r.optString("text", ""); }
+                if ("error".equals(d) || "canceled".equals(d)) throw new SunucuHatasi(500, j.optString("status", d));
+            }
+            throw new SunucuHatasi(504, "cevap çok gecikti");
+        } finally {
+            try { if (!sohbet.isEmpty()) jsonIstek("/api/conversations/" + sohbet, "DELETE", null, oturum); else jsonIstek("/api/attachments/" + ek, "DELETE", null, oturum); }
+            catch (Exception ignored) { }
+        }
+    }
+
     // ======================================================================== Remi
     void remiyeSor(String soru, String ozelIstem, Locale dil) {
         String anahtar = getSharedPreferences(KubitServis.AYARLAR, MODE_PRIVATE).getString(KubitServis.ANAHTAR, null);
@@ -853,6 +1070,7 @@ public class GozlukServis extends Service {
     void konus(String metin, Locale dil) {
         if (metin == null || metin.trim().isEmpty()) return;
         String m = kirp(metin.trim(), 1200);
+        if (fotoIs != null && !sanal && bagli) { if (bekleyenKonusma.size() < 4) bekleyenKonusma.add(m); return; }   // fotoğraf gelirken gözlükte ses akışı durur
         if (!bagli) { if (ttsHazir) { tts.setLanguage(dil == null ? TR : dil); tts.speak(m, TextToSpeech.QUEUE_FLUSH, null, "telefon"); } return; }
         int benim = ++calmaNo;
         String oturum = oturumAl(ayar());
@@ -949,7 +1167,7 @@ public class GozlukServis extends Service {
         JSONObject j = new JSONObject();
         try { j.put("bagli", bagli).put("durum", durumYazi).put("pil", gozPil).put("mv", gozMv).put("surum", gozSurum)
                 .put("cevirli", ceviriDil == null ? "" : ceviriDil).put("caliyor", caliyor)
-                .put("sanal", sanal).put("kayitta", kayit != null).put("adim", yetenek == null ? -1 : yetenek.bugunkuAdim()); } catch (Exception ignored) { }
+                .put("sanal", sanal).put("kayitta", kayit != null).put("kamera", kameraliMi()).put("foto", fotoIs != null).put("adim", yetenek == null ? -1 : yetenek.bugunkuAdim()); } catch (Exception ignored) { }
         return j;
     }
     void bul() { if (bagli && ozAcik(74)) yaz("BUL"); }

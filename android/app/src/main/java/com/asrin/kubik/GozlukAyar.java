@@ -185,6 +185,8 @@ public class GozlukAyar extends Activity {
         else GozlukServis.baslat(this);
         List<String> eksik = eksikIzinler();
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) eksik.add(android.Manifest.permission.RECORD_AUDIO);
+        // deneme gözlüğünün kamerası telefonun kamerası: kamera açıksa iznini de iste
+        if (ayar().getBoolean(GozlukServis.KAMERA, false) && !izinVar(android.Manifest.permission.CAMERA)) eksik.add(android.Manifest.permission.CAMERA);
         if (!eksik.isEmpty()) requestPermissions(eksik.toArray(new String[0]), IZIN + 1);
     }
     @Override protected void onDestroy() { w.destroy(); super.onDestroy(); }
@@ -243,13 +245,16 @@ public class GozlukAyar extends Activity {
         @JavascriptInterface public String durum() {
             GozlukServis s = GozlukServis.aktif;
             JSONObject j = s != null ? s.durumJson() : new JSONObject();
-            try { j.put("eslendi", ayar().getString(GozlukServis.ADRES, null) != null || ayar().getBoolean(GozlukServis.SANAL, false)).put("servis", s != null); } catch (Exception ignored) { }
+            try {
+                j.put("eslendi", ayar().getString(GozlukServis.ADRES, null) != null || ayar().getBoolean(GozlukServis.SANAL, false)).put("servis", s != null);
+                if (s == null) j.put("kamera", ayar().getBoolean(GozlukServis.KAMERALI, false));
+            } catch (Exception ignored) { }
             return j.toString();
         }
         @JavascriptInterface public void esle() { runOnUiThread(GozlukAyar.this::esle); }
         @JavascriptInterface public void yenidenBaglan() { startService(new Intent(GozlukAyar.this, GozlukServis.class).setAction(GozlukServis.EYLEM_BAGLAN)); }
         @JavascriptInterface public void unut() {
-            ayar().edit().remove(GozlukServis.ADRES).putBoolean(GozlukServis.SANAL, false).apply();
+            ayar().edit().remove(GozlukServis.ADRES).remove(GozlukServis.KAMERALI).putBoolean(GozlukServis.SANAL, false).apply();
             stopService(new Intent(GozlukAyar.this, GozlukServis.class)); yenile();
         }
 
@@ -262,11 +267,33 @@ public class GozlukAyar extends Activity {
                 j.put("acil_kisi", a.getString("acil_kisi", "")).put("acil_sms", a.getBoolean("acil_sms", true)).put("acil_ara", a.getBoolean("acil_ara", true));
                 j.put("dokun1", a.getString("dokun1", "tekrar")).put("dokun2", a.getString("dokun2", "muzik")).put("dokun3", a.getString("dokun3", "ozet"));
                 j.put("ses", a.getInt("ses", 80)).put("mik", a.getInt("mik", 2)).put("hiz", a.getFloat("hiz", 1.05f));
+                j.put("kamera", a.getBoolean(GozlukServis.KAMERA, false)).put("kamera_onay", a.getBoolean("kamera_onay", false))
+                 .put("kamera_coz", a.getString(GozlukServis.KAMERA_COZ, "VGA")).put("foto_sakla", a.getBoolean(GozlukServis.FOTO_SAKLA, false));
             } catch (Exception ignored) { }
             return j.toString();
         }
         @JavascriptInterface public void anahtar(String ad, boolean deger) { ayar().edit().putBoolean(ad, deger).apply(); }
-        @JavascriptInterface public void secim(String ad, String deger) { if (ad.startsWith("dokun") || "acil_kisi".equals(ad)) ayar().edit().putString(ad, deger == null ? "" : deger.trim()).apply(); }
+        @JavascriptInterface public void secim(String ad, String deger) {
+            if (ad.startsWith("dokun") || "acil_kisi".equals(ad)) ayar().edit().putString(ad, deger == null ? "" : deger.trim()).apply();
+            else if (GozlukServis.KAMERA_COZ.equals(ad) && ("QVGA".equals(deger) || "VGA".equals(deger) || "SVGA".equals(deger))) ayar().edit().putString(ad, deger).apply();
+        }
+
+        // ---- kamera (kameralı gözlük; deneme gözlüğünde telefonun kamerası)
+        /** Kamera ilk açılışta KVKK notu onaylanınca çağrılır; sonra anahtar('kamera', …) yeter. */
+        @JavascriptInterface public void kameraAc(boolean ac) {
+            SharedPreferences.Editor e = ayar().edit().putBoolean(GozlukServis.KAMERA, ac);
+            if (ac) e.putBoolean("kamera_onay", true);
+            e.apply();
+            GozlukServis s = GozlukServis.aktif;
+            if (ac && s != null && s.sanalMi() && !izinVar(android.Manifest.permission.CAMERA))
+                runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.CAMERA}, IZIN + 1));
+        }
+        @JavascriptInterface public void fotoSakla(boolean ac) { ayar().edit().putBoolean(GozlukServis.FOTO_SAKLA, ac).apply(); }
+        @JavascriptInterface public String galeri() { return FotoGaleri.liste(GozlukAyar.this); }
+        @JavascriptInterface public String fotoVeri(String ad, boolean kucuk) { return FotoGaleri.veri(GozlukAyar.this, ad, kucuk); }
+        @JavascriptInterface public void fotoSil(String ad) { FotoGaleri.sil(GozlukAyar.this, ad); }
+        @JavascriptInterface public void fotoHepsiniSil() { FotoGaleri.hepsiniSil(GozlukAyar.this); }
+        @JavascriptInterface public void fotoCek() { GozlukServis s = GozlukServis.aktif; if (s != null) runOnUiThread(s::uygulamadanFoto); }
         // sanal gözlük ve ekrandaki sap kumandası
         @JavascriptInterface public void sanalBagla() { runOnUiThread(GozlukAyar.this::sanalBagla); }
         @JavascriptInterface public void sanalBas() { GozlukServis s = GozlukServis.aktif; if (s != null) runOnUiThread(s::sanalBas); }
@@ -308,6 +335,7 @@ public class GozlukAyar extends Activity {
                 j.put("konum", izinVar(android.Manifest.permission.ACCESS_COARSE_LOCATION));
                 j.put("kesin_konum", izinVar(android.Manifest.permission.ACCESS_FINE_LOCATION));
                 j.put("mikrofon", izinVar(android.Manifest.permission.RECORD_AUDIO));
+                j.put("kamera", izinVar(android.Manifest.permission.CAMERA));
                 j.put("rehber", izinVar(android.Manifest.permission.READ_CONTACTS));
                 j.put("arama", izinVar(android.Manifest.permission.CALL_PHONE));
                 j.put("sms", izinVar(android.Manifest.permission.SEND_SMS));
@@ -324,6 +352,7 @@ public class GozlukAyar extends Activity {
             switch (ne) {
                 case "takvim": izin = new String[]{android.Manifest.permission.READ_CALENDAR}; break;
                 case "mikrofon": izin = new String[]{android.Manifest.permission.RECORD_AUDIO}; break;
+                case "kamera": izin = new String[]{android.Manifest.permission.CAMERA}; break;
                 case "rehber": izin = new String[]{android.Manifest.permission.READ_CONTACTS}; break;
                 case "arama": izin = new String[]{android.Manifest.permission.CALL_PHONE}; break;
                 case "sms": izin = new String[]{android.Manifest.permission.SEND_SMS}; break;

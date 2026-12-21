@@ -168,6 +168,19 @@ body.dokunKapali .dokunBlok,body.mikKapali .mikSatir,body.hizKapali .hizSatir,bo
 .onay input{width:18px!important;height:18px;margin:1px 0 0!important;padding:0!important;accent-color:var(--m);flex:none}
 .kvkk p{color:var(--g);font-size:14px;margin:10px 0 0}.kvkk a,.giris a{color:var(--m)}
 .acil{width:100%;border:0;border-radius:12px;padding:11px 13px;font:inherit;margin-top:8px;background:#fff}
+/* kamera: galeri, fotoğraf görüntüleyici, ilk açılış notu */
+body.kameraYok .kameraBolum{display:none!important}
+.galeri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.galeri button{border:0;padding:0;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--z)}
+.galeri img{width:100%;height:100%;object-fit:cover;display:block}
+.galeri:empty{display:none}
+#fotoBlok .ana{margin:0 0 10px}
+.fotoBak{text-align:left;max-height:92vh;overflow-y:auto}
+.fotoBak img{width:100%;max-width:none;border-radius:18px;margin:6px 0 10px;animation:none;background:var(--z);min-height:120px}
+.fotoBak .soru{font-size:12.5px;color:var(--gl)}
+.fotoBak .cevap{margin:4px 0 0;color:var(--m)!important;font-size:15px!important}
+.fotoBak .ana{margin-top:14px}
+.kOnay{padding-left:18px;margin:0 0 6px;color:var(--g);font-size:14px}.kOnay li{margin:8px 0}.kOnay b{color:var(--m)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-mik" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
@@ -198,7 +211,8 @@ body.dokunKapali .dokunBlok,body.mikKapali .mikSatir,body.hizKapali .hizSatir,bo
     <div class="baslik">Sap kumandası</div>
     <div class="sapBas" id="sapBas">Basılı tut<br>ve konuş</div>
     <div class="sapDok"><button onclick="Gozluk.sanalDokun(1)">1 dokunuş</button><button onclick="Gozluk.sanalDokun(2)">2 dokunuş</button><button onclick="Gozluk.sanalDokun(3)">3 dokunuş</button></div>
-    <p class="ipucu">Ses telefonun hoparlöründen gelir.</p>
+    <div class="sapDok kameraBolum"><button onclick="Gozluk.fotoCek()">Kamera: ne görüyorsun?</button></div>
+    <p class="ipucu">Ses telefonun hoparlöründen, fotoğraf telefonun arka kamerasından gelir.</p>
   </div>
   <div class="kurulum" id="kurulum" hidden></div>
   <div class="izgara" id="hizli">
@@ -213,6 +227,9 @@ body.dokunKapali .dokunBlok,body.mikKapali .mikSatir,body.hizKapali .hizSatir,bo
     <div><b id="bNot">0</b><small>not</small></div>
   </div>
   <button class="ozKart" onclick="ozellikAc()"><b>100</b><span style="flex:1;position:relative">Özellikler<small>100 özelliği aç ya da kapat</small></span><svg class="i"><use href="#i-ileri"/></svg></button>
+  <div id="fotoBlok" class="kameraBolum" hidden><h2>Fotoğraflar</h2>
+    <button class="ana ikincil" id="fotoCekDug" onclick="Gozluk.fotoCek()">Fotoğraf çek ve sor</button>
+    <div class="galeri" id="galeri"></div><p class="ipucu" id="galeriNot"></p></div>
   <div id="hatBlok"><h2>Hatırlatıcılar</h2><div class="liste" id="hatirlaticilar"></div></div>
   <div id="notBlok"><h2>Notlar</h2><div class="liste" id="notlar"></div></div>
   <p class="ipucu">Gözlüğe “not al süt alınacak” ya da “20 dakika sonra çayı hatırlat” demen yeter.</p>
@@ -223,6 +240,7 @@ body.dokunKapali .dokunBlok,body.mikKapali .mikSatir,body.hizKapali .hizSatir,bo
     <li><b>Mesaja cevap:</b> “cevap ver geliyorum” de, iki dokunuşla onayla.</li>
     <li><b>Arama ve mesaj:</b> “annemi ara” (dokunursan vazgeçer), “Ali’ye mesaj at geliyorum” (iki dokunuşla gönder).</li>
     <li><b>Yolda:</b> “arabamı park ettim”, “arabam nerede”, “eve yol tarifi”, “en yakın eczane”.</li>
+    <li class="kameraBolum"><b>Kamera (açıksa):</b> “ne görüyorsun”, “bunu oku”, “bu ne”, “fotoğraf çek” ya da gözlükte iki dokunuş.</li>
     <li><b>Diğerleri:</b> günaydın, saat kaç, hava nasıl, kronometre başlat, 100 dolar kaç lira, 25 dakika odaklan, feneri aç, kaç adım attım, telefonumu bul.</li>
   </ul></details>
 </section>
@@ -266,6 +284,17 @@ body.dokunKapali .dokunBlok,body.mikKapali .mikSatir,body.hizKapali .hizSatir,bo
     <div class="satir mikSatir"><div class="m">Mikrofon hassasiyeti<small id="mikDeger"></small><input type="range" min="0" max="4" step="1" id="mik"></div></div>
     <div class="satir hizSatir"><div class="m">Konuşma hızı<small id="hizDeger"></small><input type="range" min="0.7" max="1.6" step="0.05" id="hiz"></div></div>
   </div>
+  <h2 class="kameraBolum">Kamera</h2>
+  <div class="liste kameraBolum">
+    <div class="satir"><div class="m">Kamera<small>Yalnız sen isteyince tek fotoğraf: “ne görüyorsun”, “bunu oku”, “bu ne”, “fotoğraf çek” ya da gözlükte iki dokunuş</small></div>
+      <label class="anah"><input type="checkbox" id="kameraAnah" onchange="kameraDegis(this.checked)"><span></span></label></div>
+    <div class="satir"><div class="m">Çözünürlük<small>Yüksek çözünürlük yazıyı daha iyi okur ama daha yavaş gelir</small></div>
+      <select id="kameraCoz" onchange="Gozluk.secim('kamera_coz',this.value)"><option value="QVGA">320×240 · hızlı</option><option value="VGA">640×480 · önerilen</option><option value="SVGA">800×600 · yazı için</option></select></div>
+    <div class="satir"><div class="m">Fotoğrafları telefonda sakla<small>Kapalıysa fotoğraf yalnız soruyu cevaplamak için kullanılır, telefonda kalmaz</small></div>
+      <label class="anah"><input type="checkbox" id="fotoSaklaAnah" onchange="fotoSaklaDegis(this.checked)"><span></span></label></div>
+    <div class="satir" id="kameraIzin" hidden><div class="m">Kamera izni<small>Deneme gözlüğü telefonun kamerasını kullanır</small></div><button class="etiket e-yeni" style="border:0" onclick="Gozluk.izinIste('kamera')">İzin ver</button></div>
+  </div>
+  <p class="ipucu kameraBolum">Fotoğraf, sorunla birlikte cevap üretmek için Remi sunucusuna gider; cevap gelince sunucudaki kopyasının silinmesi istenir. Ayrıntı <a href="#" style="color:var(--m)" onclick="event.preventDefault();kvkkAc()">KVKK metninde</a>.</p>
   <h2 class="acilBolum">Acil durum</h2>
   <div class="liste acilBolum" id="acilBlok">
     <div class="satir"><div class="m">Acil durum kişisi<small>Gözlüğe “acil durum” deyip iki kez dokununca</small><input class="acil" id="acil" placeholder="Rehberdeki ad ya da numara"></div></div>
@@ -281,6 +310,7 @@ body.dokunKapali .dokunBlok,body.mikKapali .mikSatir,body.hizKapali .hizSatir,bo
     <ul>
       <li><b>Hesap:</b> Remi kullanıcı adın ve oturum anahtarın. Parolan telefonda saklanmaz; yalnız giriş sırasında Remi sunucusuna gider. <b>Google ile</b> girersen giriş Remi uygulamasında yapılır; Google adını, e-posta adresini ve hesap kimliğini senin onayınla Remi’ye gönderir.</li>
       <li><b>Konuşmalar:</b> Sapa basılı tutunca kaydedilen ses yazıya çevrilir. <b>Ses kaydı saklanmaz.</b> Soru ve cevap yazısı cevap üretmek için Remi sunucusuna gönderilir; konuşma geçmişi yalnız bu telefonda tutulur ve istediğin an silinir.</li>
+      <li><b>Kamera (kameralı gözlük):</b> Varsayılan kapalı. Açarsan yalnız sen istediğinde (“ne görüyorsun”, “bunu oku”, “bu ne”, “fotoğraf çek” ya da gözlükte iki dokunuş) tek fotoğraf çekilir; sürekli çekim ve video yok. Fotoğraf Bluetooth ile telefona, oradan sorunla birlikte Remi sunucusuna gider; cevap üretildikten sonra sunucudaki sohbetin ve fotoğrafın silinmesi istenir. “Fotoğrafları telefonda sakla” açıksa fotoğraf yalnız bu uygulamanın klasöründe durur ve buradan silinir. Remi fotoğraftaki kişilerin kimliğini tahmin etmez; çevrendekilerin izni olmadan fotoğraflarını çekme.</li>
       <li><b>Bildirimler ve aramalar:</b> İzin verirsen seçtiğin uygulamaların bildirimleri ve arayan kişinin adı telefonda okunur. Özetlemeyi sen istersen metin Remi sunucusuna gider.</li>
       <li><b>Konum:</b> Hava, “neredeyim”, park yeri ve yol tarifi için. Park yeri yalnız telefonda saklanır.</li>
       <li><b>Rehber, takvim, arama geçmişi, adım:</b> Yalnız sen istediğinde telefonda okunur; sunucuya gönderilmez. Acil durum ve SMS, onayınla gönderilir.</li>
@@ -317,6 +347,29 @@ body.dokunKapali .dokunBlok,body.mikKapali .mikSatir,body.hizKapali .hizSatir,bo
     <button class="ana" id="perdeDug" onclick="sanalBaglan()">Bağlan</button>
     <button class="ana ikincil" onclick="perdeKapat()">Şimdi değil</button>
   </div>
+</div>
+<div class="perde" id="fotoPerde" onclick="if(event.target===this)fotoKapat()">
+  <div class="levha fotoBak"><div class="tutac"></div>
+    <img id="fotoBuyuk" alt="Gözlükle çekilen fotoğraf">
+    <div class="soru" id="fotoSoru"></div><p class="cevap" id="fotoCevap"></p>
+    <button class="ana ikincil tehlike" id="fotoSilDug">Fotoğrafı sil</button>
+    <button class="ana ikincil" onclick="fotoKapat()">Kapat</button>
+  </div>
+</div>
+<div class="giris" id="kameraOnay" hidden>
+  <div class="gUst"><span class="logo">rem<i>ı</i></span></div>
+  <h1>Kamerayı aç</h1>
+  <p>Açmadan önce fotoğraflarına ne olduğunu bil.</p>
+  <ul class="kOnay">
+    <li><b>Neden:</b> “Ne görüyorsun”, “bunu oku”, “bu ne” sorularını cevaplamak ve istersen fotoğraf çekmek için.</li>
+    <li><b>Ne zaman:</b> Yalnız sen isteyince tek fotoğraf. Sürekli çekim, video ya da arka planda çekim yok.</li>
+    <li><b>Nereye gider:</b> Gözlükten Bluetooth ile telefona, oradan sorunla birlikte Remi sunucusuna. Cevap gelince sunucudaki sohbetin ve fotoğrafın silinmesi istenir. Reklam yok, veri satışı yok.</li>
+    <li><b>Telefonda:</b> “Fotoğrafları telefonda sakla” açıksa yalnız bu uygulamanın klasöründe durur (galeri uygulamaları görmez), buradan silersin. Varsayılan kapalı.</li>
+    <li><b>Çevrendekiler:</b> İnsanların izni olmadan fotoğraflarını çekme. Remi fotoğraftaki kişilerin kim olduğunu tahmin etmez.</li>
+  </ul>
+  <p class="kucuk" style="text-align:left;margin:4px 0 0">Ayrıntı: Ayarlar → Gizlilik → KVKK aydınlatma metni. Kamerayı istediğin an kapatabilirsin.</p>
+  <button class="ana" onclick="kameraOnayla()">Anladım, kamerayı aç</button>
+  <button class="ana ikincil" onclick="$('#kameraOnay').hidden=true">Vazgeç</button>
 </div>
 <div class="giris" id="giris" hidden>
   <div class="gUst"><span class="logo">rem<i>ı</i></span><button class="gec" type="button" onclick="girisKapat(true)">Şimdilik geç</button></div>
@@ -367,6 +420,9 @@ const OZ_AYAR = {2: 'remi_sesi', 3: 'baglam', 31: 'takvim_anons', 33: 'sabah_oze
 // gözlüğün temeli: kapatılırsa gözlük çalışmaz ya da donanımda sabit
 // kapatılamayanlar: ses zaten hiç kaydedilmiyor; kayıt ışığı çevredekiler için gizlilik uyarısı
 const OZ_TEMEL = {85: 'Ses hiç kaydedilmez; kapatılacak bir şey yok', 88: 'Çevrendekiler dinlendiğini bilsin diye hep açık'};
+// kamera isteyenler: eski (kamerasız) gözlükte "Donanım gerekir" görünür
+const OZ_KAMERA = {89: 1, 91: 1, 92: 1};
+const ozDurum = (o, no, kam) => OZ_KAMERA[no] && !kam ? 'donanim' : o[2];
 function ozAcikMi(no) {
   if (OZ_AYAR[no]) { const a = J(Gozluk.ayarlar, {}); return !!a[OZ_AYAR[no]]; }
   return !J(Gozluk.kapaliOzellikler, []).includes(String(no));
@@ -390,23 +446,24 @@ function ozUygula() {
   for (const [no, sinif] of [[78, 'dokunKapali'], [79, 'mikKapali'], [80, 'hizKapali'], [86, 'silKapali'], [87, 'uygKapali'], [56, 'acilKapali']]) document.body.classList.toggle(sinif, k.has(String(no)));
 }
 function ozellikCiz() {
-  const say = {hepsi: OZELLIKLER.length}; OZELLIKLER.forEach(o => say[o[2]] = (say[o[2]] || 0) + 1);
+  const kam = !!J(Gozluk.durum, {}).kamera;
+  const say = {hepsi: OZELLIKLER.length}; OZELLIKLER.forEach((o, i) => { const d = ozDurum(o, i + 1, kam); say[d] = (say[d] || 0) + 1; });
   let acikSay = 0;
-  OZELLIKLER.forEach((o, i) => { if ((o[2] === 'var' || o[2] === 'yeni') && (OZ_TEMEL[i + 1] || ozAcikMi(i + 1))) acikSay++; });
+  OZELLIKLER.forEach((o, i) => { const d = ozDurum(o, i + 1, kam); if ((d === 'var' || d === 'yeni') && (OZ_TEMEL[i + 1] || ozAcikMi(i + 1))) acikSay++; });
   $('#ozSay').textContent = `${acikSay} / ${say.var + say.yeni} özellik açık`;
   $('#filtre').innerHTML = [['hepsi', 'Hepsi'], ['yeni', 'Yeni'], ['var', 'Var'], ['sonra', 'Yakında'], ['donanim', 'Donanım gerekir']]
     .map(([k, t]) => `<button class="${k === ozFiltre ? 'on' : ''}" onclick="ozFiltre='${k}';ozellikCiz()">${t} · ${say[k] || 0}</button>`).join('');
   let h = '', grup = '';
   OZELLIKLER.forEach((o, i) => {
-    const no = i + 1;
-    if (ozFiltre !== 'hepsi' && o[2] !== ozFiltre) return;
+    const no = i + 1, dr = ozDurum(o, no, kam);
+    if (ozFiltre !== 'hepsi' && dr !== ozFiltre) return;
     if (o[0] !== grup) { if (grup) h += '</div>'; grup = o[0]; h += `<h2>${esc(grup)}</h2><div class="liste">`; }
-    const hazir = o[2] === 'var' || o[2] === 'yeni', acik = hazir && (OZ_TEMEL[no] || ozAcikMi(no));
-    const alt = !hazir ? (o[2] === 'donanim' ? 'Bu gözlükte donanımı yok' : 'Henüz yok, yakında') + (o[3] ? ' · ' + o[3] : '') : OZ_TEMEL[no] ? OZ_TEMEL[no] : o[3];
-    const sag = !hazir ? `<span class="etiket e-${o[2]}">${DURUM[o[2]]}</span>`
+    const hazir = dr === 'var' || dr === 'yeni', acik = hazir && (OZ_TEMEL[no] || ozAcikMi(no));
+    const alt = !hazir ? (dr === 'donanim' ? (OZ_KAMERA[no] ? 'Kameralı gözlük (v2) gerekir' : 'Bu gözlükte donanımı yok') : 'Henüz yok, yakında') + (o[3] && !OZ_KAMERA[no] ? ' · ' + o[3] : '') : OZ_TEMEL[no] ? OZ_TEMEL[no] : o[3];
+    const sag = !hazir ? `<span class="etiket e-${dr}">${DURUM[dr]}</span>`
       : OZ_TEMEL[no] ? '<span class="etiket e-donanim">Hep açık</span>'
       : `<label class="anah"><input type="checkbox" ${acik ? 'checked' : ''} onchange="ozDegis(${no},this.checked)"><span></span></label>`;
-    h += `<div class="satir${hazir ? '' : ' soluk'}"><div class="m">${no}. ${esc(o[1])}${o[2] === 'yeni' ? ' <span class="yeniNokta">yeni</span>' : ''}${alt ? `<small>${esc(alt)}</small>` : ''}</div>${sag}</div>`;
+    h += `<div class="satir${hazir ? '' : ' soluk'}"><div class="m">${no}. ${esc(o[1])}${dr === 'yeni' ? ' <span class="yeniNokta">yeni</span>' : ''}${alt ? `<small>${esc(alt)}</small>` : ''}</div>${sag}</div>`;
   });
   $('#ozListe').innerHTML = h + (grup ? '</div>' : '');
 }
@@ -439,6 +496,8 @@ function cihazCiz() {
   $('#bugun').hidden = !d.eslendi;
   $('#bAdim').textContent = d.adim >= 0 ? Number(d.adim).toLocaleString('tr-TR') : '—';
   $('#bHat').textContent = J(Gozluk.hatirlaticilar, []).length; $('#bNot').textContent = J(Gozluk.notlar, []).length;
+  document.body.classList.toggle('kameraYok', !d.kamera);
+  fotoCiz(d);
   const hap = $('#hap'); hap.classList.toggle('bagli', !!d.bagli);
   $('#hero').classList.toggle('kopuk', !d.bagli);
   $('#durumYazi').textContent = !d.eslendi ? 'Eşli değil' : (d.durum || (d.bagli ? 'Bağlı' : 'Bağlantı yok')) + (d.cevirli ? ' · çeviri: ' + d.cevirli : '');
@@ -541,7 +600,7 @@ const OZELLIK = [
   ['pil_uyari', 'Düşük pil uyarısı', 'Gözlük pili %15’e inince söyler'],
   ['unutma', 'Unutma uyarısı', 'Bağlantı uzun süre sonra koparsa telefona bildirim'],
 ];
-const EYLEM = [['tekrar', 'Son cevabı tekrarla'], ['dinle', 'Dinle (dokun-konuş)'], ['muzik', 'Müzik oynat/durdur'], ['ozet', 'Saat, pil ve sıradaki etkinlik'], ['bildirim', 'Son bildirimleri oku'], ['yok', 'Hiçbir şey']];
+const EYLEM = [['tekrar', 'Son cevabı tekrarla'], ['dinle', 'Dinle (dokun-konuş)'], ['muzik', 'Müzik oynat/durdur'], ['ozet', 'Saat, pil ve sıradaki etkinlik'], ['bildirim', 'Son bildirimleri oku'], ['foto', 'Fotoğraf çek, ne gördüğünü söyle (kamera)'], ['yok', 'Hiçbir şey']];
 function ayarCiz() {
   const a = J(Gozluk.ayarlar, {});
   $('#ozellikler').innerHTML = OZELLIK.map(([k, ad, alt]) => `<div class="satir"><div class="m">${ad}<small>${alt}</small></div>
@@ -556,6 +615,7 @@ function ayarCiz() {
   const acil = $('#acil'); acil.value = a.acil_kisi || ''; acil.onchange = () => { Gozluk.secim('acil_kisi', acil.value); setTimeout(acilCiz, 100); };
   acilCiz();
   izinCiz();
+  kameraCiz();
   const u = J(Gozluk.uygulamalar, []);
   $('#uygulamalar').innerHTML = u.length ? u.map(o => `<div class="satir"><div class="m">${esc(o.ad)}</div>
     <label class="anah"><input type="checkbox" ${o.secili ? 'checked' : ''} onchange="Gozluk.uygulamaSec('${o.paket}',this.checked)"><span></span></label></div>`).join('') : '<div class="bos">Desteklenen mesaj uygulaması bulunamadı.</div>';
@@ -563,10 +623,10 @@ function ayarCiz() {
 const IZINLER = [['bildirim', 'Bildirim erişimi', 'Bildirim okuma, cevap, müzik kumandası'], ['mikrofon', 'Mikrofon', 'Deneme gözlüğü telefonun mikrofonunu kullanır'],
   ['konum', 'Konum', 'Hava, neredeyim'], ['kesin_konum', 'Kesin konum', 'Park yeri ve arabam nerede'], ['takvim', 'Takvim', 'Günün programı ve toplantı hatırlatması'],
   ['rehber', 'Rehber', 'Kişileri adıyla bulmak için'], ['arama', 'Telefon araması', '“Annemi ara”, acil durumda arama'], ['sms', 'SMS gönderme', '“Ali’ye mesaj at”, acil durumda konum'],
-  ['aramalar', 'Arama geçmişi', '“Kim aradı”'], ['adim', 'Fiziksel etkinlik', 'Adım sayısı']];
+  ['aramalar', 'Arama geçmişi', '“Kim aradı”'], ['adim', 'Fiziksel etkinlik', 'Adım sayısı'], ['kamera', 'Kamera', 'Deneme gözlüğü telefonun kamerasını kullanır']];
 function izinCiz() {
-  const i = J(Gozluk.izinler, {});
-  $('#izinler').innerHTML = IZINLER.map(([k, ad, alt]) => `<div class="satir"><div class="m">${ad}<small>${alt}</small></div>${i[k]
+  const i = J(Gozluk.izinler, {}), sanal = !!J(Gozluk.durum, {}).sanal;
+  $('#izinler').innerHTML = IZINLER.filter(([k]) => k !== 'kamera' || sanal).map(([k, ad, alt]) => `<div class="satir"><div class="m">${ad}<small>${alt}</small></div>${i[k]
     ? `<button class="etiket e-var" style="border:0" title="Kapatmak için dokun" onclick="Gozluk.izinAyarAc('${k}')">Açık</button>` : `<button class="etiket e-yeni" style="border:0" onclick="${k === 'bildirim' ? 'Gozluk.bildirimIzni()' : `Gozluk.izinIste('${k === 'kesin_konum' ? 'konum' : k}')`}">İzin ver</button>`}</div>`).join('');
 }
 function acilCiz() {
@@ -580,7 +640,51 @@ function acilCiz() {
   $('#acilIzin').hidden = !eksik.length;
   $('#acilIzin').innerHTML = `<div class="m">İzin eksik<small>${eksik.join(', ')}</small></div><button class="etiket e-yeni" style="border:0" onclick="Gozluk.izinIste('acil')">İzin ver</button>`;
 }
-window.izinYenile = () => { izinCiz(); kurulumCiz(); acilCiz(); };
+// ---- kamera
+function kameraCiz() {
+  const a = J(Gozluk.ayarlar, {}), d = J(Gozluk.durum, {}), i = J(Gozluk.izinler, {});
+  $('#kameraAnah').checked = !!a.kamera; $('#kameraCoz').value = a.kamera_coz || 'VGA'; $('#fotoSaklaAnah').checked = !!a.foto_sakla;
+  $('#kameraCoz').disabled = $('#fotoSaklaAnah').disabled = !a.kamera;
+  $('#kameraIzin').hidden = !(a.kamera && d.sanal && !i.kamera);
+}
+function kameraDegis(ac) {
+  const a = J(Gozluk.ayarlar, {});
+  if (ac && !a.kamera_onay) { $('#kameraAnah').checked = false; $('#kameraOnay').hidden = false; $('#kameraOnay').scrollTop = 0; return; }
+  Gozluk.kameraAc(ac); kameraCiz(); fotoCiz();
+}
+function kameraOnayla() { $('#kameraOnay').hidden = true; Gozluk.kameraAc(true); setTimeout(() => { kameraCiz(); fotoCiz(); izinCiz(); }, 300); }
+function fotoSaklaDegis(ac) {
+  const n = J(Gozluk.galeri, []).length;
+  if (!ac && n && confirm(`Telefondaki ${n} fotoğraf da silinsin mi?`)) Gozluk.fotoHepsiniSil();
+  Gozluk.fotoSakla(ac); fotoCiz();
+}
+const kucukler = {};   // ad -> küçük resim (data: adresi), her fotoğraf bir kez okunur
+let sonGaleri = '';
+function fotoCiz(d) {
+  d = d || J(Gozluk.durum, {});
+  const a = J(Gozluk.ayarlar, {}), l = J(Gozluk.galeri, []);
+  $('#fotoBlok').hidden = !d.kamera && !l.length;
+  $('#fotoBlok').classList.toggle('kameraBolum', !l.length);   // eski gözlüğe dönülse de saklanan fotoğraflar görünsün
+  $('#fotoCekDug').hidden = !(a.kamera && d.bagli && d.kamera);
+  $('#galeriNot').textContent = !a.kamera ? 'Kamera kapalı. Ayarlar → Kamera bölümünden açabilirsin.'
+    : !a.foto_sakla ? 'Fotoğraflar telefonda saklanmıyor. Saklamak için Ayarlar → Kamera.' : l.length ? 'Fotoğraflar yalnız bu telefonda, bu uygulamanın içinde durur.' : 'Henüz fotoğraf yok.';
+  const anahtar = l.map(o => o.ad + (o.cevap ? 1 : 0)).join();
+  if (anahtar === sonGaleri) return; sonGaleri = anahtar;
+  $('#galeri').innerHTML = l.slice(-30).reverse().map(o => {
+    if (!kucukler[o.ad]) kucukler[o.ad] = Gozluk.fotoVeri(o.ad, true);
+    return `<button onclick="fotoAc('${esc(o.ad)}')" aria-label="${esc(o.soru)} · ${gun(o.t)} ${saat(o.t)}"><img src="${kucukler[o.ad]}" alt=""></button>`;
+  }).join('');
+}
+function fotoAc(ad) {
+  const o = J(Gozluk.galeri, []).find(x => x.ad === ad); if (!o) return;
+  $('#fotoBuyuk').src = Gozluk.fotoVeri(ad, false);
+  $('#fotoSoru').textContent = `${gun(o.t)} · ${saat(o.t)} · ${o.soru || ''}`;
+  $('#fotoCevap').textContent = o.cevap || 'Remi’nin cevabı bekleniyor…';
+  $('#fotoSilDug').onclick = () => { if (!confirm('Bu fotoğraf silinsin mi?')) return; Gozluk.fotoSil(ad); delete kucukler[ad]; fotoKapat(); sonGaleri = 'x'; fotoCiz(); };
+  $('#fotoPerde').classList.add('on');
+}
+function fotoKapat() { $('#fotoPerde').classList.remove('on'); $('#fotoBuyuk').removeAttribute('src'); }
+window.izinYenile = () => { izinCiz(); kurulumCiz(); acilCiz(); kameraCiz(); };
 window.guncelle = () => { cihazCiz(); listelerCiz(); $('#testAnah').checked = !!J(Gozluk.hesap, {}).test; if ($('#s-remi').classList.contains('on')) sohbetCiz(false); };
 cihazCiz(); kurulumCiz(); listelerCiz(); ayarCiz(); hesapGuncelle(); ozUygula();
 (() => { const h = J(Gozluk.hesap, {}); let gec = null; try { gec = localStorage.getItem('girisGecildi'); } catch (e) {} if (!h.oturum && !gec) girisAc(); })();

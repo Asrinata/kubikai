@@ -27,3 +27,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+dependencies {
+    // yalnız JVM birim testleri (FotoBirlestiriciTest); uygulamaya bağımlılık eklemez
+    testImplementation("junit:junit:4.13.2")
+}

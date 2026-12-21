@@ -99,11 +99,11 @@ const OZELLIKLER = [
   ['Gizlilik', 'Geçmişi silme', 'var', ''],
   ['Gizlilik', 'Okunacak uygulamaları seç', 'var', ''],
   ['Gizlilik', 'Kayıt sırasında ışık', 'var', 'Gözlük dinlerken LED yanar.'],
-  // ----------------------------------------------------------------- Kamera ve ekran (bu gözlükte yok)
-  ['Kamera ve ekran', 'Fotoğraf çekme', 'donanim', 'Kamera gerekir.'],
+  // ----------------------------------------------------------------- Kamera ve ekran (fotoğraf, görsel soru, okuma: kameralı gözlük v2)
+  ['Kamera ve ekran', 'Fotoğraf çekme', 'yeni', '“Fotoğraf çek”. İstersen telefonda saklanır. Kameralı gözlük gerekir.'],
   ['Kamera ve ekran', 'Video kaydı', 'donanim', 'Kamera gerekir.'],
-  ['Kamera ve ekran', '“Ne görüyorsun?” görsel soru', 'donanim', 'Kamera gerekir.'],
-  ['Kamera ve ekran', 'Tabela ve menü okuma', 'donanim', 'Kamera gerekir.'],
+  ['Kamera ve ekran', '“Ne görüyorsun?” görsel soru', 'yeni', '“Ne görüyorsun”, “bu ne” ya da gözlükte iki dokunuş. Kameralı gözlük gerekir.'],
+  ['Kamera ve ekran', 'Tabela ve menü okuma', 'yeni', '“Bunu oku”. Kameralı gözlük gerekir.'],
   ['Kamera ve ekran', 'QR kod okuma', 'donanim', 'Kamera gerekir.'],
   ['Kamera ve ekran', 'Canlı yayın', 'donanim', 'Kamera gerekir.'],
   ['Kamera ve ekran', 'Gözünden görüntülü arama', 'donanim', 'Kamera gerekir.'],
