@@ -102,6 +102,9 @@ ses akışı durur → CPU 240 MHz'e çıkar (klasik ESP32'de kamera verisini i�
 kamera açılır, 3 kare atılır (pozlama otursun), JPEG PSRAM'e kopyalanır → kamera tamamen kapanır, CPU 80 MHz'e
 döner → CRC-32 hesaplanır, `FOTO+ <bayt> <crc>` ve parçalar gider, sonunda `FOTO.`. VGA, JPEG kalite 12 tipik
 olarak 20–50 KB; MTU 247'de parça başına 242 bayt.
+Aktarım sürerken yeni `FOTO` gelirse eskisi sessizce bırakılır, yenisi baştan gönderilir (telefon eksik ya da
+bozuk fotoğrafta bir kez yeniden `FOTO` ister). Bir parça 3.5 sn gönderilemezse ya da toplam 20 sn aşılırsa
+`FOTO! ZAMAN`; bunlar telefonun 4 sn / 45 sn zaman aşımlarının içinde kalır.
 
 **MTU.** Gözlük 247 önerir. Telefon 800 ms içinde MTU değişimi başlatmazsa gözlük kendisi başlatır. Bağlantıda
 veri uzunluğu genişletmesi (DLE, 251 bayt) da istenir. Parça boyu her fotoğrafta o anki MTU'dan hesaplanır.
@@ -167,7 +170,8 @@ Telefon tarafının birleştirme mantığı için başvuru: `remi_cekirdek.h` �
    Mikrofon kaydı sessizse INMP441 L/R pininin GND'de olduğunu kontrol et.
 4. **Fotoğraf:** nRF Connect ile 0002 ve 0005'e abone ol, 0002'ye `FOTO` yaz: `FOTO+ …`, parçalar, `FOTO.`
    gelmeli. `FOTO:QVGA`, `FOTO:SVGA`, `FOTO:XYZ` (→ `FOTO! BOYUT`) dene. 0005'e abone olmadan `FOTO`
-   → `FOTO! ABONE`. Arka arkaya 20 fotoğraf çek (kamera aç/kapa kararlılığı).
+   → `FOTO! ABONE`. Arka arkaya 20 fotoğraf çek (kamera aç/kapa kararlılığı). `FOTO` yazıp `FOTO+` gelene
+   kadar geçen süre 8 sn'nin çok altında olmalı. Aktarım ortasında yeniden `FOTO` yaz: eskisi kesilip yeni `FOTO+` gelmeli.
 5. **Kayıt sırasında `FOTO`:** `KAYIT:BITTI|FOTO` gelmeli; çalma sırasında `CALMA:KESILDI`.
 6. **Dokunuşla fotoğraf:** 0005'e abone iken 2 dokunuş → `FOTO:DOKUN` + fotoğraf. `FOTODOKUN:0` ile kapanmalı.
 7. **Pil:** multimetreyle pil gerilimini ölç, `DURUM` cevabıyla karşılaştır (±50 mV hedef). 3.5 V civarında

@@ -85,7 +85,9 @@ Servis ve eski karakteristikler değişmez (`5e3a0001..0004-7265-6d69-2d67-6f7a6
 - Parça boyu bağlantıdaki MTU'ya göre değişir (MTU 247 → 242 bayt veri); telefon boyu sabit varsaymasın.
 - `FOTO! <neden>` nedenleri: `ABONE` (0005'e abone olunmamış), `BOYUT` (bilinmeyen boyut), `PIL` (pil kamera için
   fazla düşük), `BELLEK` (PSRAM yok / yer yok), `KAMERA` (kamera açılamadı), `CEKIM` (kare alınamadı), `ZAMAN`
-  (gönderim 20 sn'de bitmedi). Bağlantı koparsa mesaj gönderilemez; telefon yarım fotoğrafı atar.
+  (gönderim 20 sn'de bitmedi ya da bir parça 3.5 sn takıldı). Bağlantı koparsa mesaj gönderilemez; telefon yarım fotoğrafı atar.
+- Aktarım sürerken yeni `FOTO` gelirse gözlük eskisini sessizce bırakır (`FOTO.`/`FOTO!` göndermez) ve yeniyi
+  baştan, yeni `FOTO+` ile gönderir.
 - Dokunuşla fotoğraf: yalnız telefon 0005'e **abone olmuşsa** çalışır (eski uygulama abone olmadığı için onun için
   her şey eskisi gibi: `DOKUN:n` gider). Abone varken ayarlı dokunuş sayısında `DOKUN:n` yerine önce `FOTO:DOKUN`
   satırı, sonra normal `FOTO+ ...` akışı gelir. Telefon bunu "ne görüyorsun" diye yorumlar.

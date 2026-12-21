@@ -70,7 +70,7 @@ const int CAM_D7 = 35, CAM_D6 = 34, CAM_D5 = 39, CAM_D4 = 36, CAM_D3 = 21, CAM_D
 
 const int ORNEK = 16000;
 const int PAKET_ORNEK = 480;                        // 30 ms: 240 bayt ADPCM + 4 bayt başlık
-const uint32_t KAYIT_MAX_MS = 20000, UYKU_MS = 10UL * 60 * 1000, FOTO_ZAMAN_MS = 20000;
+const uint32_t KAYIT_MAX_MS = 20000, UYKU_MS = 10UL * 60 * 1000, FOTO_ZAMAN_MS = 20000, PARCA_ZAMAN_MS = 3500;
 const int CPU_BOS = 80, CPU_KAMERA = 240;
 
 Preferences tercih;
@@ -380,7 +380,21 @@ const char *fotoCek(FotoBoyut b, uint8_t *&jpeg, size_t &boy) {
   return hata;
 }
 
+// telefondan gelen komut satırları: küçük kuyruk (Bluetooth görevinden loop'a)
+char satirlar[8][128]; volatile int satirYaz = 0, satirOku = 0;
+// Kuyrukta bekleyen bir FOTO isteği var mı (telefon eksik/bozuk fotoğrafta yeniden FOTO yazar).
+bool yeniFotoBekliyor() {
+  FotoBoyut b;
+  for (int i = satirOku; i != satirYaz; i = (i + 1) % 8) {
+    char t[128]; strncpy(t, satirlar[i], sizeof(t)); t[127] = 0;
+    String s(t); s.trim();
+    if (fotoKomutuCoz(s.c_str(), b) != FOTO_DEGIL) return true;
+  }
+  return false;
+}
+
 // Parçalar 0005'ten notify ile gider; NimBLE tamponu dolunca kısa bekleyip yeniden dener.
+// Telefon zaman aşımları (ANDROID_KAMERA.md): FOTO+ için 8 sn, parçalar arası 4 sn, toplam 45 sn.
 const char *fotoGonder(const uint8_t *jpeg, size_t boy) {
   uint16_t mtu = sunucu->getPeerMTU(baglantiNo);
   size_t vb = parcaVeriBoyu(mtu);
@@ -393,12 +407,14 @@ const char *fotoGonder(const uint8_t *jpeg, size_t boy) {
   for (uint32_t s = 0;; s++) {
     size_t n = parcaHazirla(jpeg, boy, vb, s, parca);
     if (!n) break;
+    uint32_t parcaBasla = millis();
     while (!fotoKar->notify(parca, n, baglantiNo)) {
       if (!bagli) return "KOPTU";
-      if (millis() - basla > FOTO_ZAMAN_MS) return "ZAMAN";
+      if (millis() - basla > FOTO_ZAMAN_MS || millis() - parcaBasla > PARCA_ZAMAN_MS) return "ZAMAN";
       delay(3);
     }
     if (!bagli) return "KOPTU";
+    if (yeniFotoBekliyor()) return "YENI";        // eskisini bırak, yeni istek loop'ta baştan gönderilir
   }
   G("foto: %lu ms\n", (unsigned long)(millis() - basla));
   gonder("FOTO.");
@@ -415,7 +431,7 @@ void fotoIsle(FotoBoyut b, bool dokunmayla) {
   const char *hata = fotoCek(b, jpeg, boy);
   if (!hata) hata = fotoGonder(jpeg, boy);
   free(jpeg);
-  if (hata && strcmp(hata, "KOPTU") != 0) gonder(String("FOTO! ") + hata);
+  if (hata && strcmp(hata, "KOPTU") != 0 && strcmp(hata, "YENI") != 0) gonder(String("FOTO! ") + hata);
   if (hata) G("foto: hata %s\n", hata);
   sonEtkinlik = millis();
 }
@@ -435,8 +451,6 @@ class SunucuCB : public NimBLEServerCallbacks {
   void onMTUChange(uint16_t mtu, NimBLEConnInfo &) override { G("mtu: %u\n", mtu); }
 };
 
-// telefondan gelen komut satırları: küçük kuyruk (Bluetooth görevinden loop'a)
-char satirlar[8][128]; volatile int satirYaz = 0, satirOku = 0;
 class KontrolCB : public NimBLECharacteristicCallbacks {
   void onWrite(NimBLECharacteristic *k, NimBLEConnInfo &) override {
     NimBLEAttValue v = k->getValue();
