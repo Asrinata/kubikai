@@ -33,7 +33,7 @@ PSRAM: 16, 17. Flaş LED: 4. Kırmızı LED: 33. Seri: 1 (TX), 3 (RX).
 | TTP223 OUT | 2 | RTC pini, ext0 ile uykudan uyandırır |
 | PAM8302 SD | 3 (RX) | isteğe bağlı, açılıştan sonra çıkış olarak kullanılır; seri günlük TX'ten (1) akmaya devam eder |
 | Kamera güç kesme | 32 | PWDN, fotoğraf yokken kamera kapalı |
-| Pil ölçümü | — | Boş ADC1 pini yok. Firmware oturumu GPIO33 (kırmızı LED'li) üstünde bölücüyle okumayı denesin; olmazsa yüzde gösterme |
+| Pil ölçümü | 33 | ADC1_CH5. Pil+ (anahtardan sonra) → **82 kΩ** → GPIO33 → **100 kΩ** → GND, GPIO33–GND arası **100 nF**. Kart üstü kırmızı LED artık LED olarak kullanılmaz (ayrıntı: `RemiGozlukCam/README.md`, "Pil ölçümü") |
 
 I2S0 kamerada, mikrofon **I2S1**'de. Klasik ESP32'de PDM TX yalnız I2S0'da olduğu için ses çıkışı PWM/sigma-delta.
 
@@ -79,7 +79,17 @@ Servis ve eski karakteristikler değişmez (`5e3a0001..0004-7265-6d69-2d67-6f7a6
   (MTU − 5'e kadar). Bitince KONTROL'den `FOTO.` ; hata olursa `FOTO! <neden>`.
 - Gözlükte 2 dokunuş (ayarlanabilir) → `FOTO` isteğini gözlük kendisi başlatır; telefon "ne görüyorsun"
   için Remi'nin görüntü modeline sorar ve cevabı seslendirir.
-- Ses akışı fotoğraf gönderilirken durur.
+- Ses akışı fotoğraf gönderilirken durur. Kayıt sürüyorsa `KAYIT:BITTI|FOTO`, çalma sürüyorsa `CALMA:KESILDI` gelir.
+- `<bayt>` onluk, `<crc32 hex>` 8 haneli küçük harf; CRC-32 = IEEE 802.3 / zlib (`java.util.zip.CRC32` ile aynı).
+- Sıra no 0'dan başlar, her parçada 1 artar; telefon eksik/yinelenen sıra görürse fotoğrafı atar.
+- Parça boyu bağlantıdaki MTU'ya göre değişir (MTU 247 → 242 bayt veri); telefon boyu sabit varsaymasın.
+- `FOTO! <neden>` nedenleri: `ABONE` (0005'e abone olunmamış), `BOYUT` (bilinmeyen boyut), `PIL` (pil kamera için
+  fazla düşük), `BELLEK` (PSRAM yok / yer yok), `KAMERA` (kamera açılamadı), `CEKIM` (kare alınamadı), `ZAMAN`
+  (gönderim 20 sn'de bitmedi). Bağlantı koparsa mesaj gönderilemez; telefon yarım fotoğrafı atar.
+- Dokunuşla fotoğraf: yalnız telefon 0005'e **abone olmuşsa** çalışır (eski uygulama abone olmadığı için onun için
+  her şey eskisi gibi: `DOKUN:n` gider). Abone varken ayarlı dokunuş sayısında `DOKUN:n` yerine önce `FOTO:DOKUN`
+  satırı, sonra normal `FOTO+ ...` akışı gelir. Telefon bunu "ne görüyorsun" diye yorumlar.
+- Ayar: telefon KONTROL'e `FOTODOKUN:<0..3>` yazar (0 = kapalı, varsayılan 2). Gözlük bunu hatırlar.
 
 ## 6. Görev dağılımı (bulut oturumları)
 
