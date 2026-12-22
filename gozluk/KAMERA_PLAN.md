@@ -1,4 +1,4 @@
-# Remi Gözlük v3: Blink tarzı, kendi kartımızla (ortak plan)
+# Remi Gözlük v3: ince kameralı gözlük, kendi kartımız ve kendi kasamızla (ortak plan)
 
 Bu belge bütün bulut oturumlarının ortak sözleşmesidir. **Tek sahibi ana oturumdur**
 (`claude/jolly-cannon-it47nx`). Diğer oturumlar değişikliği mesajla önerir.
@@ -6,6 +6,10 @@ Bu belge bütün bulut oturumlarının ortak sözleşmesidir. **Tek sahibi ana o
 > **22 Aralık 2026 kararı:** Hazır gözlük alınmıyor, kart ve kasa bizim. ESP32-CAM'li tasarım **iptal**
 > (27 × 40 mm, ince sapa sığmıyor). SMD serbest ama **elle kolay lehimlenen** ve **kolay bulunan** parça şart.
 > Kart büyük ihtimalle **Pratik PCB**'de basılacak. Eski plan: `git show 185a8dd:gozluk/KAMERA_PLAN.md`
+
+> **Tasarım kuralı (kullanıcı kararı):** Kasa yasal ve bize ait olacak. Meta, Ray-Ban ya da Blink'in çerçevesi
+> **kopyalanmaz, izlenmez, modeli kullanılmaz**; yükleyen "CC BY" yazsa bile. Yalnız CC0/MIT gibi gerçekten serbest
+> kaynaklar ve kendi çizimimiz. Her biçimin kaynağı ve lisansı `gozluk/kasa/README.md`'ye yazılır.
 
 Aşağıda **[doğrulandı]** yazmayan ölçü ve pinler öneridir; ilgili oturum veri sayfasından kontrol eder.
 
@@ -73,8 +77,8 @@ Seçim sırası: Türkiye'de var mı → bacakları dışarıda mı (SOT-23, SOP
 Menteşeden yalnız kameranın yassı kablosu geçer. Sığmazsa Blink'teki gibi pil sol sapa alınır ve çerçevenin içinden 2 hatlı
 yassı kablo geçer; kart değişmesin diye BAT+/BAT− pad'leri kartın **iki ucunda da** olsun.
 
-**Kamera ve LED** sağ ön köşede. LED kartın ön kenarında, ışığı 2–3 mm şeffaf çubukla öne taşınır (tel yok). Sol köşeye
-yalnız simetri için boş halka.
+**Kamera ve LED** sağ ön köşede. LED kartın ön kenarında, ışığı 2–3 mm şeffaf çubukla öne taşınır (tel yok). Kamera
+ve LED tek yuvada, köşe tasarımı bize özgü; sol köşede sahte halka yok.
 
 ### Pratik PCB kuralları **[doğrulandı: pratikpcb.com/pcb-tasarim-sablonu]**
 
@@ -130,7 +134,7 @@ Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 | # | Oturum | Dal | Şimdi ne yapıyor |
 |---|---|---|---|
 | 1 | PCB (KiCad) | `claude/gozluk-pcb` | Yeni kart: bölüm 1–4. ERC/DRC temiz, gerber, BOM (mağaza bağlantılı), STEP, `dis_hat.svg` |
-| 2 | Kasa | `claude/gozluk-kasa` | Kasa v4: `gozluk/referans/blink_tarzi.glb` görünümü, içi boş sağ sap |
+| 2 | Kasa | `claude/gozluk-kasa` | Kasa v4: v3'teki CC0 cam biçimi (OpenGameArt) + kendi çizimimiz, içi boş sağ sap |
 | 3 | Firmware | `claude/gozluk-firmware` | **Bekliyor**: kesin pin tablosu gelince T-Micro32 Plus'a taşıma, A2DP ve HFP |
 | 4 | Android | `claude/gozluk-android` | Bitti, BLE protokolü aynı kaldığı için değişiklik yok |
 
