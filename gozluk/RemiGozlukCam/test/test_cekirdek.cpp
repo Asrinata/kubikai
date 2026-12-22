@@ -226,6 +226,18 @@ static void testHalka() {
   KONTROL(kaymaDuzelt(1000, 1000) == 0 && kaymaDuzelt(1600, 1000) == 1 && kaymaDuzelt(400, 1000) == -1);
 }
 
+static void testSesHedefi() {
+  std::printf("Kaydırma sesi\n");
+  KONTROL(sesHedefi(false, false, false) == SES_REMI);
+  KONTROL(sesHedefi(false, true, false) == SES_MUZIK);
+  KONTROL(sesHedefi(false, true, true) == SES_REMI);               // Remi konuşurken arkada müzik
+  KONTROL(sesHedefi(true, true, true) == SES_ARAMA && sesHedefi(true, false, false) == SES_ARAMA);
+  int s = 80;
+  KONTROL(remiSesAdim(s, 1) && s == 90); KONTROL(remiSesAdim(s, 1) && s == 100);
+  KONTROL(!remiSesAdim(s, 1) && s == 100);                         // sınırda değişmez: satır gitmez
+  s = 5; KONTROL(remiSesAdim(s, -1) && s == 0); KONTROL(!remiSesAdim(s, -1) && s == 0);
+}
+
 // ---- dokunma benzetimi: her adım 10 ms ----
 struct Sahne {
   Ped ped[3]; HareketAlgila h; uint32_t ms = 1000; std::vector<Hareket> olay; int sonSayi = 0;
@@ -295,7 +307,7 @@ static void testDokunma() {
 }
 
 int main() {
-  testCrc(); testAdpcm(); testParcalama(); testKomut(); testPil(); testMikrofon(); testHalka(); testDokunma();
+  testCrc(); testAdpcm(); testParcalama(); testKomut(); testPil(); testMikrofon(); testHalka(); testSesHedefi(); testDokunma();
   std::printf("\n%d/%d kontrol geçti\n", toplam - basarisiz, toplam);
   return basarisiz ? 1 : 0;
 }

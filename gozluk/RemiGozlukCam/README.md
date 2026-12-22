@@ -73,7 +73,7 @@ ilk kart verir: uygulamadan ya da nRF Connect'ten `BELLEK` yazınca gerçek say�
 
 | | Müzik + arama + BLE + kamera | `KLASIK_BT=0` |
 |---|---|---|
-| Program | 1.235.126 bayt, uygulama bölümünün %36'sı | 1.229.498 bayt |
+| Program | 1.235.138 bayt, uygulama bölümünün %36'sı | 1.229.554 bayt |
 | Sabit RAM (.data + .bss) | 58.840 bayt | 58.808 bayt |
 | Açılışta boş iç RAM (ELF'ten hesap) | **232.296 bayt (227 KB)** | hesaplanmadı |
 
@@ -159,6 +159,9 @@ PLL'i yeniden kurar ve Bluetooth açıkken güvenli değildir. 80 ↔ 160 geçi�
 | gözlük → telefon | `KAYDIR:ILERI\|<Remi sesi>`, `KAYDIR:GERI\|<Remi sesi>`, `TAKILI:0\|1`, `BELLEK:…`, `PED:…` |
 | telefon → gözlük | `ESLES`, `BELLEK`, `PED` |
 | yeni nedenler | `FOTO! ARAMA`, `KAYIT:BITTI\|ARAMA`, `KAYIT:BITTI\|HATA` |
+
+`KAYDIR` yalnız **Remi sesi gerçekten değişince** gider. Müzik ya da arama sesi kaydırıldığında gitmez: telefon kendi
+göstergesini müzikte AVRCP, aramada HFP bildirimiyle günceller. Ses zaten 0 ya da 100'deyken de gitmez.
 
 Sürüm `PIL:` satırında `t1`.
 

@@ -911,25 +911,28 @@ void komutIsle(String s) {
 }
 
 // ---------------- dokunma hareketlerinin anlamı ----------------
+// KAYDIR satırı yalnız Remi sesi değişince gider: müzikte AVRCP, aramada HFP telefonun kendi göstergesini zaten oynatır.
 void sesDegistir(int yon) {
+  SesHedef hedef = sesHedefi(aramadaMi(), muzikAkiyor, kip != BOS);
 #if KLASIK_BT
-  if (aramadaMi()) {
+  if (hedef == SES_ARAMA) {
     aramaSes = constrain(aramaSes + yon, 0, 15);
     esp_hf_client_volume_update(ESP_HF_VOLUME_CONTROL_TARGET_SPK, aramaSes);
-  } else if (muzikAkiyor && kip == BOS) {
+  } else if (hedef == SES_MUZIK) {
     medyaSes = constrain(medyaSes + yon * 8, 0, 127);
     if (sesBildirIste) {                            // telefondaki kaydırıcı da oynasın
       sesBildirIste = false;
       esp_avrc_rn_param_t r = {}; r.volume = (uint8_t)medyaSes;
       esp_avrc_tg_send_rn_rsp(ESP_AVRC_RN_VOLUME_CHANGE, ESP_AVRC_RN_RSP_CHANGED, &r);
     }
-  } else
-#endif
-  {
-    sesSeviye = constrain(sesSeviye + yon * 10, 0, 100); tercih.putInt("ses", sesSeviye);
-    if (kip == BOS) bip(2);                         // yeni seviyeyi duyur
   }
-  gonder(String(yon > 0 ? "KAYDIR:ILERI|" : "KAYDIR:GERI|") + sesSeviye);
+#endif
+  if (hedef != SES_REMI) return;
+  if (remiSesAdim(sesSeviye, yon)) {
+    tercih.putInt("ses", sesSeviye);
+    gonder(String(yon > 0 ? "KAYDIR:ILERI|" : "KAYDIR:GERI|") + sesSeviye);
+  }
+  if (kip == BOS) bip(2);                           // seviyeyi duyur (sınırdayken de)
 }
 
 void dokunusIsle(int n) {

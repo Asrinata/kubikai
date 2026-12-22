@@ -216,6 +216,18 @@ inline int kaymaDuzelt(uint32_t dolu, uint32_t hedef) {
   return 0;
 }
 
+// ---------------- kaydırma hangi sesi değiştirir ----------------
+enum SesHedef { SES_REMI, SES_MUZIK, SES_ARAMA };
+inline SesHedef sesHedefi(bool aramada, bool muzikAkiyor, bool remiMesgul) {
+  return aramada ? SES_ARAMA : (muzikAkiyor && !remiMesgul) ? SES_MUZIK : SES_REMI;
+}
+// Remi sesini 10'luk adımla değiştirir. true: değer gerçekten değişti (KAYDIR satırı yalnız o zaman gider).
+inline bool remiSesAdim(int &ses, int yon) {
+  int yeni = sinirla(ses + yon * 10, 0, 100);
+  bool degisti = yeni != ses; ses = yeni;
+  return degisti;
+}
+
 // ---------------- kapasitif dokunma (ESP32 dokunma V1: dokununca sayı DÜŞER) ----------------
 const float DOKUN_AC = 0.08f, DOKUN_KAPA = 0.05f;     // tabana göre düşüş oranı (histerezis). Kasada ölçülüp ayarlanacak
 const uint32_t PED_TAKILI_KALDI_MS = 30000;           // bundan uzun "dokunma" = nem/ter: taban yeniden alınır
