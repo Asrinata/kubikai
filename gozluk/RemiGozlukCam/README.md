@@ -73,7 +73,7 @@ ilk kart verir: uygulamadan ya da nRF Connect'ten `BELLEK` yazınca gerçek say�
 
 | | Müzik + arama + BLE + kamera | `KLASIK_BT=0` |
 |---|---|---|
-| Program | 1.235.110 bayt, uygulama bölümünün %36'sı | 1.229.498 bayt |
+| Program | 1.235.126 bayt, uygulama bölümünün %36'sı | 1.229.498 bayt |
 | Sabit RAM (.data + .bss) | 58.840 bayt | 58.808 bayt |
 | Açılışta boş iç RAM (ELF'ten hesap) | **232.296 bayt (227 KB)** | hesaplanmadı |
 
