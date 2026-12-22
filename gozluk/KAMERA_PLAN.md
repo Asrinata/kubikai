@@ -181,7 +181,7 @@ Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 |---|---|---|---|
 | 1 | PCB (KiCad) | `claude/gozluk-pcb` | Bitti (**88358a1**): ERC/DRC 0, gerber, BOM, STEP, 1:1 PDF. Basılmadı, denenmedi |
 | 2 | Kasa | `claude/gozluk-kasa` | İçi boş saplar ve kapaklar (b054d8f), filament pimli menteşeye ve gerçek karta uyarlama |
-| 3 | Firmware | `claude/gozluk-firmware` | T-Micro32 Plus, kesin pinler ve düşük pilde kapanma (cdd7fc8); derleniyor, kartta denenmedi |
+| 3 | Firmware | `claude/gozluk-firmware` | T-Micro32 Plus, kesin pinler ve düşük pilde kapanma (0bf26b6); derleniyor, kartta denenmedi |
 | 4 | Android | `claude/gozluk-android` | Bitti (9e3aaf4): eşleştirme düğmesi, kaydırma, takılı bilgisi; gerçek kartla denenmedi |
 
 **Sipariş verilmeden önce:** ERC ve DRC temiz, kart STEP'i sapın içinde çakışmasız, kartın 1:1 kâğıt çıktısı gerçek
