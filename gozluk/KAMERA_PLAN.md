@@ -24,7 +24,7 @@ Aşağıda **[doğrulandı]** yazmayan ölçü ve pinler öneridir; ilgili oturu
 
 ## 2. Pin tablosu (PCB'den, 22 Aralık 2026)
 
-Kart çizildi, izler bitti, DRC 0 (`claude/gozluk-pcb` bfda083). Modülde çıkan pinler **[doğrulandı: LilyGO pin şeması]**: 0–5, 7, 8,
+**Kesin tablo**: kart bitti, ERC 0, DRC 0 (`claude/gozluk-pcb` **88358a1**; önceki gerber'ler basılmaz). Modülde çıkan pinler **[doğrulandı: LilyGO pin şeması]**: 0–5, 7, 8,
 12–15, 19–22, 25–27, 32–39. Aşağıdaki 27 pin bunların içinde, çakışma yok.
 
 | İş | GPIO | Not |
@@ -32,11 +32,11 @@ Kart çizildi, izler bitti, DRC 0 (`claude/gozluk-pcb` bfda083). Modülde çıka
 | Kamera Y2…Y9 | 20, 32, 39, 19, 38, 22, 34, 36 | |
 | XCLK, PCLK, VSYNC, HREF | 26, 5, 13, 37 | |
 | SIOD, SIOC | 25, 21 | PWDN ve RESET pini yok (−1) |
-| **KAM_EN** | 4 | yüksek = 2,8 V ve 1,2 V açık. **Uyarı LED'i 2,8 V hattında**, yazılımla söndürülemez |
+| **KAM_EN** | **2** | yüksek = 2,8 V ve 1,2 V açık. **Uyarı LED'i 2,8 V hattında**, yazılımla söndürülemez |
 | I2S BCK, WS | 8, 15 | mikrofon ve amfi ortak |
 | I2S mikrofon SD (giriş) | **7** | mikrofon LR=GND, SOL kanal |
-| I2S amfi DIN (çıkış) | **0** | ilk çizimde 7 ile 0 tersti, aşağıya bak; PCB onaylayınca kesinleşir |
-| Amfi CTRL | 2 | yüksek = açık ve SAĞ kanal, düşük = kapalı |
+| I2S amfi DIN (çıkış) | **0** | aşağıya bak |
+| Amfi CTRL | **4** | yüksek = açık ve SAĞ kanal, düşük = kapalı |
 | Kaydırmalı dokunma ön, orta, arka | 27, 12, 33 | T7, T5, T8 |
 | Takınca algılama | 14 | T6 |
 | Pil ölçümü | 35 | ADC1, 100k/100k bölücü |
@@ -46,6 +46,9 @@ Kart çizildi, izler bitti, DRC 0 (`claude/gozluk-pcb` bfda083). Modülde çıka
   yükleme modunda takılır. ICS-43434, saat durduktan sonra 1 ms'ye kadar hattı sürebilir, ayrıca hatta 100 kΩ aşağı çekme ister.
   Gözlükte güç anahtarı olmadığı için takılırsa pil çıkarılmadan kurtulmaz. Amfinin veri girişi hattı sürmez.
 - IO12 açılışta düşük kalmalı. eFuse ile flaş gerilimini 3,3 V'a sabitlemek **geri alınamaz**; komut README'de uyarısıyla durur, kendiliğinden çalıştırılmaz.
+- IO2 ve IO4 açılışta düşüktür, kamera ve amfi kapalı başlar; IO2'de ayrıca 100k aşağı çekme var. Uykuda ikisi de düşük tutulur.
+- **Pil eşikleri** (IO35, kamera ve ses kapalıyken; hattın 0,5 ohm olduğu varsayımıyla, ilk kartta ölçülüp düzeltilecek): 3,60 V altı ses ile
+  kamera birlikte çalışmaz; 3,50 V altı fotoğraf yok; 3,40 V altı derin uyku, 3,60 V üstünde yeniden açılır.
 - KAM_EN kapanmadan önce kamera hatları girişe alınır ya da düşük tutulur; yoksa kapalı kamera pinlerden beslenir.
 
 ## 3. Devre parçaları
@@ -59,7 +62,7 @@ Seçim sırası: Türkiye'de var mı → bacakları dışarıda mı (SOT-23, SOP
 | 3,3 V | RT9013-33 / ME6211C33 / AP2112K-3.3 | SOT-23-5 | bakılan 3 mağazada yok |
 | Kamera 2,8 V ve 1,2 V | XC6206 ya da ME6211 ailesi, EN'li olan | SOT-23(-5) | bakılan 3 mağazada yok |
 | Amfi | NS4168 (I2S) | SOP-8 tipi | bakılan 3 mağazada yok |
-| Mikrofon | ICS-43434 (kartta) | altı pad'li | Havya ile olmaz, **dizgisini fabrika yapar**. TDK ürünün üretimini sonlandırıyor görünüyor; stok ve yedek bakılacak |
+| Mikrofon | ICS-43434 (kartta) | altı pad'li | Havya ile olmaz, **dizgisini fabrika yapar**. DigiKey'de "Obsolete": 42.285 adet, 3,92 $; aynı ayak izine uyan doğrulanmış yedek yok, 2-3 tane al |
 | Kamera | OV2640, 24 pin 0,5 mm uçlu, uzun kablolu | FPC | Motorobit'te Deneyap OV2640 ₺276 (kablo boyu bakılacak) |
 | Kamera soketi | 24 pin 0,5 mm FPC | SMD | bakılan 3 mağazada yok |
 | Hoparlör | ~15 × 11 × 3,5 mm, 8 Ω | telle/yaylı | Eldeki 20 × 30 mm sapa **sığmaz** |
@@ -175,9 +178,9 @@ Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 
 | # | Oturum | Dal | Şimdi ne yapıyor |
 |---|---|---|---|
-| 1 | PCB (KiCad) | `claude/gozluk-pcb` | Kart çizildi (7ac7a9c); IO0/IO7 değişikliği sürüyor. **7ac7a9c gerber'i basılmaz** |
+| 1 | PCB (KiCad) | `claude/gozluk-pcb` | Bitti (**88358a1**): ERC/DRC 0, gerber, BOM, STEP, 1:1 PDF. Basılmadı, denenmedi |
 | 2 | Kasa | `claude/gozluk-kasa` | İçi boş saplar ve kapaklar (b054d8f), filament pimli menteşeye ve gerçek karta uyarlama |
-| 3 | Firmware | `claude/gozluk-firmware` | T-Micro32 Plus'a taşındı (87d9483), derleniyor; kartta denenmedi |
+| 3 | Firmware | `claude/gozluk-firmware` | T-Micro32 Plus'a taşındı (87d9483). **KAM_EN 2 / amfi CTRL 4 ve pil eşikleri işleniyor** |
 | 4 | Android | `claude/gozluk-android` | Bitti (9e3aaf4): eşleştirme düğmesi, kaydırma, takılı bilgisi; gerçek kartla denenmedi |
 
 **Sipariş verilmeden önce:** ERC ve DRC temiz, kart STEP'i sapın içinde çakışmasız, kartın 1:1 kâğıt çıktısı gerçek
