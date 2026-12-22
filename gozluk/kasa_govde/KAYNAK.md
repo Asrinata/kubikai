@@ -13,6 +13,7 @@
 | `kaynak_model.glb` | İndirilen model, değiştirilmemiş |
 | `on_govde.stl` | Kalınlaştırılmış ön gövde (mm, su geçirmez). Cam kanalı, menteşe, kamera deliği **henüz yok** |
 | `kalinlastir.py` | `on_govde.stl`'yi üretir ve sağlamlık hesabını yazar |
+| `mentese.py`, `mentese.png` | Katlanma menteşesi: köşeye yumuşak geçiş, saplar (içi dolu taslak), çakışma testi. Bizim çizimimiz |
 | `onizleme.png` | Taslak görüntü: saplar, kamera ve LED temsilî |
 
 Koordinat: önden bakınca +x sağda, yani **+x takanın solu, −x takanın sağı** (elektronik ve kamera −x tarafında), y yukarı, z öne. Merkez, kaynak çerçevenin ortası.

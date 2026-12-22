@@ -93,7 +93,12 @@ Kullanıcı görünümü onayladı (22 Aralık 2026): `gozluk/kasa_govde/on_govd
 
 - Köprü derinliği en az 8 mm. Cam kanalı ve kamera cebi açıldıktan sonra hiçbir taşıyıcı duvar 2 mm'nin altına inmez.
 - Hesap yükü: menteşeden 100 mm geride yana **20 N**. Hiçbir kesitte 35 MPa aşılmaz (PETG için).
-- Menteşe pimi **çelik** (Ø1,5–2 mm mil ya da M2 vida), filament değil. Ortadan kablo geçtiği için üstten ve alttan iki kısa vida olabilir. Boğum duvarı en az 2 mm, açılma durdurucusu bu yükü taşır.
+- **Katlanma "asıl Remi" gibi** (kullanıcı isteği, 22 Aralık 2026): dışarıdan düz yüz ve tek ince dikey derz, kulak ya da vida
+  görünmez. Örnek geometri ve test: `gozluk/kasa_govde/mentese.py`, görüntü `mentese.png`.
+  - İlk Remi'nin (v1) menteşesi içe katlanamıyordu: iç durdurucu 90°'de 329 mm³ çakışıyor. Bu yüzden pim **iç yüze** alındı.
+  - Sap açılınca dış yüzler alın alına dayanır, durdurucu budur (dışa 1,5°'de temas). İçe 0–90° çakışma yok.
+  - Sol menteşe 6,5 mm geride: sağ sap 90°, sol sap 85° katlanınca üst üste yatar, değmez.
+  - Her yanda üstten ve alttan iki kısa **çelik** pim (Ø2 mm), ortada kablo penceresi (sağda 8,7 mm, solda 3 mm).
 - İçi boş sağ sap: duvar en az 1,4 mm (yalnız dokunma ve algılama pad'lerinin önünde 1 mm), kapak vidalı ya da yapıştırmalı.
 - İç köşelerde en az 1 mm yuvarlatma. Malzeme PETG ya da naylon (PA12); **PLA değil**, kırılgan.
 - Ön gövde ön yüzü tablaya, saplar yan yatık basılır ki katmanlar yük yönünde ayrılmasın.
