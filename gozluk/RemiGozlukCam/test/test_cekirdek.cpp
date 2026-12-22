@@ -176,8 +176,8 @@ static void testPil() {
   KONTROL(pilMv(0, 100, 100) == 0);
   KONTROL(pilYuzde(4200) == 100);
   KONTROL(pilYuzde(4150) == 100);
-  KONTROL(pilYuzde(3300) == 0);
-  KONTROL(pilYuzde(3725) == 50);
+  KONTROL(pilYuzde(PIL_KAPAN) == 0 && pilYuzde(PIL_KAPAN - 100) == 0);   // kapanma anında gösterge sıfırda
+  KONTROL(pilYuzde((PIL_KAPAN + PIL_DOLU) / 2) == 50);
   KONTROL(pilYuzde(3000) == 0);
   KONTROL(pilYuzde(0) == -1);
   KONTROL(pilYuzde(5000) == -1);

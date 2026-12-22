@@ -157,11 +157,6 @@ inline FotoKomut fotoKomutuCoz(const char *s, FotoBoyut &boyut) {
 // ---------------- pil ----------------
 // adcMv: GPIO35'te (ADC1_CH7) ölçülen gerilim. ust/alt: bölücü dirençleri (kΩ). Döner: pil mV.
 inline int pilMv(int adcMv, int ustK, int altK) { return (int)((long)adcMv * (ustK + altK) / altK); }
-// Eski gözlükle aynı eğri: 3300 mV = %0, 4150 mV = %100. Makul aralık dışı (bölücü yok/bozuk) → -1.
-inline int pilYuzde(int mv) {
-  if (mv < 2800 || mv > 4600) return -1;              // pilGecerli ile aynı aralık
-  return sinirla((mv - 3300) * 100 / (4150 - 3300), 0, 100);
-}
 
 // ---- pil eşikleri (mV, kamera ve ses kapalıyken). TEK YER: ilk kartta ölçülüp ayarlanacak ----
 // 3600'ün altında ses ile kamera birlikte çalışmamalı: bu yazılımda zaten hiçbir gerilimde birlikte çalışmazlar.
@@ -173,6 +168,12 @@ const int PIL_SES_PAYI = 50, PIL_KAMERA_PAYI = 150;   // yük altında ölçül�
 
 // Okuma yok (0) ya da makul aralık dışı: kablo kopuk, ölçüm hatası. Böyle bir okumayla hiçbir karar verilmez.
 inline bool pilGecerli(int mv) { return mv >= 2800 && mv <= 4600; }
+// Yüzde: PIL_KAPAN = %0 (gözlük kapanırken gösterge de sıfırda olsun), 4150 mV = %100. Geçersiz okuma → -1.
+const int PIL_DOLU = 4150;
+inline int pilYuzde(int mv) {
+  if (!pilGecerli(mv)) return -1;
+  return sinirla((mv - PIL_KAPAN) * 100 / (PIL_DOLU - PIL_KAPAN), 0, 100);
+}
 inline bool pilFotoOlur(int mv) { return !pilGecerli(mv) || mv >= PIL_FOTO; }
 // Açılışta: dusuktenKapandi = son kapanma düşük pildendi.
 inline bool pilAcilabilir(int mv, bool dusuktenKapandi) {

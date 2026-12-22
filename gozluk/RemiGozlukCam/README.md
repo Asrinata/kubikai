@@ -158,7 +158,8 @@ hatları giriş ve çekmesiz** → KAM_EN düşük. Pil 3500 mV'un altındaysa `
   flaşta durur, güç kesilse de unutulmaz. Şarj olunca kendiliğinden değil, dokununca açılır.
 - Okuma 0 ya da 2,8–4,6 V dışındaysa (kopuk kablo, ölçüm hatası) hiçbir karar verilmez: ne kapanır ne fotoğrafı engeller.
 - Müzik ya da arama sürerken ölçüme 50 mV eklenir (hattın ~0,5 Ω'luk düşüşü). Remi konuşurken ve fotoğrafta ölçülmez.
-- Telefondaki yüzde eski eğriyle hesaplanır (3,30 V = %0). Bu yüzden gözlük yaklaşık **%11** görünürken kapanır.
+- Telefondaki yüzdede %0 = kapanma eşiği (`PIL_KAPAN`), %100 = 4,15 V. Eşik değişince yüzde de kendiliğinden kayar.
+  Eski gözlükte %0 = 3,30 V'tu, yani aynı gerilimde yüzde artık biraz daha düşük görünür.
 
 **İşlemci hızı.** Boşta 80, fotoğraf/müzik/aramada 160 MHz. Eski sürüm fotoğrafta 240'a çıkıyordu; bu, radyonun da kullandığı
 PLL'i yeniden kurar ve Bluetooth açıkken güvenli değildir. 80 ↔ 160 geçişi PLL'e dokunmaz.
