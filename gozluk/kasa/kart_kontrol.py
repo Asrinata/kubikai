@@ -19,6 +19,7 @@ if __name__=='__main__':
         k=[(round(hacim(p,m),3),n) for n,p in parca]; k=sorted([q for q in k if q[0]>.005],reverse=True); y(f'gerçek kart {ad}la çakışmıyor (parçalar dolu kabul edildi)',not k,', '.join(f'{n} {v} mm³' for v,n in k) or f'{len(parca)} katı')
     dl=[(n,p.min_gap(m,5),ad) for n,p in parca if 'PCB' not in n for ad,m in (('sap',g),('kapak',ka))]
     print('en dar aralıklar:',[(n.split('/')[0],ad,round(float(v),2)) for n,v,ad in sorted(dl,key=lambda q:q[1])[:8]])
+    enaz=min(dl,key=lambda q:q[1]); y('gerçek parçalarla plastik arası her yerde en az 0,30 mm (kartın dayandığı kenarlar dışında)',enaz[1]>=.295,f'{enaz[1]:.2f} mm, {enaz[0].split(chr(47))[0]} - {enaz[2]}')
     mo=top(p for n,p in parca if n.startswith('U1')); v=next(d for d in np.arange(0,2,.01) if hacim(mo.translate([0,float(d),0]),ka)>.002); y('modülün üstünde en az 0,4 mm (kapağa doğru)',v>=.4,f'{v:.2f} mm'); v=mo.min_gap(ka,5); y('modül yandan kapağa değmiyor',v>.25,f'{v:.2f} mm')
     from kasa import kablo
     for kat in (0,30,60,90):

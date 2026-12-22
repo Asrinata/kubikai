@@ -1,25 +1,25 @@
 # Dilimleyici ve sanal baskı sonuçları (bilgisayar hesabı; gerçek baskı değil)
 
 ## PrusaSlicer, desteksiz, 0,2 mm katman, 4 mm kenarlık
-stl/cerceve.stl | uyarı: yok | 1h 56m 48s | 18.49 cm3
-stl/deneme_kapak.stl | uyarı: yok | 31m 42s | 3.42 cm3
-stl/deneme_kopru.stl | uyarı: yok | 40m 41s | 6.67 cm3
-stl/deneme_mentese.stl | uyarı: yok | 1h 0m 25s | 6.10 cm3
-stl/kamera_kapagi.stl | uyarı: yok | 1m 9s | 0.09 cm3
+stl/cerceve.stl | uyarı: yok | 1h 56m 49s | 18.47 cm3
+stl/deneme_kapak.stl | uyarı: yok | 34m 34s | 3.74 cm3
+stl/deneme_kopru.stl | uyarı: yok | 40m 39s | 6.67 cm3
+stl/deneme_mentese.stl | uyarı: yok | 59m 22s | 6.00 cm3
+stl/kamera_kapagi.stl | uyarı: yok | 55s | 0.08 cm3
 stl/remi_nokta.stl | uyarı: yok | 16s | 0.02 cm3
-stl/sag_kapak.stl | uyarı: yok | 17m 26s | 1.61 cm3
-stl/sag_sap.stl | uyarı: yok | 1h 10m 17s | 9.31 cm3
+stl/sag_kapak.stl | uyarı: yok | 17m 29s | 1.60 cm3
+stl/sag_sap.stl | uyarı: yok | 1h 9m 45s | 9.23 cm3
 stl/sol_kapak.stl | uyarı: yok | 11m 30s | 1.14 cm3
 stl/sol_sap.stl | uyarı: yok | 1h 7m 52s | 10.49 cm3
 
 ## Asılı alan
-asılı cerceve ilk katman 1581 mm²; en büyükler (z, mm²): [(9.7, 5.1), (5.1, 0.6), (4.3, 0.5), (4.5, 0.5), (4.7, 0.5)]
-asılı sag_sap ilk katman 2056 mm²; en büyükler (z, mm²): [(7.5, 5.4), (6.7, 1.7), (0.5, 0.3)]
+asılı cerceve ilk katman 1581 mm²; en büyükler (z, mm²): [(9.7, 4.2), (5.1, 0.6), (4.3, 0.5), (4.5, 0.5), (4.7, 0.5)]
+asılı sag_sap ilk katman 2056 mm²; en büyükler (z, mm²): [(7.5, 6.4), (6.7, 1.7), (0.5, 0.3)]
 asılı sol_sap ilk katman 1848 mm²; en büyükler (z, mm²): [(1.1, 0.4)]
-asılı sag_kapak ilk katman 1092 mm²; en büyükler (z, mm²): [(0.3, 83.3), (0.5, 0.8)]
+asılı sag_kapak ilk katman 1096 mm²; en büyükler (z, mm²): [(0.3, 83.3), (0.5, 0.8)]
 asılı sol_kapak ilk katman 703 mm²; en büyükler (z, mm²): [(0.3, 58.7), (0.5, 3.1)]
 asılı deneme_kopru ilk katman 565 mm²; en büyükler (z, mm²): [(4.3, 0.5), (1.5, 0.2), (4.1, 0.2), (4.5, 0.2)]
-asılı deneme_kapak ilk katman 778 mm²; en büyükler (z, mm²): [(0.3, 21.7), (6.7, 1.7)]
+asılı deneme_kapak ilk katman 958 mm²; en büyükler (z, mm²): [(0.3, 36.3), (6.7, 1.7)]
 
 ## Katlanma (kasa_govde/katlanma_testi.py)
 TAMAM sag | ice 0-90, 26 aci, cakisma | yok
@@ -27,39 +27,39 @@ TAMAM sag | en dar bosluk (4-90) mm | 0.35
 TAMAM sag | acikken bosluk mm (iki parca 0,1 sisse de acilir) | 0.2
 TAMAM sag | disa durdurma acisi | 2.5
 TAMAM sag | sap arkadan itilince takiliyor | engel yok
-TAMAM sag | pim ustten/alttan giriyor, boy 4.7 mm | [0.0, 0.0]
+TAMAM sag | pim ustten/alttan giriyor, boy 5.2 mm | [0.0, 0.0]
 TAMAM sag | kablo penceresi bos (acik) | 
 TAMAM sol | ice 0-90, 26 aci, cakisma | yok
 TAMAM sol | en dar bosluk (4-90) mm | 0.35
 TAMAM sol | acikken bosluk mm (iki parca 0,1 sisse de acilir) | 0.2
 TAMAM sol | disa durdurma acisi | 2.5
 TAMAM sol | sap arkadan itilince takiliyor | engel yok
-TAMAM sol | pim ustten/alttan giriyor, boy 7.5 mm | [0.0, 0.0]
+TAMAM sol | pim ustten/alttan giriyor, boy 8.3 mm | [0.0, 0.0]
 TAMAM sol | kablo penceresi bos (acik) | 
 TAMAM ikisi | iki sap katli: sag 90, sol en cok | 89
 TAMAM ikisi | katliyken cerceveye degmiyor | 
 TAMAM sag | pim kac N uc kuvvetinde keser | 10.8
-TAMAM sag | o anda sap bogumu MPa | 21.2
-TAMAM sag | o anda cerceve bogumu MPa (katmanlar arasi) | 12.4
-TAMAM sag | o anda pim yatagi MPa | 38.8
-TAMAM sag | o anda dis yuz temasi MPa | 6.3
+TAMAM sag | o anda sap bogumu MPa | 18.9
+TAMAM sag | o anda cerceve bogumu MPa (katmanlar arasi) | 11.1
+TAMAM sag | o anda pim yatagi MPa | 34.5
+TAMAM sag | o anda dis yuz temasi MPa | 6.4
 TAMAM sol | pim kac N uc kuvvetinde keser | 10.5
-TAMAM sol | o anda sap bogumu MPa | 13.0
-TAMAM sol | o anda cerceve bogumu MPa (katmanlar arasi) | 7.6
-TAMAM sol | o anda pim yatagi MPa | 23.7
+TAMAM sol | o anda sap bogumu MPa | 11.8
+TAMAM sol | o anda cerceve bogumu MPa (katmanlar arasi) | 6.9
+TAMAM sol | o anda pim yatagi MPa | 21.5
 TAMAM sol | o anda dis yuz temasi MPa | 5.0
 SONUC: hepsi tamam
 
 ## Basılmış menteşe, sag (kasa_govde/sanal_baski.py)
 basilmis parcalar, aci: en dar bosluk mm (eksi = degiyor): [(0, 0.2), (2, 0.27), (4, 0.26), (8, 0.26), (15, 0.26), (25, 0.28), (35, 0.27), (45, 0.26), (55, 0.26), (65, 0.26), (75, 0.26), (85, 0.25), (90, 0.22)]
 TAMAM | basilmis mentese 0-90 donuyor, degen aci: yok
-sap deligi (donmeli) | basilmis delikten gecen en buyuk cap: en az 2.07, orta 2.07, en cok 6.81 (filament 1,75) 
-cerceve deligi (tutmali) | basilmis delikten gecen en buyuk cap: en az 0.95, orta 1.74, en cok 6.81 (filament 1,75) 
+sap deligi (donmeli) | basilmis delikten gecen en buyuk cap: en az 2.07, orta 2.07, en cok 2.10 (filament 1,75) 
+cerceve deligi (tutmali) | basilmis delikten gecen en buyuk cap: en az 1.01, orta 1.74, en cok 6.81 (filament 1,75) 
 
 ## Basılmış menteşe, sol (kasa_govde/sanal_baski.py)
 basilmis parcalar, aci: en dar bosluk mm (eksi = degiyor): [(0, 0.15), (2, 0.25), (4, 0.24), (8, 0.24), (15, 0.26), (25, 0.26), (35, 0.25), (45, 0.26), (55, 0.24), (65, 0.23), (75, 0.25), (85, 0.23), (90, 0.22)]
 TAMAM | basilmis mentese 0-90 donuyor, degen aci: yok
-sap deligi (donmeli) | basilmis delikten gecen en buyuk cap: en az 2.07, orta 2.07, en cok 6.81 (filament 1,75) 
+sap deligi (donmeli) | basilmis delikten gecen en buyuk cap: en az 2.07, orta 2.07, en cok 2.10 (filament 1,75) 
 cerceve deligi (tutmali) | basilmis delikten gecen en buyuk cap: en az 1.01, orta 1.74, en cok 6.81 (filament 1,75) 
 
 ## Basılmış kapak (sanal_kapak.py)
@@ -70,9 +70,10 @@ TAMAM sol kapağı basılmış haliyle yuvasına giriyor | en çok 0.00 mm biniy
 kart boyu [46.0, 0.71, 14.5] katı sayısı 76
 tamam  gerçek kart sapla çakışmıyor (parçalar dolu kabul edildi)  [76 katı]
 tamam  gerçek kart kapakla çakışmıyor (parçalar dolu kabul edildi)  [76 katı]
-en dar aralıklar: [('U3', 'sap', 0.04), ('U4', 'sap', 0.04), ('U5', 'sap', 0.04), ('U2', 'sap', 0.04), ('katı 13', 'kapak', 0.18), ('katı 14', 'kapak', 0.18), ('katı 13', 'sap', 0.23), ('katı 14', 'sap', 0.23)]
+en dar aralıklar: [('katı 13', 'kapak', 0.32), ('katı 14', 'kapak', 0.32), ('U1', 'sap', 0.33), ('U3', 'sap', 0.34), ('U4', 'sap', 0.34), ('U5', 'sap', 0.34), ('U2', 'sap', 0.34), ('katı 13', 'sap', 0.37)]
+tamam  gerçek parçalarla plastik arası her yerde en az 0,30 mm (kartın dayandığı kenarlar dışında)  [0.32 mm, katı 13 - kapak]
 tamam  modülün üstünde en az 0,4 mm (kapağa doğru)  [0.61 mm]
-tamam  modül yandan kapağa değmiyor  [0.32 mm]
+tamam  modül yandan kapağa değmiyor  [0.61 mm]
 tamam  kamera kablosu 0°: gerçek karta, sapa, kapağa değmiyor  [0.00 mm³]
 tamam  kamera kablosu 30°: gerçek karta, sapa, kapağa değmiyor  [0.00 mm³]
 tamam  kamera kablosu 60°: gerçek karta, sapa, kapağa değmiyor  [0.00 mm³]
