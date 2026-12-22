@@ -53,6 +53,7 @@ Kaynak: KAMERA_PLAN.md bölüm 5 "Yeni kartla eklenenler", firmware README "BLE'
   Bluetooth ayarlarını açar, düğmede 2 dakikalık sayaç görünür.
 - `FOTO! ARAMA`: "görüşme sürerken fotoğraf çekilemiyor"; yeniden istenmez. `KAYIT:BITTI|ARAMA` ve `KAYIT:BITTI|HATA`:
   yarım kayıt yazıya çevrilmez, Türkçe açıklama söylenir (ARAMA'da otomatik deneme yok).
+- `KAPANIYOR:PIL`: süren okuma, kayıt ve fotoğraf sessizce biter; durum satırı ve bildirimde "Gözlüğün pili bitti, kapandı. Şarj edip dokununca açılır." yazısı bağlantı kopunca da kalır, yeniden bağlanınca kalkar. "Unuttun mu" uyarısı çıkmaz, yeniden bağlanma aralığı 60 sn'ye kadar uzar.
 - `BELLEK` / `PED` (ölçüm komutları) uygulamada kullanılmıyor; gelen cevapları yok sayılıyor.
 
 **Denenmedi:** gerçek yeni kart yok; yalnız derleme, birim testleri ve sayfanın sahte köprüyle tarayıcıda açılışı denendi.

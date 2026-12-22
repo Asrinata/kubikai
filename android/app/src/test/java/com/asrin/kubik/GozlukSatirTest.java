@@ -51,4 +51,13 @@ public class GozlukSatirTest {
         assertTrue(FotoBirlestirici.hataCumlesi("ARAMA").contains("görüşme"));
         assertFalse(FotoBirlestirici.hataCumlesi("ARAMA").contains("(ARAMA)"));
     }
+    @Test public void kapaniyor_pil() {
+        assertEquals("PIL", GozlukSatir.kapaniyor("KAPANIYOR:PIL"));
+        assertEquals("UYKU", GozlukSatir.kapaniyor("KAPANIYOR:UYKU"));
+        assertNull(GozlukSatir.kapaniyor("KAPANIYOR:"));
+        assertNull(GozlukSatir.kapaniyor("KAPAN"));
+        assertNull(GozlukSatir.kapaniyor("PIL:3400|5|k1"));
+        assertNull(GozlukSatir.kapaniyor(null));
+        assertTrue(GozlukSatir.PIL_BITTI.contains("pili bitti"));
+    }
 }

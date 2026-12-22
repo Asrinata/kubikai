@@ -46,4 +46,12 @@ final class GozlukSatir {
             default: return null;
         }
     }
+
+    /** "KAPANIYOR:PIL" → "PIL": gözlük ~0,3 sn sonra uyur, bağlantı kopar. Başka satır null. */
+    static String kapaniyor(String s) {
+        if (s == null || !s.startsWith("KAPANIYOR:")) return null;
+        String n = s.substring(10).trim();
+        return n.isEmpty() ? null : n;
+    }
+    static final String PIL_BITTI = "Gözlüğün pili bitti, kapandı. Şarj edip dokununca açılır.";
 }

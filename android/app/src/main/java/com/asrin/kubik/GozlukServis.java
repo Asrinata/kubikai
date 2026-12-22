@@ -116,6 +116,16 @@ public class GozlukServis extends Service {
     static final String YENI_KART = "yeni_kart", CIKARINCA_SUS = "cikarinca_sus";
     private Boolean takili;                       // null: bilinmiyor (eski gözlük)
     private long sesGosterSonu, eslesmeSonu;
+    private boolean pilBitti;
+    /** KAPANIYOR:PIL: süren okuma, kayıt ve fotoğraf sessizce biter; yazı bağlantı kopunca da kalır. */
+    private void pilBittiGeldi() {
+        pilBitti = true;
+        calmaNo++; caliyor = false; if (tts != null) tts.stop(); bekleyenKonusma.clear();   // gözlüğe DUR yazmaya gerek yok, uyuyor
+        kayit = null; kayitTelefondan = false;
+        if (fotoIs != null) { fotoIs = null; ana.removeCallbacks(fotoBekci); }
+        onayIs = null;
+        durum(GozlukSatir.PIL_BITTI);
+    }
     private void yeniKart() { if (!acik(YENI_KART, false)) ayar().edit().putBoolean(YENI_KART, true).apply(); }
     /** "Müzik ve arama için eşleştir": gözlük 2 dakika kulaklık olarak görünür. */
     boolean eslesmeBaslat() {
@@ -225,6 +235,7 @@ public class GozlukServis extends Service {
                 .addAction(new Notification.Action.Builder(null, "Yeniden bağlan", baglanPi).build()).build();
     }
     private void durum(String yazi) {
+        if (pilBitti && !bagli) yazi = GozlukSatir.PIL_BITTI;   // KAPANIYOR:PIL sonrası: yeniden bağlanana kadar bu yazı kalsın
         durumYazi = yazi;
         getSystemService(NotificationManager.class).notify(2, bildirim());
         GozlukAyar.yenile();
@@ -257,7 +268,7 @@ public class GozlukServis extends Service {
         ana.removeCallbacks(yenidenBaglan);
         if (!ozAcik(76)) { durum("Bağlantı yok · yeniden bağlanma kapalı"); return; }
         ana.postDelayed(yenidenBaglan, bekleme);
-        bekleme = Math.min(bekleme * 2, 20_000);
+        bekleme = Math.min(bekleme * 2, pilBitti ? 60_000 : 20_000);   // pili bitmiş gözlüğü daha seyrek ara
     }
     private final Runnable yenidenBaglan = () -> { kapat(); baglan(); };
 
@@ -269,8 +280,8 @@ public class GozlukServis extends Service {
                     try { g.requestMtu(247); } catch (SecurityException ignored) { }
                 } else if (yeni == BluetoothProfile.STATE_DISCONNECTED) {
                     boolean uzunSure = bagli && System.currentTimeMillis() - bagliZaman > 5 * 60_000;
-                    kapat(); durum("Bağlantı yok · yeniden deneniyor");
-                    if (uzunSure && acik("unutma", true)) uyari("Gözlüğü unuttun mu?", "Remi Gözlük ile bağlantı koptu");
+                    kapat(); durum(pilBitti ? GozlukSatir.PIL_BITTI : "Bağlantı yok · yeniden deneniyor");   // pil yazısı yeniden bağlanınca kalkar
+                    if (uzunSure && !pilBitti && acik("unutma", true)) uyari("Gözlüğü unuttun mu?", "Remi Gözlük ile bağlantı koptu");
                     caliyor = false;
                     yenidenDene();
                 }
@@ -292,6 +303,7 @@ public class GozlukServis extends Service {
                 bagli = true; bagliZaman = System.currentTimeMillis(); bekleme = 3000;
                 yaz("SES:" + ayar().getInt("ses", 80)); yaz("MIK:" + mikDegeri()); yaz("UYKU:" + (ozAcik(77) ? 1 : 0)); yaz("DURUM");
                 fotoDokunGonder();
+                pilBitti = false;
                 durum("Bağlı");
             });
         }
@@ -373,6 +385,8 @@ public class GozlukServis extends Service {
         } else if (s.startsWith("KAYDIR:")) {               // yeni kart: kaydırınca ses gözlükte değişti, telefon yalnız kaydeder
             int[] k = GozlukSatir.kaydir(s);
             if (k != null) { yeniKart(); ayar().edit().putInt("ses", k[1]).apply(); sesGosterSonu = System.currentTimeMillis() + 2500; GozlukAyar.yenile(); }
+        } else if (s.startsWith("KAPANIYOR:")) {            // yeni kart: pil bitti, ~0,3 sn sonra uyur
+            if ("PIL".equals(GozlukSatir.kapaniyor(s))) pilBittiGeldi();
         } else if (s.startsWith("TAKILI:")) {
             Boolean t = GozlukSatir.takili(s);
             if (t != null) { yeniKart(); takili = t; if (!t && acik(CIKARINCA_SUS, true) && (caliyor || !bekleyenKonusma.isEmpty())) sustur(false); durum(durumYazi); }
