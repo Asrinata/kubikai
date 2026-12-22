@@ -22,27 +22,31 @@ Aşağıda **[doğrulandı]** yazmayan ölçü ve pinler öneridir; ilgili oturu
 - Genişlik ~13,2 mm, boy ~19,2 mm. Fotoğraf oranı bununla uyumlu, **kesin ölçü ve yükseklik LilyGO çiziminden alınacak**.
 - **Yedek:** ESP32-WROVER (Türkiye'de stokta, ₺375–540). O da kenardan lehimlenir ama 18 mm geniş; sap ~21 mm olur.
 
-## 2. Pin önerisi
+## 2. Pin tablosu (PCB'den, 22 Aralık 2026)
 
-Modülde çıkan pinler **[doğrulandı: LilyGO pin şeması]**: 0, 1, 2, 3, 4, 5, 7, 8, 12, 13, 14, 15, 19, 20, 21, 22, 25, 26, 27,
-32, 33 ve yalnız giriş olan 34–39.
+Kart çizildi, izler bitti, DRC 0 (`claude/gozluk-pcb` bfda083). Modülde çıkan pinler **[doğrulandı: LilyGO pin şeması]**: 0–5, 7, 8,
+12–15, 19–22, 25–27, 32–39. Aşağıdaki 27 pin bunların içinde, çakışma yok.
 
 | İş | GPIO | Not |
 |---|---|---|
-| Kamera Y2–Y7 | 34, 35, 36, 37, 38, 39 | yalnız giriş pinleri |
-| Kamera Y8, Y9 | 25, 26 | |
-| PCLK, VSYNC, HREF, XCLK | 21, 5, 19, 20 | |
-| SIOD, SIOC | 8, 7 | |
-| **KAM_EN** | 22 | Kamera regülatörünü açar. **Uyarı LED'i aynı hatta**: kamera açıkken LED yazılımla söndürülemez |
-| I2S BCK, WS | 13, 15 | mikrofon ve amfi ortak (I2S1; I2S0 kamerada) |
-| I2S amfi DIN | 4 | |
-| I2S mikrofon SD | 2 | açılışta yüksek olmamalı |
-| Kaydırmalı dokunma | 32, 33, 27 | T9, T8, T7: sap dışına bakan 3 bakır pad |
-| Takınca algılama | 12 | T5: şakağa bakan bakır pad. Açılışta düşük kalmalı |
-| Pil ölçümü | 14 | ADC2, yalnız Wi-Fi kapalıyken okunur |
-| Programlama | 0, 1, 3, EN | test pad'leri: 3V3, GND, TX, RX, IO0, EN |
+| Kamera Y2…Y9 | 20, 32, 39, 19, 38, 22, 34, 36 | |
+| XCLK, PCLK, VSYNC, HREF | 26, 5, 13, 37 | |
+| SIOD, SIOC | 25, 21 | PWDN ve RESET pini yok (−1) |
+| **KAM_EN** | 4 | yüksek = 2,8 V ve 1,2 V açık. **Uyarı LED'i 2,8 V hattında**, yazılımla söndürülemez |
+| I2S BCK, WS | 8, 15 | mikrofon ve amfi ortak |
+| I2S mikrofon SD (giriş) | **7** | mikrofon LR=GND, SOL kanal |
+| I2S amfi DIN (çıkış) | **0** | ilk çizimde 7 ile 0 tersti, aşağıya bak; PCB onaylayınca kesinleşir |
+| Amfi CTRL | 2 | yüksek = açık ve SAĞ kanal, düşük = kapalı |
+| Kaydırmalı dokunma ön, orta, arka | 27, 12, 33 | T7, T5, T8 |
+| Takınca algılama | 14 | T6 |
+| Pil ölçümü | 35 | ADC1, 100k/100k bölücü |
+| Seri / programlama | 1 (TX), 3 (RX), 0, EN | test pad'leri |
 
-Boş pin kalmıyor. PCB oturumu açılış (strapping) kurallarını kontrol edip kesin tabloyu ana oturuma yollar.
+- **IO0'a mikrofon çıkışı bağlanmaz.** ESP32 bu pini açılışta, RTC bekçi köpeğinde ve gerilim düşmesinde (brownout) okur; düşükse
+  yükleme modunda takılır. ICS-43434, saat durduktan sonra 1 ms'ye kadar hattı sürebilir, ayrıca hatta 100 kΩ aşağı çekme ister.
+  Gözlükte güç anahtarı olmadığı için takılırsa pil çıkarılmadan kurtulmaz. Amfinin veri girişi hattı sürmez.
+- IO12 açılışta düşük kalmalı. eFuse ile flaş gerilimini 3,3 V'a sabitlemek **geri alınamaz**; komut README'de uyarısıyla durur, kendiliğinden çalıştırılmaz.
+- KAM_EN kapanmadan önce kamera hatları girişe alınır ya da düşük tutulur; yoksa kapalı kamera pinlerden beslenir.
 
 ## 3. Devre parçaları
 
@@ -55,7 +59,7 @@ Seçim sırası: Türkiye'de var mı → bacakları dışarıda mı (SOT-23, SOP
 | 3,3 V | RT9013-33 / ME6211C33 / AP2112K-3.3 | SOT-23-5 | bakılan 3 mağazada yok |
 | Kamera 2,8 V ve 1,2 V | XC6206 ya da ME6211 ailesi, EN'li olan | SOT-23(-5) | bakılan 3 mağazada yok |
 | Amfi | NS4168 (I2S) | SOP-8 tipi | bakılan 3 mağazada yok |
-| Mikrofon | INMP441 | altı pad'li | Eldeki modül ~14 mm yuvarlak. Çıplak çip havya ile olmaz: ya modül, ya dizgiyi Pratik PCB yapar |
+| Mikrofon | ICS-43434 (kartta) | altı pad'li | Havya ile olmaz, **dizgisini fabrika yapar**. TDK ürünün üretimini sonlandırıyor görünüyor; stok ve yedek bakılacak |
 | Kamera | OV2640, 24 pin 0,5 mm uçlu, uzun kablolu | FPC | Motorobit'te Deneyap OV2640 ₺276 (kablo boyu bakılacak) |
 | Kamera soketi | 24 pin 0,5 mm FPC | SMD | bakılan 3 mağazada yok |
 | Hoparlör | ~15 × 11 × 3,5 mm, 8 Ω | telle/yaylı | Eldeki 20 × 30 mm sapa **sığmaz** |
@@ -67,9 +71,10 @@ Seçim sırası: Türkiye'de var mı → bacakları dışarıda mı (SOT-23, SOP
 
 | Ölçü | Sınır |
 |---|---|
-| Kart | en çok **14,5 × 46 mm**, 2 kat, 0,8 mm |
-| Üst yüz (modül tarafı) / alt yüz parça yüksekliği | modül yüksekliği / en çok 1,4 mm |
-| Sağ sap, elektronik bölgesi | dıştan en çok **17,5 mm yüksek, 7,5 mm kalın**; arkaya doğru ~10 mm'ye incelir |
+| Kart | **14,5 × 46 mm**, 2 kat, 0,8 mm (çizildi) |
+| Şakak yüzü (modül) / dış yüz parça yüksekliği | 3,2 mm (USB-C 3,16) / 1,5 mm |
+| Kamera kablosu | üst kenardan 1–1,5 mm taşar; orada sap içi en az 16,3 mm yüksek |
+| Sağ sap, elektronik bölgesi | dıştan en çok **8 mm kalın**; menteşeden kamera soketinin sonuna kadar 19,5 mm yüksek, sonra 17,5'e ve ~10'a iner |
 | Sol sap | pil burada: en çok 7,5 mm kalın × 15 mm yüksek, kulağa doğru ~10 mm'ye incelir. Kendi kapağı var |
 | Anten ucu | altında ve çevresinde bakır, pil ve hoparlör yok |
 
