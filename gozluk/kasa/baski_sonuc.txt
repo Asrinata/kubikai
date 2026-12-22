@@ -4,17 +4,17 @@
 stl/cerceve.stl | uyarı: yok | 1h 56m 48s | 18.49 cm3
 stl/deneme_kapak.stl | uyarı: yok | 31m 42s | 3.42 cm3
 stl/deneme_kopru.stl | uyarı: yok | 40m 41s | 6.67 cm3
-stl/deneme_mentese.stl | uyarı: yok | 1h 0m 18s | 6.11 cm3
+stl/deneme_mentese.stl | uyarı: yok | 1h 0m 25s | 6.10 cm3
 stl/kamera_kapagi.stl | uyarı: yok | 1m 9s | 0.09 cm3
 stl/remi_nokta.stl | uyarı: yok | 16s | 0.02 cm3
-stl/sag_kapak.stl | uyarı: yok | 18m 0s | 1.67 cm3
-stl/sag_sap.stl | uyarı: yok | 1h 10m 0s | 9.33 cm3
+stl/sag_kapak.stl | uyarı: yok | 17m 26s | 1.61 cm3
+stl/sag_sap.stl | uyarı: yok | 1h 10m 17s | 9.31 cm3
 stl/sol_kapak.stl | uyarı: yok | 11m 30s | 1.14 cm3
 stl/sol_sap.stl | uyarı: yok | 1h 7m 52s | 10.49 cm3
 
 ## Asılı alan
 asılı cerceve ilk katman 1581 mm²; en büyükler (z, mm²): [(9.7, 5.1), (5.1, 0.6), (4.3, 0.5), (4.5, 0.5), (4.7, 0.5)]
-asılı sag_sap ilk katman 2055 mm²; en büyükler (z, mm²): [(7.1, 11.5), (6.7, 1.7), (0.5, 0.3)]
+asılı sag_sap ilk katman 2056 mm²; en büyükler (z, mm²): [(7.5, 5.4), (6.7, 1.7), (0.5, 0.3)]
 asılı sol_sap ilk katman 1848 mm²; en büyükler (z, mm²): [(1.1, 0.4)]
 asılı sag_kapak ilk katman 1092 mm²; en büyükler (z, mm²): [(0.3, 83.3), (0.5, 0.8)]
 asılı sol_kapak ilk katman 703 mm²; en büyükler (z, mm²): [(0.3, 58.7), (0.5, 3.1)]
@@ -65,3 +65,20 @@ cerceve deligi (tutmali) | basilmis delikten gecen en buyuk cap: en az 1.01, ort
 ## Basılmış kapak (sanal_kapak.py)
 TAMAM sag kapağı basılmış haliyle yuvasına giriyor | en çok 0.00 mm biniyor (u,s,w: None), 0.00 mm³; kenarda en dar aralık 0.15 mm
 TAMAM sol kapağı basılmış haliyle yuvasına giriyor | en çok 0.00 mm biniyor (u,s,w: None), 0.00 mm³; kenarda en dar aralık 0.15 mm
+
+## Kesinleşmiş kart, gozluk_kart.step 88358a1 (kart_kontrol.py)
+kart boyu [46.0, 0.71, 14.5] katı sayısı 76
+tamam  gerçek kart sapla çakışmıyor (parçalar dolu kabul edildi)  [76 katı]
+tamam  gerçek kart kapakla çakışmıyor (parçalar dolu kabul edildi)  [76 katı]
+en dar aralıklar: [('U3', 'sap', 0.04), ('U4', 'sap', 0.04), ('U5', 'sap', 0.04), ('U2', 'sap', 0.04), ('katı 13', 'kapak', 0.18), ('katı 14', 'kapak', 0.18), ('katı 13', 'sap', 0.23), ('katı 14', 'sap', 0.23)]
+tamam  modülün üstünde en az 0,4 mm (kapağa doğru)  [0.61 mm]
+tamam  modül yandan kapağa değmiyor  [0.32 mm]
+tamam  kamera kablosu 0°: gerçek karta, sapa, kapağa değmiyor  [0.00 mm³]
+tamam  kamera kablosu 30°: gerçek karta, sapa, kapağa değmiyor  [0.00 mm³]
+tamam  kamera kablosu 60°: gerçek karta, sapa, kapağa değmiyor  [0.00 mm³]
+tamam  kamera kablosu 90°: gerçek karta, sapa, kapağa değmiyor  [0.00 mm³]
+tamam  kapak pimi karttan uzak  [2.87 mm]
+tamam  mikrofon deliği dışarı açık, 0,8-1 mm  [en az Ø1.0 açık]
+tamam    dıştaki çapı 1 mm’yi geçmiyor
+tamam  dokunma folyosu yeri boş  [25.0 x 2.95 mm]
+tamam  folyodan pad’lere tel yolu boş  [2.00 mm derin, dolu hacim 0.00 mm³]

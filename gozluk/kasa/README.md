@@ -89,7 +89,7 @@ sayılmadı. Kesitler 0,5 mm'de bir tarandı. Sınır 35 MPa (PETG).
 | Köşe | 13 | 13 |
 | Menteşenin çerçeve yanı | 12 | 11 |
 | Sapın dolu önü | 16 | 10 |
-| Sapın boş bölgesi | **29** | 18 |
+| Sapın boş bölgesi | **31** | 18 |
 | Kapağın arkası | 8 | 2 |
 
 - En zayıf yer sağ sapta USB ağzının çevresi. Menteşe 21 mm'ye, sap burada 22 mm'ye çıkarıldı.
@@ -107,6 +107,10 @@ sayılmadı. Kesitler 0,5 mm'de bir tarandı. Sınır 35 MPa (PETG).
 | Kamera kablosu | En küçük yarıçap 90°'de **3,0 mm, tam hedefte**. Kablo ömrü denenmeli |
 | Duvarlar | Sap 1,4 mm, dokunma alanı 1,0 mm, köprü 2,2 mm |
 | Pilin şişme payı | 0,6 mm |
+| Kesinleşmiş kart (STEP, 76 katı) | Sapa, kapağa ve kabloya değmiyor |
+| Kablosuz modülün üstü | Kapağa 0,6 mm boşluk |
+| Mikrofon deliği | Ø1,0 mm, dışarı açık |
+| Dokunma folyosunun yeri | 25 × 2,95 mm; pad'lere 2 mm tel boşluğu |
 
 Tam liste: [`kontrol_sonuc.txt`](kontrol_sonuc.txt), [`baski_sonuc.txt`](baski_sonuc.txt).
 
@@ -114,12 +118,14 @@ Tam liste: [`kontrol_sonuc.txt`](kontrol_sonuc.txt), [`baski_sonuc.txt`](baski_s
 
 - **Kamera ölçüleri tahmin:** gövde 8,5 mm, mercek 7 mm. Elde modül yok. Gerçek modül gelmeden `cerceve.stl` ve `kamera_kapagi.stl` son hâli sayılmaz.
 - Kamera kablosu tahminen 45–50 mm olmalı; modül seçilince ölçülecek.
-- Kart ölçüleri `../pcb/gozluk_kart.kicad_pcb` dosyasından (bfda083). Üstündeki kablosuz modülün yüksekliği (2,6 mm) tahmin, 3,0 mm yer bırakıldı.
+- Kart, `claude/gozluk-pcb` dalındaki `gozluk/pcb/uretim/gozluk_kart.step` ile denendi (88358a1). Kablosuz modülün yüksekliği (2,6 mm) tahmin.
+- **Dar yer:** dış yüzdeki dört yonganın (U2–U5) altında STEP modeline göre yalnız 0,04 mm, yonganın en büyük ölçüsüne (1,45 mm) göre 0,15 mm boşluk var.
+  Kart tam oturmazsa göz tabanını orada hafifçe zımparala.
 - LED kartta değil **çerçevede**, iki telle karta bağlanır.
 
 ## Yeniden üretme
 
-`python3 uret.py` (STL, `cam.svg`, görüntüler), sonra `python3 kontrol.py` ve `python3 sanal_kapak.py`. Menteşe testleri:
+`python3 uret.py` (STL, `cam.svg`, görüntüler), sonra `python3 kontrol.py` ve `python3 sanal_kapak.py`. Kart: `python3 kart_kontrol.py <gozluk_kart.step>` (`gmsh` gerekir). Menteşe testleri:
 `cd ../kasa_govde && python3 katlanma_testi.py ../kasa/.ara/test/` ve `python3 sanal_baski.py ../kasa/.ara/test/ sag` (sonra `sol`).
 OpenSCAD ve PrusaSlicer gerekir. `v3/` eski sürümdür.
 

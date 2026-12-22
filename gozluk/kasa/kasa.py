@@ -8,13 +8,14 @@ from manifold3d import Manifold as Mf,Mesh,OpType
 from scipy.interpolate import PchipInterpolator as Pc
 K=os.path.dirname(os.path.abspath(__file__))+'/'; ARA=K+'.ara/'; os.makedirs(ARA,exist_ok=True)
 sys.path.insert(0,K+'../kasa_govde'); import mentese as me
-# ---------- KART (../pcb/gozluk_kart.kicad_pcb, bfda083). Kart ekseni: x menteşe ucundan arkaya, y üst kenardan aşağı ----------
-kartB,kartH,kartT=46,14.5,.8; kartS=12.2; kartU=2.95; kartW=-.5     # başlangıcı (pimden), dış yüzünün derinliği, orta yüksekliği
+# ---------- KART (../pcb/uretim/gozluk_kart.step, 88358a1; kart_kontrol.py gerçek parçalarla dener). Kart ekseni: x menteşe ucundan arkaya, y üst kenardan aşağı ----------
+kartB,kartH,kartT=46,14.5,.8; kartS=12.2; kartU=3.0; kartW=-.5     # başlangıcı (pimden), dış yüzünün derinliği, orta yüksekliği
 kx=lambda x:kartS+x
 ky=lambda y:kartW+kartH/2-y
 SAKAK=[(2.5,18.1,.65,5.6,2.0),(3.0,12.0,8.05,14.9,3.16),(13.2,16.8,10.4,13.2,.98),(20.3,24.3,8.3,13.3,1.75),(27.1,46,.7,13.8,3.0),(.65,1.6,9.1,10.9,.8)]   # soket, USB-C, mikrofon, amfi, modül, LED: x0,x1,y0,y1,yükseklik
 DISY=[(.5,41.5,5.2,12.9,1.45)]                                     # dış yüz parçaları (SOT-23-5 en çok 1,45)
-usbS=kx(7.5); usbB,usbH=9.4,3.4
+SOT=[(107.75,10.35),(104.3,10.35),(122.31,10.1),(133.2,2.95)]             # dış yüzdeki yüksek yongalar (x-100, y): tabanda 0,1 mm cep
+usbS=kx(7.5); usbB,usbH=9.4,3.7
 mikS,mikW,mikD=kx(14.3),ky(11.8),1.2
 DOK=(kx(.9),kx(25.9),ky(3.1),ky(.15))                              # dokunma folyosunun gözü (s0,s1,w0,w1)
 kabTas=1.5                                                          # kamera kablosunun üst kenardan taşması
@@ -76,7 +77,7 @@ def kapak2d(yan,g=0):
     s=siluet(yan).buffer(-rim-g,join_style='mitre'); p=me.PEN[yan]/2
     if yan=='sag': s=s.difference(box(TAMK[0]-g,ky(-kabTas)+.35-g,TAMK[1]+g,30)).difference(box(TAMK[0]-g,-30,TAMK[1]+g,ky(14.9)-.05+g))
     return unary_union([s.intersection(box(9.6+g,-30,KAPS[yan]-g,30)),box(PERDE if g else 3.9,-p+.15,12,p-.15) if g else box(3.9,-p,12,p)])
-def usb(): b=box(-(usbB-2.4)/2,-(usbH-2.4)/2,(usbB-2.4)/2,(usbH-2.4)/2).buffer(1.2); return M(trimesh.creation.extrude_polygon(b,9)).translate([usbS,kartU+kartT+1.58,-15])
+def usb(): b=box(-(usbB-2.4)/2,-(usbH-2.4)/2,(usbB-2.4)/2,(usbH-2.4)/2).buffer(1.2); return M(trimesh.creation.extrude_polygon(b,9)).translate([usbS,kartU+kartT+1.66,-15])
 def izgara(): return top([us(hopS+hopB/2+i*2.4,-.7+j*2.4,.65,kU-1,12) for i in range(-2,3) for j in (-1,0,1)])
 def tirnak(yan,g=0):     # kapağın önündeki iki 45° kama kanca, sapın dolu önüne girer (iki parçada da desteksiz basılır)
     p=me.PEN[yan]/2; w0=max(p+.9,4.9); u0=kU+.08; q=Polygon([(9.85,u0+.12),(9.85,u0),(8.1,u0-1.75),(8.1,u0-2.55),(10.2,u0-2.55),(11.6,u0-1.15),(11.6,u0+.12)])
@@ -98,7 +99,8 @@ def bosluk(yan):
         oyuk2(ic.intersection(box(kartS-.3,al-.15,SON[yan],us_+.15)),rB=.8); oyuk2(ic.intersection(box(kartS-.3,al,kx(20),us_+kabTas+.1)),rB=.8)      # soket boyunca yüksek: kablo üstten taşar
         L.append(kup(usbS-4.9,usbS+4.9,kartU+kartT-.1,20,al-.6,al+1)); L.append(usb())
         oyuk2(box(hopS-.2,-.7-hopH/2-.2,hopS+hopB+.2,-.7+hopH/2+.2),rB=.2)
-        L.append(kup(DOK[0],DOK[1],padW,9,DOK[2],DOK[3])); L.append(kup(SON[yan]-1,hopS+1,4.2,9,-2.6,-.4)); L.append(us(mikS,mikW,.6,-1,dw+1,.6))
+        L.append(kup(DOK[0],DOK[1],padW,9,DOK[2],DOK[3])); L.append(kup(SON[yan]-1,hopS+1,4.2,9,-2.6,-.4)); L.append(us(mikS,mikW,.5,-1,dw+1,.5))
+        for a,b in SOT: L.append(kup(kx(a-100-.25),kx(a-100+3.15),1.4,2,ky(b+3.05),ky(b-.25)))
         for x in (hopS+hopB/2+i*2.4 for i in range(-2,3)): L.append(kup(x-.6,x+.6,dw+hopT+.3,kU-.4,-14,-5))
         for x in (DOK[0]+.8,DOK[1]+1.8): L.append(us(x,(DOK[2]+DOK[3])/2-1,1.1,-.3,.35,.7))
         w0,w1=al,us_                                                                                   # dayamalar: bakırsız kenarlar ve orta ön
@@ -117,7 +119,7 @@ def saplar(yan):
     ka=sk(pr(kapak2d(yan,KAPB),kU+.08,20))^dis; ka=ka+sk(tirnak(yan))+(dil(yan)^dis)
     if yan=='sag':
         w0,w1=kartW-kartH/2,kartW+kartH/2; y0=kartU+kartT+.08
-        ka=ka+sk(top([kup(kx(26.5)-.5,kx(26.5)+.5,y0,kU+.2,w1-1.5,w1),kup(kx(26.5)-.5,kx(26.5)+.5,y0,kU+.2,w0,w0+1.5)]))-sk(usb()+izgara()+kup(8,kx(19.5),kU-.01,kU+.3,-4.7,4.7)+kup(kx(1.5),kx(19.5),kU-.01,kU+.3,ky(12.6),ky(-1.6)))   # kablonun USB üstünden geçişi
+        ka=ka+sk(top([kup(kx(26.35)-.5,kx(26.35)+.5,y0,kU+.2,w1-1.5,w1),kup(kx(26.35)-.5,kx(26.35)+.5,y0,kU+.2,w0,w0+1.5)]))-sk(usb()+izgara()+kup(8,kx(19.5),kU-.01,kU+.3,-4.7,4.7)+kup(kx(1.5),kx(19.5),kU-.01,kU+.35,ky(12.9),ky(-1.6)))   # kablonun USB üstünden geçişi
     ka=ka-pimyol(yan,2.25,-20,20)
     return g,max(ka.decompose(),key=lambda q:q.volume())
 LS,LW=79,-.8
