@@ -1,7 +1,6 @@
 #!/bin/bash
 # Çakışma ve katlanma kontrolleri: her kontrol iki parçanın kesişimini çıkarır (openscad) ve hacmini ölçer.
-# Kullanım: ./kontrol.sh            (varsayılan: Remi CC0 çerçeve, stil=0)
-#           ./kontrol.sh hepsi      (+ 30 eski çerçeve varyantı)
+# Kullanım: ./kontrol.sh          
 # İşler paralel koşar (çekirdek sayısı kadar).
 cd "$(dirname "$0")"
 if [ "$1" = "tek" ]; then   # tek <beklenen: bos|dolu> <ad> <ek -D parametreleri...>
@@ -16,13 +15,15 @@ if [ "$1" = "tek" ]; then   # tek <beklenen: bos|dolu> <ad> <ek -D parametreleri
   exit 0
 fi
 {
-  echo "bos k_acik"                                         # açık sap çerçeveye gömülmüyor
-  for a in 10 30 60 90; do echo "bos k_katla -D kat=$a"; echo "bos k_kutu -D kat=$a"; done   # içe katlanma serbest
-  echo "dolu k_katla -D kat=-4"                             # dışa 4°: yanak durdurucuya dayanır
-  echo "bos k_cam"; echo "bos k_kamera"                     # cam ↔ kanal; kamera/LED delikleri ↔ cam kanalı
-  if [ "$1" = "hepsi" ]; then
-    for s in $(seq 1 30); do echo "bos k_acik -D stil=$s"; echo "bos k_katla -D stil=$s -D kat=90"; echo "bos k_cam -D stil=$s"; echo "bos k_kamera -D stil=$s"; done
-  fi
-} | xargs -P "$(nproc)" -L1 ./kontrol.sh tek > "${TMPDIR:-/tmp}/kontrol_$$.txt"
-sort -k2 "${TMPDIR:-/tmp}/kontrol_$$.txt"; s=$(grep -c "^SORUN\|^HATA" "${TMPDIR:-/tmp}/kontrol_$$.txt")
-echo "---- $(wc -l < "${TMPDIR:-/tmp}/kontrol_$$.txt") kontrol, $s sorun"; rm -f "${TMPDIR:-/tmp}/kontrol_$$.txt"; [ "$s" = 0 ]
+  for a in 0 15 30 45 60 75 90; do
+    echo "bos k_katla -D kat=$a"; echo "bos k_katla_sol -D kat=$a"      # açık ve içe katlanırken sap+kapak ↔ çerçeve
+    echo "bos k_kamkap -D kat=$a"                                       # ↔ kamera, kamera kapağı, ışık çubuğu
+    echo "bos k_fpc -D kat=$a"                                          # kameranın yassı kablosu ↔ her şey
+  done
+  echo "dolu k_katla -D kat=-3"; echo "dolu k_katla_sol -D kat=-3"      # dışa 3°: durdurucu tutuyor
+  echo "bos k_iki"                                                      # iki sap katlıyken birbirine değmiyor
+  for s in false true; do echo "bos k_parca -D sol=$s"; echo "bos k_kapak -D sol=$s"; echo "bos k_takma -D sol=$s"; done
+  for p in k_cam k_kamera k_modul k_kablo; do echo "bos $p"; done
+} | xargs -P "$(nproc)" -L1 ./kontrol.sh tek | tee "${TMPDIR:-/tmp}/kontrol_$$.txt"
+f="${TMPDIR:-/tmp}/kontrol_$$.txt"; n=$(wc -l < "$f"); s=$(grep -c "^SORUN\|^HATA" "$f"); rm -f "$f"
+echo "---- $n satır, $s sorun"; [ "$s" = 0 ]

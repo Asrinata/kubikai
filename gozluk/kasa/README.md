@@ -1,184 +1,138 @@
-# Remi Gözlük kasası, v3 (normal gözlük + kamera köşesi)
+# Remi Gözlük kasası, v4
 
-![önden](montaj_on.png)
+![çapraz](capraz.png)
 
-v3'te gözlük, normal bir gözlük gibi görünsün diye yeniden yapıldı:
+> **Ara sürüm: yeni gövdeye uyarlanıyor.** Kullanıcı başka bir ön gövde onayladı (`gozluk/kasa_govde/`). Buradaki çerçeve kullanılmayacak;
+> menteşe, sap, kapak ve kontrol düzeni yeni gövdeye taşınacak. **Bilinen hata:** iki sap birden tam katlanınca birbirine değiyor
+> (76° konumunda 280 mm³). Pimler hâlâ filament, çelik M2'ye geçilecek.
 
-- **Saplar** elektroniksiz, normal kalınlıkta: menteşede 10.5×4.6 mm, uçta 5.6×3.5 mm.
-- **Çerçeve** CC0 bir gözlük modelinin cam biçiminden üretildi. Ekartman 50, köprü 18, sap 145 mm.
-- **Menteşe** artık **içe katlanıyor**.
-- **Sağ uç köşede** öne bakan 8 mm kamera lensi ve 3 mm kamera uyarı LED'i için yer var.
+Elektronik sapların içinde gizli, kamera sağ ön köşede. Sağ sapta kart ve hoparlör, sol sapta pil var.
 
-v2'deki ESP32-CAM'li kalın sağ sap kaldırıldı. Hâlâ git geçmişinde: bu daldaki
-"Gözlük kasası v2: kameralı sağ sap, kamera kapsülü, cam kanalı" commit'i. Elektronikli sap kart
-kesinleşince (büyük olasılıkla XIAO ESP32S3 Sense) ayrıca yapılacak. Bu sürümdeki parçalar elektronikten bağımsız.
+> **Henüz basılmadı.** Kart çizilmedi, kamera modülü elde yok. Kart ölçüleri üst sınır, kamera ölçüleri **tahmin**.
+> Ölçüler kesinleşince `gozluk.scad` başındaki sayılar düzeltilip yeniden üretilecek.
 
-![3B](render_3d.png)
+| Önden | Yandan |
+|---|---|
+| ![önden](onden.png) | ![yandan](yandan.png) |
+
+## Biçimlerin kaynağı ve lisansı
+
+| Biçim | Kaynak | Lisans |
+|---|---|---|
+| Cam hattı (`CC0_CAM`) | "LowPoly Glasses Pack", iPoly3D, https://opengameart.org/content/lowpoly-glasses-pack, `glasses10` modelinin cam kenarı. v3'tekiyle aynı | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Çerçeve kenarı, köprü, uç parçalar, burun pedleri | Kendi çizimimiz: cam hattının ötelemesi (`offset`), kemerli köprü, yuvarlak köşeli bloklar | bize ait |
+| Kamera ve ışığın ortak yuvası, menteşe, saplar, kapaklar | Kendi çizimimiz | bize ait |
+
+Hiçbir markanın gözlüğü izlenerek ya da ölçülerek çizilmedi. Başka hazır model kullanılmadı.
+
+## Dosyalar
 
 | Dosya | Ne | Baskı yönü |
 |---|---|---|
-| `stl/cerceve.stl` | Ön çerçeve (Remi, CC0 cam biçimi): menteşe boğumları, burun pedleri, cam kanalı, kamera köşesi | Ön yüz tablaya |
-| `stl/cerceve_v22.stl` / `_v26` / `_v29` | Eski varyantlar (aynı menteşe ve kamera köşesiyle, kendi cam ölçüleriyle) | Ön yüz tablaya |
-| `stl/sag_sap.stl` | Sağ sap (düz) | Dış yüz tablaya |
-| `stl/sol_sap.stl` | Sol sap, dış yüzünde "remı" logosu | Dış yüz tablaya |
-| `stl/remi_nokta.stl` | Logodaki ı'nın kırmızı noktası | Düz |
-| `cam.svg` | Kesilecek iki cam (2 mm pleksi, lazer, mm, kırmızı 0.1 mm çizgi), önden bakış, yerinde | — |
-| `cam_cc0_ham.svg` | Kaynak modelden çıkarılan ham cam hattı (50 mm genişliğe ölçekli, kanal payı yok) | — |
-| `kontrol.sh` | Çakışma ve katlanma kontrolleri | — |
-| `uret.sh` | Bütün STL, SVG ve görselleri yeniden üretir | — |
+| `stl/cerceve.stl` | Çerçeve | Ön yüz tablaya |
+| `stl/sag_sap.stl`, `stl/sol_sap.stl` | İçi boş saplar | Dış yüz tablaya |
+| `stl/sag_kapak.stl`, `stl/sol_kapak.stl` | Sapların iç yüz kapağı (tırnaklı) | Düz yüz tablaya, tırnaklar yukarı |
+| `stl/kamera_kapagi.stl` | Kamerayı arkadan kapatan plaka | Düz |
+| `stl/remi_nokta.stl` | Logodaki kırmızı nokta | Düz |
+| `cam.svg` | Kesilecek iki cam, 2 mm pleksi (v3 ile aynı) | |
+| `gozluk.scad` | Model, ölçüler başta | |
+| `gorunum.scad`, `uret.sh`, `kontrol.sh` | Görseller, üretim, kontroller | |
+| `v3/` | Önceki sürüm (arşiv) | |
 
-Hiçbir parça destek istemiyor. PLA ya da PETG, 0.2 mm katman, %20 doluluk (saplar için 4 duvar önerilir).
+PETG, 0.2 mm katman, saplarda ve kapaklarda 0.12–0.16 mm. Desteksiz basılacak biçimde çizildi; tek dikkat
+isteyen yer çerçevenin arkasındaki menteşe boğumlarının iç alt kenarı.
 
-## Model kaynağı ve lisans
+## Üçü tek sapa sığmıyor: pil solda
 
-**Kaynak:** "LowPoly Glasses Pack", hazırlayan iPoly3D, OpenGameArt.org.
-- Sayfa: https://opengameart.org/content/lowpoly-glasses-pack
-- Lisans: **CC0 1.0** (kamu malı), https://creativecommons.org/publicdomain/zero/1.0/
-- İndirilen dosya: `lowpoly_glasses.zip`
-
-Paketteki 29 modelden `glasses10.001.obj` (klasik, köşeleri yuvarlatılmış dikdörtgen çerçeve) seçildi.
-
-**Model neden doğrudan basılmadı:** bu bir oyun modeli. Sapları tel inceliğinde, çerçevesi tek yüzey
-kalınlığında olduğu için baskıya uygun değil. Bu yüzden modelin yalnızca **cam biçimi** (camın
-`Material.024` kenar döngüsü) alındı ve çerçeve basılabilir olarak OpenSCAD'de yeniden kuruldu.
-
-Cam biçiminin çıkarılışı:
-1. Cam kenar döngüsü çıkarıldı (sağ cam, +x dış taraf, en/boy 0.663).
-2. Chaikin ile 3 kez yumuşatıldı, 112 noktaya seyreltildi.
-3. Sonuç `gozluk.scad` içinde `CC0_CAM` olarak duruyor: genişlik 1'e normalize, `CC0_ORAN` = 0.662.
-
-Çerçeve kenarı, köprü, uç parçalar, menteşe, kanal ve burun pedleri bu biçimin etrafına parametrik eklendi.
-
-**Bakılan diğer kaynaklar:**
-
-| Kaynak | Sonuç |
+| | mm |
 |---|---|
-| Sketchfab (CC0 filtresiyle) | Gözlük yok |
-| Womp "Rectangular Glasses" | CC0, ama yalnız Pro hesapla tarayıcıda açılıyor ("No downloads") |
-| Printables, Thingiverse | Bu ortamdan erişilemedi (403) |
+| Kartın başladığı yer (menteşe piminden) | 6.6 |
+| Kart | 46 |
+| Pil | 45 |
+| Hoparlör (dik, kısa kenarı sap boyunca) | 11 |
+| Aralar ve arka duvar | 2.8 |
+| **Gereken** | **111.4** |
+| **Eldeki** (kulak kıvrımından önce) | **96** |
 
-## Ölçüler (hepsi `gozluk.scad` başında)
+15.4 mm eksik. Hoparlör dik konunca orada sap da 17.4 mm yüksek kalır, kulağın üstünde incelemez. Bu yüzden pil sol sapa geçti.
+Sağda kartla hoparlör arasında 26 mm boş kalıyor. Kart en çok 25 mm uzayabilir ya da oraya en çok ~24 mm boyunda bir pil sığar.
 
-| Parametre | Varsayılan | Ne |
-|---|---|---|
-| `ekartman` | 50 | cam genişliği (A ölçüsü); cam yüksekliği CC0 oranından 33.1 |
-| `kopru` | 18 | köprü (camlar arası, DBL); 18–20 için değiştir |
-| `sapBoy` | 145 | sap boyu (pimden uca, eğri boyunca); örnek `-D sapBoy=140` |
-| `rimN` | 4 | çerçeve kenarı (önden) |
-| `endW` | 4.4 | cam kenarından sonra uç parça; kamera cebi cam kanalına değmesin diye |
-| `Fd` | 5.5 | çerçeve derinliği |
-| `splay` | 6° | sapların dışa açılması |
+![sağ sapın içi](sag_ic.png)
 
-Toplam genişlik 138.7 mm (menteşe yanakları dahil).
+## Sağ sap
 
-## Menteşe (katlanma düzeltildi)
+Elektronik bölgesi dıştan 17.5 × 7.5 mm. Arkaya doğru 13.8, sonra ~10 mm'ye iner; kulak arkasında 4.8 mm kalın.
+Kalınlık boyunca, dıştan içe:
 
-![katlı](katli.png)
+| mm | Ne |
+|---|---|
+| 0–1.0 | dış duvar (dokunma) |
+| 1.0–2.5 | kartın alt yüzündeki parçalar (en çok 1.4) |
+| 2.5–3.3 | kart |
+| 3.3–6.5 | kartın üst yüzündeki parçalar: **en çok 3.1** (modül, USB-C, FPC soketi) |
+| 6.5–7.5 | kapak (şakağa bakan algılama) |
 
-**v1/v2'deki sorun:** iç durdurucu sapın iç ön köşesinin önündeydi. Bu yüzden sap içe katlanamıyordu, dışa ise
-serbest açılıyordu.
+- **Dokunma:** dış yüzde 30 × 8 mm, 0.2 mm çukur şerit; burada duvar 0.8 mm. Kart pad'i duvardan ~1.5 mm içeride kalıyor;
+  arayı bakır bant ya da iletken sünger kapatmalı.
+- **Takınca algılama:** kapağın her yeri 1 mm.
+- **USB-C:** alt kenarda, pimden 44 mm. Soket kartın üst yüzünde.
+- **Mikrofon:** dış yüzde Ø1.2 delik, pimden 12 mm. Kartla duvar arasına ortası delik sünger halka gerekir.
+- **Hoparlör:** kapağa bakar, önünde ~2 mm oda var. Kapakta 15 delik, alt duvarda kulağa bakan 5 yarık.
+- **Kapak tırnakları** pimden 30, 56, 75 ve 94 mm'de. 27.5–32.5 mm arasında kartın üst yüzünde, üst ve alt kenardan
+  0.7 mm içeriye kadar parça olmamalı.
 
-**v3'teki menteşe:**
-- **3 boğumlu:** çerçevede alt ve üst boğum, sapta orta boğum. Pim ekseni sap kalınlığının ortasında.
-- Çerçevenin pim arkasındaki bloğu yalnız **dış yarıda**. İç taraf boş, sap içe 90°'ye kadar serbest döner.
-- **Açılma durdurucu** sapın **dış yanağı**: sap açılınca yanak çerçeve uç parçasının dış yüzüne dayanır.
-  Kontrolde dışa 4°'de çakışıyor, yani durdurucu tutuyor.
-- **Pim:** 10.5 mm boyunda düz 1.75 mm filament.
-  - Sapın deliğinde serbest döner (Ø1.95). Çerçevenin deliğindeki 3 ince kaburga (`pinSik` 1.6) onu sıkı tutar.
-  - Delik uçları pahlı: yukarıdan sok, pense ile it. Çıkarmak için alttan ataşla it.
-  - Çok sıkıysa `pinSik` 1.7, gevşekse 1.5.
+## Sol sap
+
+Dış biçimi aynı. Pil yuvası 45 × 12 × 5 mm, kalınlıkta 0.5 mm şişme payı var. Pilin arkası dolu, üstünde "remı" logosu.
+
+![sol sapın içi](sol_ic.png)
+
+## Kamera köşesi
+
+- Kamera ve uyarı ışığı **tek damla biçimli çukurda**, yalnız sağda. Sol köşe düz.
+- Kamera arkadan cebe girer: 8.8 × 8.8 mm, 5.5 mm boy. `kamera_kapagi` kapatır.
+- **Işık çubuğu:** Ø2 × 6 mm şeffaf çubuk. LED kartın ön kenarında, alt (dışa bakan) yüzde ve menteşe hizasında olmalı.
+  Işık ancak sap açıkken geçer.
+- **Tahmin olan ölçüler:** `kamD` 8, `kamMod` 8.5, `kamBoy` 5.5, `fpcEn` 8.5.
+
+![arkadan](arka.png)
+
+## Menteşe ve kablolar
 
 ![menteşe](mentese.png)
 
-## Kamera köşesi (sağ uç)
+- Üstte ve altta birer boğum çifti var, ortası boş. Kameranın yassı kablosu ve pil kablosu ortadan geçer.
+- Yassı kablo pim ekseninin 0.8 mm **dışından** geçiyor. Böylece açıkken ve katlıyken boyu neredeyse aynı kalıyor.
+  Hesaplanan en dar bükülme yarıçapı 2.3 mm (30° açıda).
+- Kabloyu kapalı bir delikten geçirmek gerekmiyor; 12.5 mm'lik soket ucu menteşeden geçmiyor, iç taraftan yatırılıyor.
+- **Pil kablosu:** çerçevenin arkasında, camların üstünde 2.2 × 1.6 mm kanal. En çok 2.0 × 1.2 mm iki damarlı kablo bastırılarak girer.
+- **Durdurucu:** sapın dış yarısı çerçevenin arkasına dayanır.
+- **Pimler:** sap başına 2 adet, 1.75 mm filament, **3.6 mm** boy, üstten ve alttan. Kör delik, pim kabloya ulaşamaz.
+  Çıkarmak için sapı yarı katla, içeriden Ø1.1 delikten iğneyle it.
+- Boğumlar ~2 mm yüksek. **En zayıf yer burası**, önce yalnız menteşeyi basıp dene.
+- Katlama: sağ sap 90°, sol sap 76° hedeflendi; **şu an bu konumda iki sap birbirine değiyor.**
 
-![kamera köşesi](kamera_kose.png)
-
-Önden bakınca sol üstte, yani takanın sağında:
-
-- **Lens deliği:** Ø`kamD`+0.3 = 8.3 mm. Önünde 1.0 mm duvar (`kamOnK`) ve 0.5 mm pah var.
-  Lens, menteşenin hemen yanında ve cam kanalının dışında; çerçeve görüşü kapatmıyor.
-- **Modül cebi:** 9×9 mm (`kamCep`), arkadan açık. Çerçevenin arkasına eklenen 3.2 mm'lik kutuyla
-  toplam 7.7 mm derin. Modül arkadan sokulup sıcak silikonla tutturulur. Kutu, katlanan sağ sapa değmiyor
-  (0–90° kontrol edildi).
-- **Kamera uyarı LED'i:** 3 mm through-hole, ayrı parça (flaş LED'den ışık lifi yok).
-  - Lensin 1 mm altında, Ø3.15 delikte. Kubbesi önden görünür.
-  - 4.4 mm derinlikten sonra flanş ve bacaklar için Ø4 boşluk var.
-  - Kablolar elektronik kesinleşince sapın içinden geçecek.
-- Ölçüler parametrik (`kamD`, `kamCep`, `ledD`). Kamera yeri istemiyorsan `kamAc=false`.
-
-## Cam yuvası
-
-Camlar çerçevedeki kanala oturuyor. 50 mm ekartman için `cam.svg` hazır.
-
-| Parametre | Varsayılan | Ne |
-|---|---|---|
-| `camKal` | 2.0 | cam kalınlığı (pleksi 2 mm; optikçi camı genelde 1.8–2.2) |
-| `camKanal` | 0.8 | kanal derinliği: cam açıklık kenarından bu kadar içeri girer |
-| `camPay` | 0.15 | cam kanal dibinden bu kadar küçük kesilir |
-| `camOn` | 1.2 | camın önündeki dudak |
-| `camArka` | 0.35 | camı tutan arka dudak: büyütürsen sıkı, küçültürsen kolay takılır |
-
-**Takma:**
-1. Camı arkadan, önce bir kenarıyla kanala sok.
-2. Karşı kenarı başparmakla bastır. Arka dudağın pahı camı kanala yönlendirir, cam "tık" diye yerleşir.
-
-PETG'de rahat takılır. PLA'da sertse `camArka` 0.25 yap.
-
-**Başka bir cam için kesim dosyası:**
-```
-openscad -D 'part="cam"' -D ekartman=52 -D camKal=1.8 -o cam.svg gozluk.scad
-```
-Ya da `./uret.sh stl`; bu, çizgiyi de kırmızı yapar. Optikçiye götürürsen çerçeveyi ya da bu SVG'nin çıktısını şablon olarak ver.
+![katlı](katli.png)
 
 ## Montaj
 
-1. **Camlar:** `cam.svg` ile 2 mm pleksiden kes, arkadan kanala tak.
-2. **Kamera ve LED** (elektronik gelince):
-   - LED'i arkadan sok, kubbe önden görünsün.
-   - Kamera modülünü arkadan cebe it, lens ön delikte ortalansın. Sıcak silikonla tuttur.
-3. **Saplar:**
-   - Sapın orta boğumunu çerçevenin iki boğumu arasına sok.
-   - 10.5 mm filament pimi üstten it, pim yüzeyle aynı kalsın.
-   - Logolu sap solda, logosu dışta.
-4. **Logo:** `remi_nokta.stl`'i kırmızı bas, sol saptaki ı'nın cebine bir damla yapıştırıcıyla bastır.
+1. Camları `cam.svg` ile kes, arkadan kanala bastır.
+2. Işık çubuğunu arkadan it, bir damla yapıştır.
+3. Kamerayı arkadan cebe koy, kablosu dışa doğru çıksın. `kamera_kapagi`'nı bas.
+4. Pil kablosunu çerçevenin kanalına yatır.
+5. Sapları tak, pimleri it. Kabloları menteşenin ortasından, içeriden yatır.
+6. Kartı ayaklara, hoparlörü yuvasına, pili sola koy. Kabloları bağla.
+7. Kapakları bastır. Açmak için alt kenardaki çentikten tırnakla kaldır.
 
-## Çakışma ve katlanma kontrolü
+## Kontroller
 
-`./kontrol.sh` (Remi çerçeve) ve `./kontrol.sh hepsi` (artı 30 eski varyant), parça çiftlerinin kesişim hacmini
-openscad ile hesaplıyor. İşler paralel koşuyor. Kontrol edilenler:
+`./kontrol.sh`: son çalıştırmada 40 kontrolden 39'u tamam, 1 sorun: katlı iki sap birbirine değiyor.
 
-- açık sap ↔ çerçeve: boş olmalı
-- sap içe 10°, 30°, 60°, 90° katlanırken ↔ çerçeve ve kamera kutusu: boş olmalı
-- sap dışa 4° ↔ çerçeve: **dolu** olmalı (durdurucu çalışıyor)
-- kesilen cam ↔ çerçeve, kamera/LED delikleri ↔ cam kanalı: boş olmalı
-- `hepsi`: 30 varyantın her birinde açık sap, 90° katlı sap, cam ve kamera köşesi
+- Sap + kapak ↔ çerçeve, kamera, kamera kapağı, ışık çubuğu: 0–90° arası 15°'de bir, iki yanda
+- Yassı kablo ↔ çerçeve, sap, kapak: aynı açılarda
+- Dışa 3°: çakışmalı (durdurucu)
+- Katlı iki sap birbirine
+- Kart, pil, hoparlör ↔ sap ve kapak; kart ve pil yukarıdan takılabiliyor mu
+- Cam, kamera, kablo kanalı ↔ çerçeve; kamera ve kablo kanalı ile cam kanalı arasında en az 0.6 mm
 
-Son çalıştırma (`hepsi`, 132 kontrol): **hepsi tamam**. Yalnız yüzey teması olanlar "boş/temas" sayılıyor. Dışa 4°'de beklenen
-temas 4.5 mm³. İlk turda eski varyant 9, 10, 12, 15 ve 20'de camın üst dış köşesi kamera cebine 0.5 mm'den yakın çıkmıştı.
-Bu varyantlarda uç parça kendiliğinden 1 mm (varyant 10'da 2 mm) genişliyor (`endEk`); yeniden kontrol edildi, tamam.
-
-## Ön çerçeve modelleri
-
-Saplar ve menteşe aynı kalıyor, yalnız ön çerçeve değişiyor. Pim eritilmediği için bir sap setine istediğin kadar ön
-çerçeve basıp değiştirebilirsin.
-
-- Varsayılan: **Remi (CC0)**, `stil=0`.
-- Eski 30 varyant `stil=1..30` ile hâlâ seçilebilir. Görselleri `stiller.jpg`, `stiller_aile.jpg` ve
-  `secilenler.jpg` dosyalarında; bu görseller v1 saplarla çekildi.
-- Örnek: `openscad -D 'part="cerceve"' -D stil=22 -o cerceve_v22.stl gozluk.scad`
-
-Eski varyantlar kendi cam ölçülerini kullanıyor; `ekartman`/`kopru` yalnız `stil=0` için geçerli.
-
-## Remi logosu
-
-![logo](logo_sol.png)
-
-Sol sapın dış yüzünde "remı" yazısı 0.6 mm derinliğinde oyulu, ı'nın üstünde 0.9 mm'lik bir cep var.
-
-## Yeniden üretme
-
-- `./uret.sh`: STL, SVG ve PNG.
-- `./uret.sh stl`: yalnız STL ve SVG.
-
-Gerekenler: OpenSCAD 2021.01+, PNG'ler için `xvfb-run`. Görsel aracı için `gorsel/README.md`.
+Parçalar kutu olarak alındı; gerçek kart STEP'iyle yeniden bakılmalı.
