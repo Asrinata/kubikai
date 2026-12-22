@@ -1,79 +1,93 @@
-# Remi Gözlük v2: kameralı, PCB'li (ortak plan)
+# Remi Gözlük v3: Blink tarzı, kendi kartımızla (ortak plan)
 
-Bu belge bütün bulut oturumlarının ortak sözleşmesidir. Pin, ölçü ya da BLE protokolü değişirse
-**önce bu belgeyi güncelle**, sonra kendi işini. Eski (kamerasız) gözlüğün dosyaları depodan
-kaldırıldı ama git geçmişinde duruyor:
+Bu belge bütün bulut oturumlarının ortak sözleşmesidir. **Tek sahibi ana oturumdur**
+(`claude/jolly-cannon-it47nx`). Diğer oturumlar değişikliği mesajla önerir.
 
-```
-git show fa83b60^:gozluk/HER_SEY.md
-git show fa83b60^:gozluk/RemiGozluk/RemiGozluk.ino
-git show fa83b60^:gozluk/kasa/gozluk.scad
-```
+> **22 Aralık 2026 kararı:** Hazır gözlük alınmıyor, kart ve kasa bizim. ESP32-CAM'li tasarım **iptal**
+> (27 × 40 mm, ince sapa sığmıyor). SMD serbest ama **elle kolay lehimlenen** ve **kolay bulunan** parça şart.
+> Kart büyük ihtimalle **Pratik PCB**'de basılacak. Eski plan: `git show 185a8dd:gozluk/KAMERA_PLAN.md`
 
-## 1. Neden ESP32-CAM
+Aşağıda **[doğrulandı]** yazmayan ölçü ve pinler öneridir; ilgili oturum veri sayfasından kontrol eder.
 
-- Eldeki **ESP32-C3'ün kamera (DVP) arayüzü yok**; OV2640 doğrudan bağlanamaz.
-- Tek ek parça: **ESP32-CAM (AI-Thinker) + OV2640** (Türkiye'de ~₺220–530). İçinde kendi ESP32'si,
-  4 MB PSRAM'i ve kamerası var; gözlüğün beyni olur, C3 yedekte kalır.
-- Diğer her şey eskisinden: INMP441, PAM8302 + hoparlör, TTP223, TP4056 (R3 = 10 kΩ), LiPo, anahtar.
-- Alternatif (bütçe dışı ~₺950): XIAO ESP32S3 Sense. Çok daha küçük, şarj devresi üstünde. Bütçe
-  artarsa PCB'yi buna göre ikinci varyant olarak çiz.
+## 1. Beyin: LilyGO T-Micro32 Plus
 
-## 2. Pinler (ESP32-CAM, AI-Thinker)
+- İçinde ESP32-PICO, **8 MB flash + 2 MB PSRAM**. Klasik Bluetooth var; müzik (A2DP) ve arama (HFP) bunu ister,
+  ESP32-S3 ve C3'te yok.
+- **Kenarları delikli (castellated)**, havya ile elle lehimlenir **[doğrulandı: ürün fotoğrafı]**. Kendi seramik anteni var.
+- LilyGO mağazasında 6,54 $, stokta (22 Aralık 2026) **[doğrulandı]**. Türkiye'deki üç mağazada bulunamadı.
+- Genişlik ~13,2 mm, boy ~19,2 mm. Fotoğraf oranı bununla uyumlu, **kesin ölçü ve yükseklik LilyGO çiziminden alınacak**.
+- **Yedek:** ESP32-WROVER (Türkiye'de stokta, ₺375–540). O da kenardan lehimlenir ama 18 mm geniş; sap ~21 mm olur.
 
-> **Not (ana oturum):** GPIO33 ESP32-CAM header'ına çıkmıyor, yalnız kart üstündeki SMD kırmızı LED'e bağlı.
-> SMD lehim istemediğimiz için pil ölçümü GPIO12'ye, ses çıkışı GPIO1'e taşındı. Header'daki pinler yalnızca:
-> 5V, GND, 12, 13, 15, 14, 2, 4 | 3V3, 16 (PSRAM), 0 (XCLK), GND, VCC, 3 (U0R), 1 (U0T), GND.
+## 2. Pin önerisi
 
-Kameranın kullandıkları (dokunma): 0, 5, 18, 19, 21, 22, 23, 25, 26, 27, 32 (PWDN), 34, 35, 36, 39.
-PSRAM: 16, 17. Flaş LED: 4. Kırmızı LED: 33. Seri: 1 (TX), 3 (RX).
+Modülde çıkan pinler **[doğrulandı: LilyGO pin şeması]**: 0, 1, 2, 3, 4, 5, 7, 8, 12, 13, 14, 15, 19, 20, 21, 22, 25, 26, 27,
+32, 33 ve yalnız giriş olan 34–39.
 
 | İş | GPIO | Not |
 |---|---|---|
-| INMP441 SCK | 14 | I2S1 |
-| INMP441 WS | 15 | I2S1 (açılışta yüksek olması sorun değil) |
-| INMP441 SD | 13 | giriş |
-| Ses çıkışı | 1 (U0T) | Sigma-delta → 1 kΩ → PAM8302 A+, A+–GND arası 22 nF. Seri günlük normal derlemede kapalı; açılışta ROM yazıları kısa bir cızırtı yapabilir |
-| TTP223 OUT | 2 | RTC pini, ext0 ile uykudan uyandırır |
-| PAM8302 SD | 3 (RX) | isteğe bağlı, açılıştan sonra çıkış olarak kullanılır; seri günlük TX'ten (1) akmaya devam eder |
-| Kamera güç kesme | 32 | PWDN, fotoğraf yokken kamera kapalı |
-| Pil ölçümü | 12 | ADC2_CH5 (yalnız Bluetooth kullanıldığı için ADC2 serbest; firmware doğrulayacak). Pil+ (anahtardan sonra) → **82 kΩ** → GPIO12 → **100 kΩ** → GND, GPIO12–GND arası **100 nF** (hepsi delikli). Açılışta GPIO12 yüksek görünür: `set_flash_voltage 3.3V` eFuse adımı bu yüzden **zorunlu** |
-| Gizlilik ışığı | 4 | Kart üstü flaş LED, kamera açıkken **düşük PWM** ile hafifçe yanar (asla tam parlaklık değil). Ek parça yok |
+| Kamera Y2–Y7 | 34, 35, 36, 37, 38, 39 | yalnız giriş pinleri |
+| Kamera Y8, Y9 | 25, 26 | |
+| PCLK, VSYNC, HREF, XCLK | 21, 5, 19, 20 | |
+| SIOD, SIOC | 8, 7 | |
+| **KAM_EN** | 22 | Kamera regülatörünü açar. **Uyarı LED'i aynı hatta**: kamera açıkken LED yazılımla söndürülemez |
+| I2S BCK, WS | 13, 15 | mikrofon ve amfi ortak (I2S1; I2S0 kamerada) |
+| I2S amfi DIN | 4 | |
+| I2S mikrofon SD | 2 | açılışta yüksek olmamalı |
+| Kaydırmalı dokunma | 32, 33, 27 | T9, T8, T7: sap dışına bakan 3 bakır pad |
+| Takınca algılama | 12 | T5: şakağa bakan bakır pad. Açılışta düşük kalmalı |
+| Pil ölçümü | 14 | ADC2, yalnız Wi-Fi kapalıyken okunur |
+| Programlama | 0, 1, 3, EN | test pad'leri: 3V3, GND, TX, RX, IO0, EN |
 
-I2S0 kamerada, mikrofon **I2S1**'de. Klasik ESP32'de PDM TX yalnız I2S0'da olduğu için ses çıkışı PWM/sigma-delta.
+Boş pin kalmıyor. PCB oturumu açılış (strapping) kurallarını kontrol edip kesin tabloyu ana oturuma yollar.
 
-## 3. Güç
+## 3. Devre parçaları
 
-```
-LiPo ─ TP4056 (B+/B−) ─ OUT+ ─ anahtar ─┬─ [J1 seçimi] ─ ESP32-CAM
-                                         └─ PAM8302 VIN
-J1 = A: pil → ESP32-CAM 5V pini (karttaki AMS1117 ile). Ek parça yok. Pil ~3.6 V altına inince kararsız olabilir.
-J1 = B: pil → HT7333 (TO-92, ~₺10) → ESP32-CAM 3V3 pini. Düşük düşümlü; A çalışmazsa buna geç.
-```
+Seçim sırası: Türkiye'de var mı → bacakları dışarıda mı (SOT-23, SOP-8, 0603) → sığıyor mu. **QFN/BGA yok, 0402 yok.**
 
-PCB'de ikisinin de yeri olsun (3 pinli jumper ya da lehim köprüsü), HT7333 için 100 µF + 10 µF delikli elektrolitik.
+| İş | Parça | Kılıf | Bulunurluk |
+|---|---|---|---|
+| Şarj | MCP73831T, Rprog 10 kΩ = 100 mA | SOT-23-5 | Motorobit ₺21, Direnç.net ₺57,60 |
+| USB-C (yalnız şarj) | 6 pin dişi | SMD | Motorobit ₺5,25. CC1 ve CC2'ye 5,1 kΩ |
+| 3,3 V | RT9013-33 / ME6211C33 / AP2112K-3.3 | SOT-23-5 | bakılan 3 mağazada yok |
+| Kamera 2,8 V ve 1,2 V | XC6206 ya da ME6211 ailesi, EN'li olan | SOT-23(-5) | bakılan 3 mağazada yok |
+| Amfi | NS4168 (I2S) | SOP-8 tipi | bakılan 3 mağazada yok |
+| Mikrofon | INMP441 | altı pad'li | Eldeki modül ~14 mm yuvarlak. Çıplak çip havya ile olmaz: ya modül, ya dizgiyi Pratik PCB yapar |
+| Kamera | OV2640, 24 pin 0,5 mm uçlu, uzun kablolu | FPC | Motorobit'te Deneyap OV2640 ₺276 (kablo boyu bakılacak) |
+| Kamera soketi | 24 pin 0,5 mm FPC | SMD | bakılan 3 mağazada yok |
+| Hoparlör | ~15 × 11 × 3,5 mm, 8 Ω | telle/yaylı | Eldeki 20 × 30 mm sapa **sığmaz** |
+| Pil | 250 mAh korumalı LiPo, en çok 5 × 12 × 45 mm | | ölçüsü araştırılacak |
 
-## 4. PCB kuralları
+24 pin FPC soketinin gövdesi ~16 mm; 14,5 mm karta **enine sığmaz, boyuna konur** (kablo 90° katlanır).
 
-- **Programlama başlığı:** ESP32-CAM PCB'ye düz lehimlenince ESP32-CAM-MB takılamaz. PCB'de delikli 1×5 başlık olsun:
-  5V, GND, U0R (3), U0T (1), IO0 + IO0'ı GND'ye çeken jumper ya da delikli buton. USB-seri çevirici (ya da MB kartından kablo) buraya takılır.
-  U0T'nin başlığa giden ucu 1 kΩ'dan **önce** alınır.
+## 4. Kart ve sap ölçüleri
 
-- **Sadece delikli (THT) parça.** Hazır modüller (ESP32-CAM, INMP441, PAM8302, TTP223, TP4056) zaten
-  dizili geldiği için sorun değil; bizim lehimleyeceğimiz her şey delikli olsun (1 kΩ, 22 nF, HT7333, elektrolitikler, jumper).
-- Önce **tek yüz bakır** dene (evde ütü/toner ile de çıkabilsin); olmazsa 2 kat, JLCPCB'ye hazır gerber.
-- Sağ sapa girer. ESP32-CAM 27 × 40.5 mm, en ince montaj: kart PCB'ye pinleriyle düz lehimlenir (dişi header yok).
-  Sap içi kalınlık bütçesi ~9 mm (ESP32-CAM + PCB + kapak). Kesin dış hat KiCad oturumunda çıkar, buraya yazılır:
-  `gozluk/pcb/dis_hat.svg` + aşağıdaki ölçü tablosu.
-- Kamera lensi gözlüğün **önüne** bakmalı (menteşe yanından). OV2640'ın kısa kablosu yetmezse 75 mm kablolu
-  OV2640 (AliExpress ~₺150–250) kullanılır.
-- Saplar arasında yine sadece 2 kablo: + (anahtardan sonra) ve GND.
-
-| Ölçü | Değer |
+| Ölçü | Sınır |
 |---|---|
-| PCB dış hat | (KiCad oturumu dolduracak) |
-| PCB kalınlığı | 0.8 mm (tercih) |
-| Montaj delikleri | (KiCad oturumu dolduracak) |
+| Kart | en çok **14,5 × 46 mm**, 2 kat, 0,8 mm |
+| Üst yüz (modül tarafı) / alt yüz parça yüksekliği | modül yüksekliği / en çok 1,4 mm |
+| Sağ sap, elektronik bölgesi | dıştan en çok **17,5 mm yüksek, 7,5 mm kalın**; arkaya doğru ~10 mm'ye incelir |
+| Sol sap | normal, elektroniksiz (v3'teki gibi) |
+| Anten ucu | altında ve çevresinde bakır, pil ve hoparlör yok |
+
+**Kablo yok:** kart, pil ve hoparlör sağ sapta. Sap boyunca sıra: menteşe → kart → pil → kulak ucu; hoparlör kulağa en yakın yere.
+Menteşeden yalnız kameranın yassı kablosu geçer. Sığmazsa Blink'teki gibi pil sol sapa alınır ve çerçevenin içinden 2 hatlı
+yassı kablo geçer; kart değişmesin diye BAT+/BAT− pad'leri kartın **iki ucunda da** olsun.
+
+**Kamera ve LED** sağ ön köşede. LED kartın ön kenarında, ışığı 2–3 mm şeffaf çubukla öne taşınır (tel yok). Sol köşeye
+yalnız simetri için boş halka.
+
+### Pratik PCB kuralları **[doğrulandı: pratikpcb.com/pcb-tasarim-sablonu]**
+
+| | Yurt dışı üretim | Yerli üretim (en çok 2 kat) | Bizim hedef |
+|---|---|---|---|
+| İz genişliği | 0,10 (önerilen 0,16) | 0,20 (0,25) | **0,20** |
+| İz aralığı | 0,20 (0,25) | 0,20 (0,25) | **0,20** |
+| Delik | 0,30 (0,35) | 0,35 (0,45) | **0,35** |
+| Via pad | 0,55 (0,70) | 0,90 (1,00) | **0,70**, yer varsa 0,90 |
+| Bakır dolgu boşluğu | 0,15 (0,25) | 0,25 (0,30) | **0,25** |
+
+Siteye göre 5–10 adet prototip Çin'de üretiliyor, yani soldaki sütun geçerli. En az 5 adet. Sitedeki fiyat kayıtlarında
+2 kat, 0,8 mm, küçük kart örneklerinin çoğu **₺1.800–2.400** (5 adet, KDV dahil). Büyük panelde 0,8 mm çok pahalı: panel yapma.
 
 ## 5. BLE protokolü (eskisi aynen + fotoğraf)
 
@@ -113,19 +127,15 @@ Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 
 ## 6. Görev dağılımı (bulut oturumları)
 
-| # | Oturum | Dal | Çıktı |
+| # | Oturum | Dal | Şimdi ne yapıyor |
 |---|---|---|---|
-| 1 | PCB (KiCad) | `claude/gozluk-pcb` | `gozluk/pcb/` KiCad projesi, ERC/DRC temiz, gerber zip, BOM, dış hat SVG, STEP |
-| 2 | Firmware | `claude/gozluk-firmware` | `gozluk/RemiGozlukCam/` ESP32-CAM için port + kamera, `arduino-cli` ile derlenir |
-| 3 | Kasa | `claude/gozluk-kasa` | `gozluk/kasa/` eski scad'den sağ sap v2 + kamera penceresi + cam yuvası, STL'ler |
-| 4 | Android | `claude/gozluk-android` | Remi Gözlük: fotoğraf alma, "ne görüyorsun", galeri; `./gradlew assembleDebug` geçer |
+| 1 | PCB (KiCad) | `claude/gozluk-pcb` | Yeni kart: bölüm 1–4. ERC/DRC temiz, gerber, BOM (mağaza bağlantılı), STEP, `dis_hat.svg` |
+| 2 | Kasa | `claude/gozluk-kasa` | Kasa v4: `gozluk/referans/blink_tarzi.glb` görünümü, içi boş sağ sap |
+| 3 | Firmware | `claude/gozluk-firmware` | **Bekliyor**: kesin pin tablosu gelince T-Micro32 Plus'a taşıma, A2DP ve HFP |
+| 4 | Android | `claude/gozluk-android` | Bitti, BLE protokolü aynı kaldığı için değişiklik yok |
 
-**Plan belgesinin tek sahibi ana oturumdur** (`claude/jolly-cannon-it47nx` dalı). Oturumlar bu dosyayı kendi
-dallarında değiştirmez; değişiklik önerisini ana oturuma mesajla gönderir, ana oturum birleştirip herkese duyurur.
-
-Sıra: 1 ve 2 hemen başlar. 3, PCB dış hattı yazılınca kesinleşir (ESP32-CAM ölçüsüyle taslak başlayabilir).
-4, protokol bölüm 5'e göre hemen başlar. Gerçek kart elde denenince çıkan sorunlar
-`gozluk/DENEME_NOTLARI.md`'ye yazılır ve ilgili oturuma iletilir.
+**Sipariş verilmeden önce:** ERC ve DRC temiz, kart STEP'i sapın içinde çakışmasız, kartın 1:1 kâğıt çıktısı gerçek
+parçalarla denenmiş olmalı. Klasik Bluetooth + BLE + kameranın 2 MB PSRAM ile birlikte çalışması **kanıtlanmadı**; ilk kart bunun denemesi.
 
 ## 7. Lens (gözlük camı)
 
