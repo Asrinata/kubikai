@@ -97,11 +97,12 @@ Kullanıcı görünümü onayladı (22 Aralık 2026): `gozluk/kasa_govde/on_govd
 şartı `gozluk/kasa_govde/KAYNAK.md`'de. Kullanıcı isteği: **"kalın ve kaliteli olsun, çıt diye kırılmasın."**
 
 - Köprü derinliği en az 8 mm. Cam kanalı ve kamera cebi açıldıktan sonra hiçbir taşıyıcı duvar 2 mm'nin altına inmez.
-- Hesap yükü: menteşeden 100 mm geride yana **20 N**. Hiçbir kesitte 35 MPa aşılmaz (PETG için).
+- Hesap yükü: menteşeden 100 mm geride yana çerçevede **20 N**, saplarda 12 N. Hiçbir kesitte 35 MPa aşılmaz (PETG için).
 - **Katlanma "asıl Remi" gibi, pim plastik** (kullanıcı kararı, 22 Aralık 2026): dışarıda düz yüz ve tek ince derz; pim 1,75 mm
   **filament parçası**, metal yok. Geometri `gozluk/kasa_govde/mentese.py`, testler `katlanma_testi.py`, `baski_testi.py`, `sanal_baski.py`.
   - Pim iç yüzde; dış yüzler alın alına dayanınca durdurucu olur (dışa 2,5°). İlk Remi'nin (v1) menteşesi içe katlanamıyordu.
   - Her yanda üstten ve alttan birer pim: sağda 4,7 mm, solda 7,5 mm. Boğum sırası çerçeve, sap, çerçeve (toplam 4 kesme yüzeyi).
+  - Gövde (saplar dahil) hesap yükü **12 N**: pimden biraz fazla. Metal ya da cam elyaf çubuk yok, gerekirse duvar kalınlaşır.
   - Pim sap ucundan (100 mm) dışa ~10 N'da (~1 kg) kesilir. O anda gövde gerilmeleri düşük: **pim sigorta gibi önce o gider**, yenisi takılır.
   - Ortada kablo penceresi (sağda 8,7 mm, solda 3 mm). Sol menteşe 7,2 mm geride: sağ sap 90°, sol sap 87° üst üste yatar.
   - Delikler: çerçevede 1,95 (sıkar), sapta 2,3 (döner). Dilimleyici çizgilerinden sanal baskıda ~1,7 ve ~2,05 mm çıkıyor.
@@ -151,6 +152,14 @@ Servis ve eski karakteristikler değişmez (`5e3a0001..0004-7265-6d69-2d67-6f7a6
   satırı, sonra normal `FOTO+ ...` akışı gelir. Telefon bunu "ne görüyorsun" diye yorumlar.
 - Ayar: telefon KONTROL'e `FOTODOKUN:<0..3>` yazar (0 = kapalı, **varsayılan 0**). Gözlük bunu hatırlar.
 
+**Yeni kartla eklenenler** (22 Aralık 2026; eski uygulama bilmediği satırı yok sayar):
+
+- Gözlükten: `KAYDIR:ILERI|<ses>` ve `KAYDIR:GERI|<ses>` (arkadan öne = ileri = ses artar), `TAKILI:1` / `TAKILI:0`.
+- Telefondan: `ESLES` (gözlük kulaklık eşleşmesi için 2 dakika görünür olur), `BELLEK` (boş RAM), `PED` (dokunma ayar değerleri).
+- Yeni nedenler: `FOTO! ARAMA` (arama sürerken fotoğraf yok), `KAYIT:BITTI|ARAMA`, `KAYIT:BITTI|HATA`.
+- Aynı anda çalışmaz, bağlı kalır: kamera + arama; kamera + müzik (müzik duraklar); Remi sesi + müzik ya da arama.
+- İç RAM payı dar: hesapla 30–40 KB boş kalması bekleniyor, gerçek kartta `BELLEK` ile ölçülecek.
+
 Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 
 - 0005 yoksa gözlük eski (kamerasız) sayılır; kamera özellikleri uygulamada gizlenir.
@@ -166,10 +175,10 @@ Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 
 | # | Oturum | Dal | Şimdi ne yapıyor |
 |---|---|---|---|
-| 1 | PCB (KiCad) | `claude/gozluk-pcb` | Yeni kart: bölüm 1–4. ERC/DRC temiz, gerber, BOM (mağaza bağlantılı), STEP, `dis_hat.svg` |
-| 2 | Kasa | `claude/gozluk-kasa` | Kasa v4: onaylanan ön gövde (`gozluk/kasa_govde/`), çelik pimli menteşe, içi boş sağ sap |
-| 3 | Firmware | `claude/gozluk-firmware` | **Bekliyor**: kesin pin tablosu gelince T-Micro32 Plus'a taşıma, A2DP ve HFP |
-| 4 | Android | `claude/gozluk-android` | Bitti, BLE protokolü aynı kaldığı için değişiklik yok |
+| 1 | PCB (KiCad) | `claude/gozluk-pcb` | Kart çizildi (7ac7a9c); IO0/IO7 değişikliği sürüyor. **7ac7a9c gerber'i basılmaz** |
+| 2 | Kasa | `claude/gozluk-kasa` | İçi boş saplar ve kapaklar (b054d8f), filament pimli menteşeye ve gerçek karta uyarlama |
+| 3 | Firmware | `claude/gozluk-firmware` | T-Micro32 Plus'a taşındı (ac72f21), derleniyor; kartta denenmedi |
+| 4 | Android | `claude/gozluk-android` | Kamera bitti; eşleştirme düğmesi, kaydırma ve takılı bilgisi ekleniyor |
 
 **Sipariş verilmeden önce:** ERC ve DRC temiz, kart STEP'i sapın içinde çakışmasız, kartın 1:1 kâğıt çıktısı gerçek
 parçalarla denenmiş olmalı. Klasik Bluetooth + BLE + kameranın 2 MB PSRAM ile birlikte çalışması **kanıtlanmadı**; ilk kart bunun denemesi.
