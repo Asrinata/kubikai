@@ -187,6 +187,32 @@ static void testPil() {
   KONTROL(ortanca(c, 0) == 0);
 }
 
+static void testPilEsik() {
+  std::printf("Pil eşikleri\n");
+  KONTROL(pilFotoOlur(3500) && !pilFotoOlur(3499) && pilFotoOlur(4200));
+  KONTROL(pilFotoOlur(0) && pilFotoOlur(5000));                    // ölçüm hatası fotoğrafı engellemez
+  PilNobeti p;
+  KONTROL(!p.guncelle(3399) && !p.guncelle(3399) && p.guncelle(3399));   // üç art arda düşük
+  p = PilNobeti();
+  for (int i = 0; i < 20; i++) KONTROL(!p.guncelle(i % 3 == 2 ? 3400 : 3300));   // araya iyi ölçüm girerse kapanmaz
+  p = PilNobeti(); p.guncelle(3300); p.guncelle(3300);
+  KONTROL(!p.guncelle(0) && !p.guncelle(3300) && !p.guncelle(3300) && p.guncelle(3300));   // hatalı okuma diziyi sıfırlar
+  for (int bozuk : {0, -5, 1200, 2799, 4601, 9000}) {              // kopuk kablo asla kapatmaz, açılışı da engellemez
+    PilNobeti q; for (int i = 0; i < 50; i++) KONTROL(!q.guncelle(bozuk));
+    KONTROL(pilAcilabilir(bozuk, false) && pilAcilabilir(bozuk, true));
+  }
+  KONTROL(pilAcilabilir(3400, false) && !pilAcilabilir(3399, false));
+  KONTROL(!pilAcilabilir(3500, true) && !pilAcilabilir(3600, true) && pilAcilabilir(3601, true));   // histerezis
+  // aç-kapa döngüsü yok: kapanınca yükten kurtulan pil 100 mV toparlansa da açılmaz, şarjla bir kez açılır
+  bool acik = true, bayrak = false; int kapanma = 0, acilma = 0; PilNobeti n;
+  for (int i = 0; i < 1000; i++) {
+    int bos = i < 500 ? 3550 - i / 2 : 3300 + (i - 500);
+    if (acik) { if (n.guncelle(bos - 100)) { acik = false; bayrak = true; kapanma++; } }
+    else if (pilAcilabilir(bos, bayrak)) { acik = true; bayrak = false; n = PilNobeti(); acilma++; }
+  }
+  KONTROL(kapanma == 1 && acilma == 1 && acik);
+}
+
 static void testMikrofon() {
   std::printf("Mikrofon süzgeci\n");
   MikSuzgec m; int enBuyuk = 0;
@@ -307,7 +333,7 @@ static void testDokunma() {
 }
 
 int main() {
-  testCrc(); testAdpcm(); testParcalama(); testKomut(); testPil(); testMikrofon(); testHalka(); testSesHedefi(); testDokunma();
+  testCrc(); testAdpcm(); testParcalama(); testKomut(); testPil(); testPilEsik(); testMikrofon(); testHalka(); testSesHedefi(); testDokunma();
   std::printf("\n%d/%d kontrol geçti\n", toplam - basarisiz, toplam);
   return basarisiz ? 1 : 0;
 }

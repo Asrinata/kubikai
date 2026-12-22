@@ -76,11 +76,10 @@ const int MIK_SD = 7;                               // mikrofon veri çıkışı
 const int AMFI_DIN = 0;                             // ESP32 → amfi veri girişi (SAĞ kanal)
 
 const int I2S_BCK = 8, I2S_WS = 15;
-const int AMFI_CTRL = 2;                            // yüksek = açık (sağ kanal), düşük = kapalı
-const int KAM_EN = 4;                               // yüksek = kamera beslemesi açık. Uyarı LED'i aynı hatta: yazılım söndüremez
+const int AMFI_CTRL = 4;                            // yüksek = açık (sağ kanal), düşük = kapalı
+const int KAM_EN = 2;                               // (100k aşağı çekmeli) yüksek = kamera beslemesi açık. Uyarı LED'i aynı hatta: yazılım söndüremez
 const int PIL = 35;                                 // ADC1_CH7, 100k/100k bölücü
 const int PIL_UST_K = 100, PIL_ALT_K = 100;
-const int FOTO_PIL_EN_AZ = 3450;                    // bunun altında kamera açılmaz (FOTO! PIL)
 // dokunma: ön 27 (T7), orta 12 (T5), arka 33 (T8), takınca 14 (T6)
 const int PED_KANAL[4] = {7, 5, 8, 6};
 // kamera (PWDN ve RESET pini yok)
@@ -91,6 +90,7 @@ const int ORNEK = 16000;                            // Remi konuşması
 const int PAKET_ORNEK = 480;                        // 30 ms: 240 bayt ADPCM + 4 bayt başlık
 const uint32_t KAYIT_MAX_MS = 20000, UYKU_MS = 10UL * 60 * 1000, FOTO_ZAMAN_MS = 20000, PARCA_ZAMAN_MS = 3500;
 const uint32_t ESLESME_MS = 120000;                 // ESLES komutundan sonra görünür kalma süresi
+const uint32_t PIL_NOBET_MS = 10000;                // düşük pil denetimi aralığı (eşikler: remi_cekirdek.h)
 // 80 ↔ 160 aynı PLL'den (320 MHz) bölünür, geçiş radyoyu etkilemez. 240 başka PLL ister: Bluetooth açıkken KULLANMA.
 const int CPU_BOS = 80, CPU_IS = 160;
 
@@ -734,7 +734,7 @@ const char *kameraAc(framesize_t boyut) {
   if (e != ESP_OK) { G("kamera: init %s\n", esp_err_to_name(e)); kameraKapat(); return e == ESP_ERR_NO_MEM ? "BELLEK" : "KAMERA"; }
   kameraAcik = true;
   int mv = pilOku();                                // yük altındaki pil: çok düştüyse devam etme
-  if (mv > 0 && mv < FOTO_PIL_EN_AZ - 150) { G("kamera: yükte pil %d mV\n", mv); kameraKapat(); return "PIL"; }
+  if (pilGecerli(mv) && mv < PIL_FOTO - PIL_KAMERA_PAYI) { G("kamera: yükte pil %d mV\n", mv); kameraKapat(); return "PIL"; }
   return nullptr;
 }
 
@@ -742,8 +742,7 @@ const char *kameraAc(framesize_t boyut) {
 const char *fotoCek(FotoBoyut b, uint8_t *&jpeg, size_t &boy) {
   jpeg = nullptr; boy = 0;
   if (!psramFound()) return "BELLEK";
-  int mv = pilOku();
-  if (mv > 0 && mv < FOTO_PIL_EN_AZ) return "PIL";
+  if (!pilFotoOlur(pilOku())) return "PIL";          // ses bu noktada kapalı
   framesize_t fs = b == FOTO_QVGA ? FRAMESIZE_QVGA : b == FOTO_SVGA ? FRAMESIZE_SVGA : FRAMESIZE_VGA;
   setCpuFrequencyMhz(CPU_IS);                       // ESP32'de kamera verisini işlemci ayıklar: 80 MHz'te kare taşar
   const char *hata = kameraAc(fs);
@@ -982,7 +981,9 @@ void uyu() {
   bleKapaniyor = true;
   esp_bluedroid_disable(); esp_bluedroid_deinit(); btStop();
   uint32_t t = millis();                            // parmak hâlâ değiyorsa hemen uyanmasın
-  while ((pedler[0].dokun || pedler[1].dokun || pedler[2].dokun) && millis() - t < 3000) delay(10);
+  while ((pedler[0].dokun || pedler[1].dokun || pedler[2].dokun) && millis() - t < 10000) delay(10);
+  // Hâlâ dokunuk görünen pad (su, ter): bugünkü değeri taban olsun, yoksa uyur uyumaz yeniden uyandırır.
+  for (int i = 0; i < 3; i++) if (pedler[i].dokun && pedHam[i] > 0) pedler[i].taban = (float)pedHam[i];
   takTabanSakla();
   esp_timer_stop(pedZaman);
   touch_sensor_stop_continuous_scanning(dokunB); touch_sensor_disable(dokunB);
@@ -1002,6 +1003,31 @@ void uyu() {
   Serial.flush();
 #endif
   esp_deep_sleep_start();
+}
+
+// ---------------- düşük pil ----------------
+// Kapanma nedeni NVS'te durur: pil koruması gücü kesse ya da kart sıfırlansa bile unutulmaz.
+void dusukPildeUyu() {
+  tercih.putBool("pdus", true);
+  bip(5); gonder("KAPANIYOR:PIL"); delay(300);
+  uyu();
+}
+// Bluetooth ve kamera açılmadan önce. Pil yetmiyorsa kısa bir uyarı sesi verip hemen uyur.
+void acilisPilDenetimi() {
+  bool eskiden = tercih.getBool("pdus", false);
+  int mv[3]; for (int &m : mv) { m = pilOku(); delay(20); }
+  int o = ortanca(mv, 3);
+  if (!pilAcilabilir(o, eskiden)) { G("pil düşük: %d mV\n", o); delay(100); dusukPildeUyu(); }
+  if (eskiden && pilGecerli(o)) tercih.putBool("pdus", false);
+}
+// Ölçüm kamera ve ses kapalıyken alınır. Saatlerce müzik çalarken de denetlensin diye o zaman beklenen düşüş eklenir.
+void pilNobetDongu() {
+  static PilNobeti nobet; static uint32_t son = 0;
+  if (kip != BOS || kameraAcik || millis() - son < PIL_NOBET_MS) return;
+  son = millis();
+  int mv = pilOku();
+  if (pilGecerli(mv) && kaynak != K_YOK) mv += PIL_SES_PAYI;
+  if (nobet.guncelle(mv)) { durumGonder(); dusukPildeUyu(); }
 }
 
 void setup() {
@@ -1034,6 +1060,7 @@ void setup() {
   if (!sesKur()) G("ses kurulamadı\n");
   xTaskCreatePinnedToCore(sesGorevi, "ses", 3072, nullptr, 10, &sesGoreviH, 1);
   if (!dokunmaKur(dokunarakUyandi)) G("dokunma kurulamadı\n");
+  acilisPilDenetimi();
   if (!bluetoothBaslat()) G("bluetooth kurulamadı\n");
   G("Remi Gözlük %s, PSRAM %s, pil %d mV\n", SURUM, psramFound() ? "var" : "YOK", pilOku());
   bellekGonder();
@@ -1074,6 +1101,7 @@ void loop() {
   if (kip == KAYIT) kayitDongu();
   else if (kip == CALMA) calmaDongu();
   else delay(10);
+  pilNobetDongu();
   if (bagli && millis() - sonDurum > 60000) { sonDurum = millis(); durumGonder(); }
   if (kip != BOS || bagli || a2dpBagli || hfpBagli) sonEtkinlik = millis();
   if (uykuAcik && kip == BOS && millis() - sonEtkinlik > UYKU_MS) uyu();   // 10 dk bağlantısız: uyu

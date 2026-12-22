@@ -23,10 +23,10 @@ Eski ESP32-CAM sürümü: `git show 64e2fd7:gozluk/RemiGozlukCam/RemiGozlukCam.i
 | Kamera Y2…Y9 | 20, 32, 39, 19, 38, 22, 34, 36 |
 | XCLK / PCLK / VSYNC / HREF | 26 / 5 / 13 / 37 |
 | SIOD / SIOC | 25 / 21 (PWDN ve RESET yok) |
-| KAM_EN | 4, yüksek = açık. Uyarı LED'i aynı hatta, yazılım söndüremez |
+| KAM_EN | **2**, yüksek = açık, kartta 100k aşağı çekme var. Uyarı LED'i aynı hatta, yazılım söndüremez |
 | I2S BCK / WS | 8 / 15 |
 | **Mikrofon SD / amfi DIN** | **7 / 0** |
-| Amfi CTRL | 2, yüksek = açık |
+| Amfi CTRL | **4**, yüksek = açık |
 | Dokunma ön / orta / arka | 27 / 12 / 33 (T7 / T5 / T8) |
 | Takınca algılama | 14 (T6) |
 | Pil | 35 (ADC1), 100k/100k |
@@ -73,9 +73,9 @@ ilk kart verir: uygulamadan ya da nRF Connect'ten `BELLEK` yazınca gerçek say�
 
 | | Müzik + arama + BLE + kamera | `KLASIK_BT=0` |
 |---|---|---|
-| Program | 1.235.138 bayt, uygulama bölümünün %36'sı | 1.229.554 bayt |
-| Sabit RAM (.data + .bss) | 58.840 bayt | 58.808 bayt |
-| Açılışta boş iç RAM (ELF'ten hesap) | **232.296 bayt (227 KB)** | hesaplanmadı |
+| Program | 1.235.702 bayt, uygulama bölümünün %36'sı | 1.230.110 bayt |
+| Sabit RAM (.data + .bss) | 58.856 bayt | 58.816 bayt |
+| Açılışta boş iç RAM (ELF'ten hesap) | **232.520 bayt (227 KB)** | hesaplanmadı |
 
 Klasik Bluetooth'u çıkarmak flash'ta neredeyse hiçbir şey kazandırmaz: çekirdeğin hazır Bluetooth kütüphanesi bütün olarak bağlanıyor.
 Bluetooth denetleyicisinin sabit 56 KB'ı 227 KB'ın dışındadır, zaten düşülmüştür.
@@ -144,7 +144,21 @@ bir **tahmin**: gerçek kasada `PED` komutuyla ölçülüp ayarlanmalı (`PED:<h
 **Takınca algılama.** 1 sn kararlı olunca `TAKILI:1`, çıkarınca `TAKILI:0`. Çıkarınca müzik durur, takınca kendiliğinden başlamaz.
 
 **Kamera.** Boşta beslemesi kesik. Açılış: KAM_EN yüksek → 30 ms → sürücü → 3 kare at → çek. Kapanış: sürücü kapanır → **bütün kamera
-hatları giriş ve çekmesiz** → KAM_EN düşük. Pil 3450 mV'un altındaysa `FOTO! PIL`. ESP32-CAM'deki brownout susturma kaldırıldı.
+hatları giriş ve çekmesiz** → KAM_EN düşük. Pil 3500 mV'un altındaysa `FOTO! PIL`. ESP32-CAM'deki brownout susturma kaldırıldı.
+
+**Düşük pil.** Eşikler tek yerde, `remi_cekirdek.h`'nin pil bölümünde. İlk kartta ölçülüp ayarlanacak.
+
+| Pil (kamera ve ses kapalıyken) | Ne olur |
+|---|---|
+| 3,60 V altı | Ses ile kamera birlikte çalışmamalı. Bu yazılımda zaten hiçbir gerilimde birlikte çalışmazlar, ek denetim yok |
+| 3,50 V altı | Fotoğraf yok: `FOTO! PIL` |
+| 3,40 V altı, 10 sn arayla 3 ölçüm üst üste | Uyarı sesi + `KAPANIYOR:PIL`, sonra derin uyku. `UYKU:0` bunu engellemez |
+
+- Düşük pilden kapandıysa pil **3,60 V'un üstüne** çıkmadan açılmaz: dokununca yalnız uyarı sesi verip yeniden uyur. Bu bilgi
+  flaşta durur, güç kesilse de unutulmaz. Şarj olunca kendiliğinden değil, dokununca açılır.
+- Okuma 0 ya da 2,8–4,6 V dışındaysa (kopuk kablo, ölçüm hatası) hiçbir karar verilmez: ne kapanır ne fotoğrafı engeller.
+- Müzik ya da arama sürerken ölçüme 50 mV eklenir (hattın ~0,5 Ω'luk düşüşü). Remi konuşurken ve fotoğrafta ölçülmez.
+- Telefondaki yüzde eski eğriyle hesaplanır (3,30 V = %0). Bu yüzden gözlük yaklaşık **%11** görünürken kapanır.
 
 **İşlemci hızı.** Boşta 80, fotoğraf/müzik/aramada 160 MHz. Eski sürüm fotoğrafta 240'a çıkıyordu; bu, radyonun da kullandığı
 PLL'i yeniden kurar ve Bluetooth açıkken güvenli değildir. 80 ↔ 160 geçişi PLL'e dokunmaz.
@@ -156,7 +170,7 @@ PLL'i yeniden kurar ve Bluetooth açıkken güvenli değildir. 80 ↔ 160 geçi�
 
 | Yön | Satır |
 |---|---|
-| gözlük → telefon | `KAYDIR:ILERI\|<Remi sesi>`, `KAYDIR:GERI\|<Remi sesi>`, `TAKILI:0\|1`, `BELLEK:…`, `PED:…` |
+| gözlük → telefon | `KAYDIR:ILERI\|<Remi sesi>`, `KAYDIR:GERI\|<Remi sesi>`, `TAKILI:0\|1`, `KAPANIYOR:PIL`, `BELLEK:…`, `PED:…` |
 | telefon → gözlük | `ESLES`, `BELLEK`, `PED` |
 | yeni nedenler | `FOTO! ARAMA`, `KAYIT:BITTI\|ARAMA`, `KAYIT:BITTI\|HATA` |
 
@@ -180,3 +194,5 @@ Sürüm `PIL:` satırında `t1`.
 10. **Takma:** tak/çıkar, takılıyken açma.
 11. **Uyku:** akım, üç pad'den uyanma, uyanınca açılışta takılmama (IO0, IO12).
 12. **Pil:** multimetreyle karşılaştır; müzik ve fotoğraf sırasında gerilim düşüp kart sıfırlanıyor mu.
+    Ayarlı güç kaynağıyla 3,45 V'ta `FOTO! PIL`, 3,35 V'ta ~30 sn'de kapanma, 3,55 V'ta açılmama, 3,65 V'ta açılma. Pil hattını
+    yük altında ölç, eşikleri buna göre düzelt.

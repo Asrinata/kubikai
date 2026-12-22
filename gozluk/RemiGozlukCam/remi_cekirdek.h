@@ -159,9 +159,32 @@ inline FotoKomut fotoKomutuCoz(const char *s, FotoBoyut &boyut) {
 inline int pilMv(int adcMv, int ustK, int altK) { return (int)((long)adcMv * (ustK + altK) / altK); }
 // Eski gözlükle aynı eğri: 3300 mV = %0, 4150 mV = %100. Makul aralık dışı (bölücü yok/bozuk) → -1.
 inline int pilYuzde(int mv) {
-  if (mv < 2800 || mv > 4600) return -1;
+  if (mv < 2800 || mv > 4600) return -1;              // pilGecerli ile aynı aralık
   return sinirla((mv - 3300) * 100 / (4150 - 3300), 0, 100);
 }
+
+// ---- pil eşikleri (mV, kamera ve ses kapalıyken). TEK YER: ilk kartta ölçülüp ayarlanacak ----
+// 3600'ün altında ses ile kamera birlikte çalışmamalı: bu yazılımda zaten hiçbir gerilimde birlikte çalışmazlar.
+const int PIL_FOTO = 3500;                            // altında fotoğraf yok (FOTO! PIL)
+const int PIL_KAPAN = 3400;                           // art arda PIL_KAPAN_N ölçüm altındaysa derin uyku
+const int PIL_AC = 3600;                              // düşük pilden kapandıysa bunun ÜSTÜNE çıkmadan açılmaz
+const int PIL_KAPAN_N = 3;
+const int PIL_SES_PAYI = 50, PIL_KAMERA_PAYI = 150;   // yük altında ölçülürse beklenen gerilim düşüşü
+
+// Okuma yok (0) ya da makul aralık dışı: kablo kopuk, ölçüm hatası. Böyle bir okumayla hiçbir karar verilmez.
+inline bool pilGecerli(int mv) { return mv >= 2800 && mv <= 4600; }
+inline bool pilFotoOlur(int mv) { return !pilGecerli(mv) || mv >= PIL_FOTO; }
+// Açılışta: dusuktenKapandi = son kapanma düşük pildendi.
+inline bool pilAcilabilir(int mv, bool dusuktenKapandi) {
+  return !pilGecerli(mv) || (dusuktenKapandi ? mv > PIL_AC : mv >= PIL_KAPAN);
+}
+struct PilNobeti {
+  int dusuk = 0;
+  bool guncelle(int mv) {                             // true: kapan
+    dusuk = pilGecerli(mv) && mv < PIL_KAPAN ? dusuk + 1 : 0;   // geçersiz okuma da diziyi bozar
+    return dusuk >= PIL_KAPAN_N;
+  }
+};
 
 // Ortanca (n ≤ 32): tek tük bozuk ADC okumasını (ör. radyo yayını anında) ortalamadan dışlar. Diziyi sıralar.
 inline int ortanca(int *a, int n) {
