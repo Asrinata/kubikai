@@ -35,9 +35,9 @@ hesaba katılmadı; **gerçek dayanım baskıyla denenmeli**.
 
 ## Menteşe deneme baskısı
 
-PETG, 0,2 mm katman, 4 duvar, %100 dolu, desteksiz, 4 mm kenarlık (brim). Yönü hazır, çevirme. Yaklaşık 11 g, 55 dk.
+PETG, 0,2 mm katman, 4 duvar, %100 dolu, desteksiz, 4 mm kenarlık (brim). Yönü hazır, çevirme. Yaklaşık 8 g, 1 saat.
 
-1. 1,75 mm filamentten 4,7 mm'lik iki parça kes, uçlarını hafif sivrilt.
+1. 1,75 mm filamentten **5,4 mm**'lik iki parça kes, uçlarını hafif sivrilt.
 2. Sapı arkadan düz it, pimleri üstten ve alttan penseyle bastır. Çıkarmak için ortadaki pencereden iğneyle it.
 3. Sap 0-90° serbest dönmeli, açıkken dışa gitmemeli.
 4. Olmazsa mastara bak: çentik sayısı 1-5 = 1,8 / 1,9 / 2,0 / 2,1 / 2,3 mm delik. Filamentin **sıkı** girdiği delik `D_CER`,

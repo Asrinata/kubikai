@@ -11,7 +11,7 @@ from skimage.measure import marching_cubes
 K=os.path.dirname(os.path.abspath(__file__))+'/'; CIK=sys.argv[1] if len(sys.argv)>1 else K+'stl_mentese/'
 XD=71.0; Y0=11.5          # sapin dis yuzu |x|, kose orta yuksekligi
 ZJ={'sag':-12.8,'sol':-20.0}  # derz/pim ekseni z (on yuz z=0); sol geride ki katlaninca sag sapin arkasina yatsin
-H0=19.5; T0=8.0; UP=5.6; KR=2.75; BOS=.35; DERZ=.1; ARA=.45   # ARA: ust uste bogumlar arasi bosluk
+H0=21.0; T0=8.0; UP=5.6; KR=2.75; BOS=.35; DERZ=.1; ARA=.45   # ARA: ust uste bogumlar arasi bosluk
 FIL=1.75; D_SAP=2.3; D_CER=1.95   # filament; sapta serbest donen, cercevede sikan delik (sanal baskida 0,2-0,25 mm dar cikiyorlar)
 PEN={'sag':8.7,'sol':3.0}     # ortadaki kablo penceresi: sagda kamera seridi, solda pil kablosu
 A=5.0; DERI=1.6               # pencerenin s yonunde yarisi, dista kalan duvar

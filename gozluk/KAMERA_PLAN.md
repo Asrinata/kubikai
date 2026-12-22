@@ -63,7 +63,7 @@ Seçim sırası: Türkiye'de var mı → bacakları dışarıda mı (SOT-23, SOP
 | Kamera 2,8 V ve 1,2 V | XC6206 ya da ME6211 ailesi, EN'li olan | SOT-23(-5) | bakılan 3 mağazada yok |
 | Amfi | NS4168 (I2S) | SOP-8 tipi | bakılan 3 mağazada yok |
 | Mikrofon | ICS-43434 (kartta) | altı pad'li | Havya ile olmaz, **dizgisini fabrika yapar**. DigiKey'de "Obsolete": 42.285 adet, 3,92 $; aynı ayak izine uyan doğrulanmış yedek yok, 2-3 tane al |
-| Kamera | OV2640, 24 pin 0,5 mm uçlu, uzun kablolu | FPC | Motorobit'te Deneyap OV2640 ₺276 (kablo boyu bakılacak) |
+| Kamera | OV2640, 24 pin, **75 mm kablo, 66-68° küçük mercek** (160° değil) | FPC | Yurt dışı (AliExpress vb.). Fotoğraftan: gövde ~8,5-8,8 mm, şerit 6,1 mm, uç 12,5 × ~4,8 mm; kabloda 1 ve 24 basılı. Gelince kumpasla ölç |
 | Kamera soketi | 24 pin 0,5 mm FPC | SMD | bakılan 3 mağazada yok |
 | Hoparlör | ~15 × 11 × 3,5 mm, 8 Ω | telle/yaylı | Eldeki 20 × 30 mm sapa **sığmaz** |
 | Pil | 250 mAh korumalı LiPo, en çok 5 × 12 × 45 mm | | ölçüsü araştırılacak |
@@ -104,10 +104,10 @@ Kullanıcı görünümü onayladı (22 Aralık 2026): `gozluk/kasa_govde/on_govd
 - **Katlanma "asıl Remi" gibi, pim plastik** (kullanıcı kararı, 22 Aralık 2026): dışarıda düz yüz ve tek ince derz; pim 1,75 mm
   **filament parçası**, metal yok. Geometri `gozluk/kasa_govde/mentese.py`, testler `katlanma_testi.py`, `baski_testi.py`, `sanal_baski.py`.
   - Pim iç yüzde; dış yüzler alın alına dayanınca durdurucu olur (dışa 2,5°). İlk Remi'nin (v1) menteşesi içe katlanamıyordu.
-  - Her yanda üstten ve alttan birer pim: sağda 4,7 mm, solda 7,5 mm. Boğum sırası çerçeve, sap, çerçeve (toplam 4 kesme yüzeyi).
+  - Her yanda üstten ve alttan birer pim: sağda 5,4 mm, solda 8,3 mm (menteşe 21 mm yüksek). Boğum sırası çerçeve, sap, çerçeve (toplam 4 kesme yüzeyi).
   - Gövde (saplar dahil) hesap yükü **12 N**: pimden biraz fazla. Metal ya da cam elyaf çubuk yok, gerekirse duvar kalınlaşır.
   - Pim sap ucundan (100 mm) dışa ~10 N'da (~1 kg) kesilir. O anda gövde gerilmeleri düşük: **pim sigorta gibi önce o gider**, yenisi takılır.
-  - Ortada kablo penceresi (sağda 8,7 mm, solda 3 mm). Sol menteşe 7,2 mm geride: sağ sap 90°, sol sap 87° üst üste yatar.
+  - Ortada kablo penceresi (sağda 8,7 mm, solda 3 mm). Sol menteşe 7,2 mm geride: sağ sap 90°, sol sap 85° üst üste yatar.
   - Delikler: çerçevede 1,95 (sıkar), sapta 2,3 (döner). Dilimleyici çizgilerinden sanal baskıda ~1,7 ve ~2,05 mm çıkıyor.
   - Ön yüz düzleştirildi (kaynakta 9,5 mm bombe vardı), kalınlık korundu: yüzüstü **desteksiz** basılır. Önden görünüş aynı.
   - Sağ sapın yerel ekseni aynadır; basılacak dosya gözlük ekseninden alınır.
@@ -180,7 +180,7 @@ Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 | # | Oturum | Dal | Şimdi ne yapıyor |
 |---|---|---|---|
 | 1 | PCB (KiCad) | `claude/gozluk-pcb` | Bitti (**88358a1**): ERC/DRC 0, gerber, BOM, STEP, 1:1 PDF. Basılmadı, denenmedi |
-| 2 | Kasa | `claude/gozluk-kasa` | İçi boş saplar ve kapaklar (b054d8f), filament pimli menteşeye ve gerçek karta uyarlama |
+| 2 | Kasa | `claude/gozluk-kasa` | v6 (6c8c1d3): plastik menteşe ve kapaklar, denetlendi. `deneme_kapak.stl` hatalıydı, düzeltiliyor; kamera kablosunun yolu işleniyor |
 | 3 | Firmware | `claude/gozluk-firmware` | T-Micro32 Plus, kesin pinler ve düşük pilde kapanma (0bf26b6); derleniyor, kartta denenmedi |
 | 4 | Android | `claude/gozluk-android` | Bitti (9e3aaf4): eşleştirme düğmesi, kaydırma, takılı bilgisi; gerçek kartla denenmedi |
 
