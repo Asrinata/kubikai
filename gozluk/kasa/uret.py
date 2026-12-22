@@ -2,16 +2,19 @@
 # Her şeyi üretir: stl/, cam.svg ve görseller.   python3 uret.py [stl]   ("stl": görselsiz)
 from kasa import *
 from concurrent.futures import ThreadPoolExecutor
-def otur(m): return m.translate([0,0,-m.bounding_box()[2]])
 def main():
     z=hepsi(); os.makedirs(K+'stl',exist_ok=True); C=z['cerceve']; ay=lambda m:m.mirror([1,0,0])
     # gerçek el yönüyle (yerles() sağ sapta aynalar), dış yüz tablada / kapakta iç yüz tablada
-    # (s,u,w)->(s,w,u) aynalar; sol sapta el düzelsin diye w ters çevrilir, sağda yerles() zaten aynalıyor
-    def duz(m,y): m=m.transform(np.array([[1,0,0,0],[0,0,1,0],[0,1,0,0.]])); return m.mirror([0,1,0]) if y=='sol' else m
-    cik=dict(cerceve=otur(C),kamera_kapagi=otur(z['kamera_kapagi']),remi_nokta=otur(duz(z['nokta'],'sol')),deneme_kopru=otur(C^zk(-26,26,-60,60,-60,60)))
-    for y in ('sag','sol'):
-        cik[y+'_sap']=otur(duz(z[y+'_sap'],y)); cik[y+'_kapak']=otur(duz(z[y+'_kapak'],y).transform(np.array([[1,0,0,0],[0,-1,0,0],[0,0,-1,0.]])))
-    a=C^zk(56,90,-8,40,3.5,60); cik['deneme_mentese_cerceve']=otur(max(a.decompose(),key=lambda q:q.volume())); cik['deneme_mentese_sap']=otur(duz(z['sag_sap']^kup(-9,24,-9,20,-20,20),'sag'))
+    import baski_testi as bt          # baskı yönü mentese ile aynı yoldan: gözlük ekseninden, aynalamadan
+    yat=lambda m,y:bt.tabla(bt.yat_sap(me.yerles(m,y),y).rotate([0,0,90])); cer=C.transform(FL)
+    ters=lambda m:bt.tabla(m.rotate([180,0,0]))
+    cik=dict(cerceve=bt.tabla(bt.yat_cer(cer)),kamera_kapagi=bt.tabla(z['kamera_kapagi'].rotate([0,-90,0])),remi_nokta=yat(z['nokta'],'sol'),deneme_kopru=bt.tabla(bt.yat_cer(C^zk(-26,26,-60,60,-60,60)).rotate([0,0,0])) if 0 else bt.tabla(bt.yat_cer((C^zk(-26,26,-60,60,-60,60)).transform(FL))))
+    for y in ('sag','sol'): cik[y+'_sap']=yat(z[y+'_sap'],y); cik[y+'_kapak']=ters(yat(z[y+'_kapak'],y))
+    # mentese.py testleri bizim parçaları okusun
+    TD=ARA+'test/'; os.makedirs(TD,exist_ok=True); T(cer.simplify(.004)).export(TD+'cerceve_mentese.stl')
+    for y in ('sag','sol'): T(me.yerles(z[y+'_sap'],y).simplify(.004)).export(TD+y+'_sap_dolu.stl')
+    bt.D=TD; cik['deneme_mentese']=bt.denemeler()
+    sn=kup(54,94,-9,20,-20,20); cik['deneme_kapak']=yat(z['sag_sap']^sn,'sag').translate([0,11,0])+ters(yat(z['sag_kapak']^kup(56,94,-9,20,-20,20),'sag')).translate([0,-11,0])
     for f in os.listdir(K+'stl'): os.remove(K+'stl/'+f)
     for a,m in cik.items():      # çok kısa kenarlar temizlenir, yazılan dosya geri okunup denetlenir
         for tol in (.004,.008,.012,.02):
@@ -19,6 +22,7 @@ def main():
             if t.is_watertight: break
         assert t.is_watertight and abs(t.volume-m.volume())<.004*m.volume(),a
     print('stl:',*cik)
+    for a in ('cerceve','sag_sap','sol_sap','sag_kapak','sol_kapak','deneme_kopru','deneme_kapak'): _,ilk,r=bt.asili(a,cik[a]); print('asılı',a,'ilk katman',ilk,'mm²; en büyükler (z, mm²):',[x[:2] for x in sorted(r,key=lambda x:-x[1])[:5]])
     q=z['cam2d']; X,Yk=np.array(q.exterior.coords).T; R=z['R']; dx,dy=R[0,3],R[1,3]; L=''
     for s in (1,-1): L+='<path d="M '+' L '.join(f'{s*(dx+a):.3f},{-(dy+b):.3f}' for a,b in zip(X[:-1],Yk[:-1]))+' Z" stroke="#ff0000" fill="none" stroke-width="0.1"/>\n'
     w,h,y0=2*(dx+X.max())+4,np.ptp(Yk)+4,-(dy+Yk.max())-2
@@ -26,8 +30,9 @@ def main():
     if 'stl' in sys.argv: return
     sv=lambda n,m:T(m).export(ARA+n+'.stl')
     for n in ('cerceve','kamera','isik','kamera_kapagi','pim_sag','pim_sol'): sv(n,z[n])
+    duz=lambda m,y:(lambda q:q.mirror([0,1,0]) if y=='sol' else q)(m.transform(np.array([[1,0,0,0],[0,0,1,0],[0,1,0,0.]])))
     sv('camlar',z['cam']+ay(z['cam']))
-    IC={'sag':['sag_sap','sag_kapak','vida_sag','cubuk_sag','kart','kart_parca','hoparlor'],'sol':['sol_sap','sol_kapak','vida_sol','cubuk_sol','pil','nokta']}
+    IC={'sag':['sag_sap','sag_kapak','kpim_sag','kart','kart_parca','kart_kablo','hoparlor'],'sol':['sol_sap','sol_kapak','kpim_sol','pil','nokta']}
     for y in IC:
         for n in IC[y]:
             sv('duz_'+n,duz(z[n],y))

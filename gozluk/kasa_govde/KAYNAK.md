@@ -13,7 +13,11 @@
 | `kaynak_model.glb` | İndirilen model, değiştirilmemiş |
 | `on_govde.stl` | Kalınlaştırılmış ön gövde (mm, su geçirmez). Cam kanalı, menteşe, kamera deliği **henüz yok** |
 | `kalinlastir.py` | `on_govde.stl`'yi üretir ve sağlamlık hesabını yazar |
-| `mentese.py`, `mentese.png` | Katlanma menteşesi: köşeye yumuşak geçiş, saplar (içi dolu taslak), çakışma testi. Bizim çizimimiz |
+| `mentese.py`, `mentese.png` | Filament pimli menteşe, düzleştirilmiş ön yüz, saplar (içi dolu taslak). Bizim çizimimiz |
+| `katlanma_testi.py` | 0-90° katlanma, boşluk, takma sırası, pim gücü, iki sap birden |
+| `baski_testi.py` | Parçaları baskı yönüne çevirir, desteksiz kalan yeri ölçer, deneme tablasını kurar |
+| `sanal_baski.py` | PrusaSlicer çizgilerinden "basılmış" menteşeyi kurup katlar |
+| `deneme_mentese.stl` | **Önce bunu bas:** sağ menteşenin iki yarısı + delik mastarı |
 | `onizleme.png` | Taslak görüntü: saplar, kamera ve LED temsilî |
 
 Koordinat: önden bakınca +x sağda, yani **+x takanın solu, −x takanın sağı** (elektronik ve kamera −x tarafında), y yukarı, z öne. Merkez, kaynak çerçevenin ortası.
@@ -28,3 +32,15 @@ Koordinat: önden bakınca +x sağda, yani **+x takanın solu, −x takanın sa�
 
 Gerilme: sap ucundan (menteşeden 100 mm) yana 20 N çekilince düz kiriş hesabı. Cam kanalı, çentik ve katman yapışması
 hesaba katılmadı; **gerçek dayanım baskıyla denenmeli**.
+
+## Menteşe deneme baskısı
+
+PETG, 0,2 mm katman, 4 duvar, %100 dolu, desteksiz, 4 mm kenarlık (brim). Yönü hazır, çevirme. Yaklaşık 11 g, 55 dk.
+
+1. 1,75 mm filamentten 4,7 mm'lik iki parça kes, uçlarını hafif sivrilt.
+2. Sapı arkadan düz it, pimleri üstten ve alttan penseyle bastır. Çıkarmak için ortadaki pencereden iğneyle it.
+3. Sap 0-90° serbest dönmeli, açıkken dışa gitmemeli.
+4. Olmazsa mastara bak: çentik sayısı 1-5 = 1,8 / 1,9 / 2,0 / 2,1 / 2,3 mm delik. Filamentin **sıkı** girdiği delik `D_CER`,
+   **rahat döndüğü** delik `D_SAP` olur (`mentese.py`).
+
+Testler bilgisayarda yapıldı, **gerçek baskı henüz yok**. Sapın yukarı-aşağı burulması ve uzun süreli yıpranma hesaplanmadı.

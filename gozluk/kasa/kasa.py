@@ -1,4 +1,4 @@
-# Remi Gözlük kasa v5: ölçüler ve bütün parçalar.  pip install numpy scipy trimesh manifold3d shapely networkx rtree scikit-image
+# Remi Gözlük kasa v6: ölçüler ve bütün parçalar.  pip install numpy scipy trimesh manifold3d shapely networkx rtree scikit-image
 # Ön gövde: ../kasa_govde/on_govde.stl (Marius.Eder, CC BY 4.0, değiştirildi). Menteşe temeli: ../kasa_govde/mentese.py.
 # Çerçeve eksenleri: x takanın SAĞI +, y yukarı, z arkaya. Sap yerel eksenleri: s derzden arkaya, u dış yüzden içe, w yukarı.
 import os,sys,subprocess,numpy as np,trimesh,shapely
@@ -8,27 +8,31 @@ from manifold3d import Manifold as Mf,Mesh,OpType
 from scipy.interpolate import PchipInterpolator as Pc
 K=os.path.dirname(os.path.abspath(__file__))+'/'; ARA=K+'.ara/'; os.makedirs(ARA,exist_ok=True)
 sys.path.insert(0,K+'../kasa_govde'); import mentese as me
-# ---------- ELEKTRONİK (kart henüz kesin değil: üst sınırlar) ----------
-kartB,kartH,kartT,kartAlt,kartUst=46,14.5,.8,1.4,3.1      # kartAlt dışa, kartUst şakağa bakan yüzdeki en yüksek parça
-kartS=10.8; kartU=2.5                                      # kartın ön kenarı (pimden), dış yüzü
-pilB,pilH,pilT=45,12,5; pilU=1.1; pilS=10.8
-hopB,hopH,hopT=15,11,3.5; hopS=63.6
-usbS=kartS+37.4; usbB,usbH=9.4,3.5
-mikS,mikW,mikD=kartS+3.4,-3,1.2
-dokS=kartS+22.4; dokB,dokH=30,11
+# ---------- KART (../pcb/gozluk_kart.kicad_pcb, bfda083). Kart ekseni: x menteşe ucundan arkaya, y üst kenardan aşağı ----------
+kartB,kartH,kartT=46,14.5,.8; kartS=12.2; kartU=2.95; kartW=-.5     # başlangıcı (pimden), dış yüzünün derinliği, orta yüksekliği
+kx=lambda x:kartS+x
+ky=lambda y:kartW+kartH/2-y
+SAKAK=[(2.5,18.1,.65,5.6,2.0),(3.0,12.0,8.05,14.9,3.16),(13.2,16.8,10.4,13.2,.98),(20.3,24.3,8.3,13.3,1.75),(27.1,46,.7,13.8,3.0),(.65,1.6,9.1,10.9,.8)]   # soket, USB-C, mikrofon, amfi, modül, LED: x0,x1,y0,y1,yükseklik
+DISY=[(.5,41.5,5.2,12.9,1.45)]                                     # dış yüz parçaları (SOT-23-5 en çok 1,45)
+usbS=kx(7.5); usbB,usbH=9.4,3.4
+mikS,mikW,mikD=kx(14.3),ky(11.8),1.2
+DOK=(kx(.9),kx(25.9),ky(3.1),ky(.15))                              # dokunma folyosunun gözü (s0,s1,w0,w1)
+kabTas=1.5                                                          # kamera kablosunun üst kenardan taşması
+pilB,pilH,pilT=45,12,5; pilU=1.4; pilS=12.2
+hopB,hopH,hopT=15,11,3.5; hopS=65.4
 # ---------- KAMERA (TAHMİN: elde modül yok) ----------
 kamD,kamMod,kamTab,kamBoy,fpcEn,isikD=7.0,8.5,3.0,5.5,8.5,2.0
-kamX,kamY,kamZ=65.2,me.Y0,5.0                              # kamZ: taban ön yüzü
+kamX,kamY,kamZ=65.5,me.Y0,5.0                              # kamZ: taban ön yüzü
 isikX,isikY=65.6,5.3
-# ---------- menteşe (mentese.py'nin ölçüleri, sağdaki yüke göre büyütüldü) ----------
-me.H0=21.0; me.KR=3.5; me.PIM=3.0; me.PEN={'sag':8.7,'sol':3.0}
+# ---------- menteşe: ölçüler mentese.py'de, burada değiştirilmez ----------
+me.K=K+'../kasa_govde/'; me.H0=21.0                        # H0: 19,5 yerine 21; USB ağzının çevresinde duvar kalınlaşsın
+TAMK=(11.9,33.0)                                           # sağ kapak burada (USB ve soket boyu) duvarın içine oturur, duvar tam kalınlıkta kalır
 AC={'sag':90,'sol':85}                                     # katlanma açıları
-pimUc=.2; pimDis=.3                                        # pencere yanındaki tutma dudağı, dışta gömülme
 # ---------- sap ----------
-Ts,dw,yw,padW=7.5,1.5,1.4,1.0; kU=6.5                      # kU: kapağın oturduğu yüz
-PERDE=.3; rim=.75; cubD=.8; insD=3.2; egim=.02
-SON={'sag':57.2,'sol':56.2}; KAPS={'sag':86.5,'sol':64.0}; VID={'sag':[60.2,82.6],'sol':[60.2]}
-ARKA=.6; KAB=2.2; CAM_KAL,CAM_BIN,CAM_PAY=2.0,.85,.12
+Ts,dw,yw,padW=8.0,1.5,1.4,1.0; kU=7.0                      # kU: kapağın oturduğu yüz
+PERDE=.3; KAPB=.25; rim=.75; egim=0.
+SON={'sag':58.7,'sol':57.7}; KAPS={'sag':89.2,'sol':66.5}; PIMS={'sag':[61.9,84.4],'sol':[62.4]}; PIMU=5.0   # PIMS: kapağı kilitleyen filament pimler (alttan girer)
+ARKA=.6; KAB=2.0; CAM_KAL,CAM_BIN,CAM_PAY=2.0,.85,.12
 
 def M(t): return me.man(t.vertices,t.faces)
 def T(m):
@@ -47,45 +51,42 @@ def ters(m,yan): return me.yerles_ters(m.transform(FL),yan)
 # ===================== SAPLAR =====================
 def bicim(yan):          # s, yükseklik, kalınlık, orta, köşe üssü
     H={'sag':17.5,'sol':15.0}[yan]; H0=me.H0; d=me.DERZ
-    D=np.array([(d,0,H0,Ts),(6,0,H0-.05,Ts),(32,0,H+(1.0 if yan=='sag' else 1.6),Ts),(60,-.1,H,Ts),(80,-.9,15.4 if yan=='sag' else 13.4,6.9),(95,-2.9,12.0,5.7),(109,-8.3,10.4,4.8),(123,-18.8,9.6,4.3),(135,-32,8.4,3.9)])
-    q=np.r_[np.linspace(d,128,150),135-7*(1-np.linspace(0,1,30)[1:])**2]; W,h,t=(Pc(D[:,0],D[:,i])(q) for i in (1,2,3))
+    x=yan=='sag'
+    D=np.array([(d,0,H0,Ts),(12,0,H0+(.7 if x else 0),Ts),(17,0,H0+(1.0 if x else -.3),Ts),(33,0,20.8 if x else 17.4,Ts),(62,-.2,H+(.5 if x else 0),Ts),(82,-1.0,15.5 if x else 13.6,Ts),(88,-1.6,14.0 if x else 12.8,7.9),(99,-3.6,11.8,6.4),(111,-8.4,10.4,5.2),(125,-18.9,9.6,4.4),(137,-32,8.4,4.0)])
+    q=np.r_[np.linspace(d,130,150),137-7*(1-np.linspace(0,1,30)[1:])**2]; W,h,t=(Pc(D[:,0],D[:,i])(q) for i in (1,2,3))
     a=-np.arctan(np.gradient(W,q)); from scipy.ndimage import gaussian_filter1d as gf; a[:-29]=gf(a,3)[:-29]
-    e=.5-.17*np.clip((q-9)/14,0,1)+.17*np.clip((q-84)/22,0,1); c=np.clip((135-q)/6,0,1); c=np.sqrt(np.clip(1-(1-c)**2,.03,1))
+    e=.5-.17*np.clip((q-12)/12,0,1)+.17*np.clip((q-84)/22,0,1); c=np.clip((137-q)/6,0,1); c=np.sqrt(np.clip(1-(1-c)**2,.03,1))
     return q,h*c,t*c,W,a,e
 def sap_dis(yan):
     q,h,t,W,a,e=bicim(yan); n=128; V=[]; F=[]
     for i in range(len(q)):
-        u,w=me.halka(h[i],t[i],t[i]/2+q[i]*egim*min(q[i]/20,1),n,e[i]); V.append(np.c_[q[i]+w*np.sin(a[i]),u,W[i]+w*np.cos(a[i])])
+        u,w=me.halka(h[i],t[i],t[i]/2,n,e[i]); V.append(np.c_[q[i]+w*np.sin(a[i]),u,W[i]+w*np.cos(a[i])])
         if i: k=np.arange(n); A=(i-1)*n+k; Bb=(i-1)*n+(k+1)%n; F+=np.c_[A,Bb,A+n].tolist()+np.c_[Bb,Bb+n,A+n].tolist()
     l=(len(q)-1)*n; F+=[[0,k+1,k] for k in range(1,n-1)]+[[l,l+k,l+k+1] for k in range(1,n-1)]
     m=trimesh.Trimesh(np.vstack(V),F,process=False); m.invert() if m.volume<0 else None; return M(m)
 def siluet(yan):
     q,h,t,W,a,_=bicim(yan); k=q<100; q,h,W,a=q[k],h[k],W[k],a[k]
     return Polygon(np.r_[np.c_[q+h/2*np.sin(a),W+h/2*np.cos(a)],np.c_[q-h/2*np.sin(a),W-h/2*np.cos(a)][::-1]]).union(box(-9,-me.H0/2,1,me.H0/2)).buffer(0)
-def bogumlu(g,yan):      # mentese.py: sap() ile aynı menteşe, pim delikleri dışa açık
-    sb,cb=me.bantlar(yan); z=me.zarf(); h=me.H0/2; p=me.PEN[yan]/2
-    for w0,w1 in cb: g=g-me.sil(me.KR+me.BOS,w0-.1 if w0>-h else -20,w1+.1 if w1<h else 20)
-    for w0,w1 in sb: g=g+((me.sil(me.KR,w0,w1)+kup(me.DERZ,4,me.UP-me.KR,me.UP+2.75,w0,w1))^z)
-    g=g-kup(-9,me.A,me.DERI,20,-p,p)
-    for k in (1,-1): g=g-ayw(me.sil(me.PIM/2+.08,p+pimUc,20)+me.sil(.9,p-.1,20),k)
-    return g
+def bogumlu(g,yan):      # menteşe kesimleri mentese.py: sap() içinden; yalnız dış gövde bizimki
+    l=me.loft; me.loft=lambda k:g if len(k)>9 else l(k)
+    try: return me.sap(yan)
+    finally: me.loft=l
 def ayw(m,k): return m if k>0 else m.mirror([0,0,1])
 def kapak2d(yan,g=0):
     s=siluet(yan).buffer(-rim-g,join_style='mitre'); p=me.PEN[yan]/2
+    if yan=='sag': s=s.difference(box(TAMK[0]-g,ky(-kabTas)+.35-g,TAMK[1]+g,30)).difference(box(TAMK[0]-g,-30,TAMK[1]+g,ky(14.9)-.05+g))
     return unary_union([s.intersection(box(9.6+g,-30,KAPS[yan]-g,30)),box(PERDE if g else 3.9,-p+.15,12,p-.15) if g else box(3.9,-p,12,p)])
-def usb(): b=box(-(usbB-2.4)/2,-(usbH-2.4)/2,(usbB-2.4)/2,(usbH-2.4)/2).buffer(1.2); return M(trimesh.creation.extrude_polygon(b,9)).translate([usbS,kartU+kartT+usbH/2,-15])
-def izgara(): return top([us(hopS+hopB/2+i*2.4,-.4+j*2.4,.65,kU-1,12) for i in range(-2,3) for j in (-1,0,1)])
-def tirnak(yan,g=0):     # kapağın önündeki iki tırnak, sapın dolu önüne girer
-    p=me.PEN[yan]/2; w0=max(p+.9,4.9)
-    return top([ayw(kup(6.9-g,9.7 if g else 12,kU-1.3-g,kU-.35+g,w0-g,w0+2.4+g),k) for k in (1,-1)])
-def cubuk(yan,pay=0):    # Ø0.8 cam elyaf çubuk, kapağın altındaki iç köşede
-    r=cubD/2+pay; s=siluet(yan).buffer(-1.05,join_style='mitre'); L=[]
-    for k in (0,1):
-        P=[]
-        for x in np.r_[4.9,np.arange(9,73,4)]: c=s.intersection(LineString([(x,-30),(x,30)])).bounds; P.append((x,kU-cubD/2-.08,c[1] if k else c[3]))
-        S=[Mf.sphere(r,16).translate(list(map(float,q))) for q in P]; L+=[Mf.batch_hull([a,b]) for a,b in zip(S,S[1:])]
-        if pay: L+=[Mf.batch_hull([a,b,a.translate([0,1,0]),b.translate([0,1,0])]) for a,b in zip(S[1:],S[2:])]
-    return top(L)
+def usb(): b=box(-(usbB-2.4)/2,-(usbH-2.4)/2,(usbB-2.4)/2,(usbH-2.4)/2).buffer(1.2); return M(trimesh.creation.extrude_polygon(b,9)).translate([usbS,kartU+kartT+1.58,-15])
+def izgara(): return top([us(hopS+hopB/2+i*2.4,-.7+j*2.4,.65,kU-1,12) for i in range(-2,3) for j in (-1,0,1)])
+def tirnak(yan,g=0):     # kapağın önündeki iki 45° kama kanca, sapın dolu önüne girer (iki parçada da desteksiz basılır)
+    p=me.PEN[yan]/2; w0=max(p+.9,4.9); u0=kU+.08; q=Polygon([(9.85,u0+.12),(9.85,u0),(8.1,u0-1.75),(8.1,u0-2.55),(10.2,u0-2.55),(11.6,u0-1.15),(11.6,u0+.12)])
+    if g: q=q.buffer(g,join_style='mitre').union(box(9.6,u0-2.55-g,12.3,20))
+    e=lambda w:M(trimesh.creation.extrude_polygon(q,2.4+2*g)).translate([0,0,w])
+    return e(w0-g)+e(-w0-2.4-g)
+def dil(yan,g=0):        # kapağın altındaki kilit dilleri ve pim delikleri
+    return top([kup(x-2.6-g,x+2.6+g,PIMU-1.9-g,20 if g else kU+.2,-3-g,3+g) for x in PIMS[yan]])
+def pimyol(yan,d,a=-20,b=5.2): return top([Mf.cylinder(b-a,d/2,d/2,40).translate([x,PIMU,a]) for x in PIMS[yan]])
+def kpim(yan): h=[float(siluet(yan).intersection(LineString([(x,-30),(x,30)])).bounds[1])+.5 for x in PIMS[yan]]; return [Mf.cylinder(5.0-q,me.FIL/2,me.FIL/2,32).translate([x,PIMU,q]) for x,q in zip(PIMS[yan],h)]
 def bosluk(yan):
     si=siluet(yan); ic=si.buffer(-yw,join_style='mitre'); L=[]; p=me.PEN[yan]/2
     def oyuk2(q,taban=dw,rB=1.1):
@@ -93,28 +94,33 @@ def bosluk(yan):
             z0=rB*i/6; zm=z0+rB/12; L.append(pr(q.buffer(-(rB-np.sqrt(rB**2-(rB-zm)**2)),join_style='mitre'),taban+z0,taban+z0+rB/6+.01))
         L.append(pr(q,taban+rB,20))
     if yan=='sag':
-        oyuk2(ic.intersection(box(kartS-.4,-kartH/2-.15,SON[yan],kartH/2+.15)),rB=.8); oyuk2(box(hopS-.2,-.4-hopH/2-.2,hopS+hopB+.2,-.4+hopH/2+.2),rB=.2)
-        L.append(kup(dokS-dokB/2,dokS+dokB/2,padW,9,-dokH/2,dokH/2)); L.append(kup(SON[yan]-1,hopS+1,3.6,9,4.0,6.2)); L.append(us(mikS,mikW,.6,-1,dw+1,.6)); 
+        us_,al=kartW+kartH/2,kartW-kartH/2
+        oyuk2(ic.intersection(box(kartS-.3,al-.15,SON[yan],us_+.15)),rB=.8); oyuk2(ic.intersection(box(kartS-.3,al,kx(20),us_+kabTas+.1)),rB=.8)      # soket boyunca yüksek: kablo üstten taşar
+        L.append(kup(usbS-4.9,usbS+4.9,kartU+kartT-.1,20,al-.6,al+1)); L.append(usb())
+        oyuk2(box(hopS-.2,-.7-hopH/2-.2,hopS+hopB+.2,-.7+hopH/2+.2),rB=.2)
+        L.append(kup(DOK[0],DOK[1],padW,9,DOK[2],DOK[3])); L.append(kup(SON[yan]-1,hopS+1,4.2,9,-2.6,-.4)); L.append(us(mikS,mikW,.6,-1,dw+1,.6))
         for x in (hopS+hopB/2+i*2.4 for i in range(-2,3)): L.append(kup(x-.6,x+.6,dw+hopT+.3,kU-.4,-14,-5))
-        for x in (dokS-dokB/2-2,dokS+dokB/2+1.8): L.append(us(x,0,1.1,-.3,.35,.7))
-        L.append(usb())
-        day=top([ayw(kup(x-1.3,x+1.3,0,kartU,kartH/2-.5,14),k) for x in (16,28,46,54) for k in (1,-1)])   # kart dayamaları
-        day+=top([ayw(kup(kartS+kartB+.2,60,0,4.2,3.5,14),k) for k in (1,-1)])
+        for x in (DOK[0]+.8,DOK[1]+1.8): L.append(us(x,(DOK[2]+DOK[3])/2-1,1.1,-.3,.35,.7))
+        w0,w1=al,us_                                                                                   # dayamalar: bakırsız kenarlar ve orta ön
+        day=top([kup(kx(x)-1.2,kx(x)+1.2,0,kartU,w1-.45,14) for x in (31,44)]+[kup(kx(x)-1.2,kx(x)+1.2,0,kartU,-14,w0+.45) for x in (22,44)]+[kup(0,kx(.42),0,kartU,-1.2,2.2)])
+        day+=top([kup(kx(46)+.2,62,0,4.4,w1-3.5,14),kup(kx(46)+.2,62,0,4.4,-14,w0+3.5)])
     else:
         oyuk2(ic.intersection(box(pilS-.4,-pilH/2-.15,SON[yan],pilH/2+.15))); L.append(kup(pilS-.3,pilS+pilB+.4,pilU,9,-pilH/2-.15,pilH/2+.15))
-        day=top([ayw(kup(x-1.3,x+1.3,0,5,pilH/2+.15,14),k) for x in (13,24,36) for k in (1,-1)])
+        day=top([ayw(kup(x-1.3,x+1.3,0,5,pilH/2+.15,14),k) for x in (15,27,39) for k in (1,-1)])
     L.append(kup(4.5,12,me.DERI,20,-p,p))                                                                  # pencereden göze kablo yolu
     return top(L)-day
 def saplar(yan):
     dis=sap_dis(yan); p=me.PEN[yan]/2
-    k=[bosluk(yan),pr(kapak2d(yan),kU,20),tirnak(yan,.15),cubuk(yan,.08)]+[us(s,0,insD/2,kU-4.3,20) for s in VID[yan]]
+    k=[bosluk(yan),pr(kapak2d(yan),kU,20),tirnak(yan,.3),dil(yan,.3),pimyol(yan,1.95),pimyol(yan,1.1,0,20)]
     if yan=='sol': k+=[logo(),nokta(.1)]
     g=bogumlu(dis,yan)-sk(top(k)); g=max(g.decompose(),key=lambda q:q.volume())
-    ka=sk(pr(kapak2d(yan,.1),kU+.03,20))^dis; ka=ka+sk(tirnak(yan))
-    if yan=='sag': ka=ka+(sk(top([ayw(kup(x-1.2,x+1.2,kartU+kartT+.05,kU+.2,kartH/2-.5,kartH/2),k) for x in (20,54) for k in (1,-1)])))-sk(usb()+izgara())
-    ka=ka-sk(top([us(s,0,1.1,0,20) for s in VID[yan]]+[us(s,0,1.1,Ts-1.25,Ts+.02,2.2) for s in VID[yan]]+[us(s,0,2.2,Ts,20) for s in VID[yan]]))
+    ka=sk(pr(kapak2d(yan,KAPB),kU+.08,20))^dis; ka=ka+sk(tirnak(yan))+(dil(yan)^dis)
+    if yan=='sag':
+        w0,w1=kartW-kartH/2,kartW+kartH/2; y0=kartU+kartT+.08
+        ka=ka+sk(top([kup(kx(26.5)-.5,kx(26.5)+.5,y0,kU+.2,w1-1.5,w1),kup(kx(26.5)-.5,kx(26.5)+.5,y0,kU+.2,w0,w0+1.5)]))-sk(usb()+izgara()+kup(8,kx(19.5),kU-.01,kU+.3,-4.7,4.7)+kup(kx(1.5),kx(19.5),kU-.01,kU+.3,ky(12.6),ky(-1.6)))   # kablonun USB üstünden geçişi
+    ka=ka-pimyol(yan,2.25,-20,20)
     return g,max(ka.decompose(),key=lambda q:q.volume())
-LS,LW=77,-.6
+LS,LW=79,-.8
 def logo():
     f=ARA+'logo.stl'
     if not os.path.exists(f): subprocess.run(['openscad','-q','-o',f,K+'logo.scad'],check=True)
@@ -123,8 +129,8 @@ def nokta(pay=0): return us(LS+19.3/22*7,LW+14.8/22*7-.35*7,2.6/22*7+pay-.05,-1 
 
 # ===================== ÖN GÖVDE =====================
 _blok=me.blok
-def blok(yan):           # köşe öne doğru dolgun: kamera modülünün dışında 1 mm duvar kalsın (iki köşe aynı görünsün)
-    z=me.ZJ[yan]; o=-5.0; m=z+4.5
+def blok(yan):           # köşe öne doğru dolgun: kamera modülünün dışında duvar kalsın (iki köşe aynı görünsün)
+    z=me.ZJ[yan]; o=-4.4; m=z+4.5
     return np.vstack([_blok(yan),[(o,.35,6),(o,.35,-4.6),(o,4.2,-7.6),(o,8,-7.6),(o,8,6),(m,.35,6),(m,.35,-5.2),(m,4.2,-8.6)]])
 me.blok=blok
 _kose=me.kose
@@ -157,50 +163,48 @@ def kamera_kes():
     return top([zs(kamX,kamY,kamD/2+.15,kamZ-3,30-17),zs(kamX,kamY,kamD/2+.55,-4,kamZ-2.4,kamD/2+.15),zk(kamX-h,kamX+h,kamY-h,kamY+h,kamZ,kamZ+9),
       zs(isikX,isikY,isikD/2+.05,-10,7.6),zk(isikX-1.6,isikX+1.6,isikY-1.2,kamY-h+.1,7.5,9.6)])
 def on_govde():
-    t=trimesh.load(K+'../kasa_govde/on_govde.stl'); t.merge_vertices(); g=t.copy()
+    t=trimesh.load(K+'../kasa_govde/on_govde.stl'); t.merge_vertices(); t=me.duzle(t); g=t.copy()
     q=np.clip(-t.vertex_normals[:,2],0,1); t.vertices[:,2]-=ARKA*q*q*(3-2*q)      # arka yüz kalınlaştırması: cam kanalının götürdüğünü geri verir
-    g.apply_transform(np.vstack([FL,[0,0,0,1]]))
-    pim=me.pimler; me.pimler=lambda y,r:Mf()                               # delikleri aşağıda kendimiz açıyoruz
-    c=me.cerceve(t).transform(FL); me.pimler=pim; mesh=T(c); assert len(c.decompose())==1
+    g.apply_transform(np.vstack([FL,[0,0,0,1]])); c=me.cerceve(t).transform(FL); assert len(c.decompose())==1
+    from manifold3d import JoinType
+    S=c.slice(1.2); c=c+top(Mf.extrude(S.offset(-(1.2-z)*1.0,JoinType.Round),.06).translate([0,0,z]) for z in np.arange(0,1.19,.06))      # ön kenarın ilk 1,2 mm'si en az 45°: tablada desteksiz
     R=cam_duzlemi(g); gl=g.copy(); gl.apply_transform(np.linalg.inv(R)); a=CAM_KAL/2+.1
     ac=unary_union([delik(gl,z) for z in (-a,a)]).buffer(-.5).buffer(.5); kanal=ac.buffer(CAM_BIN); n=8
     tf=t.copy(); tf.apply_transform(np.vstack([FL,[0,0,0,1]]))
     k=[prizma(kanal,-a,a)]+[prizma(ac.buffer(.35+.4*i/(n-1)),-a-(i+1)*.35,-a-i*.35+.01) for i in range(n)]+[prizma(ac.buffer(.75),-a-20,-a-n*.35+.01)]
-    ust=ac.buffer(CAM_BIN+1.25).difference(ac).intersection(Polygon([(-20.5,10.5),(-20.5,40),(21,40),(21,11)])); k.append(prizma(max(getattr(ust,'geoms',[ust]),key=lambda q:q.area),-a,a))
+    k+=[prizma(ac.buffer(CAM_BIN*(1-(i+.5)/6)),a+i*CAM_BIN/6-.01,a+(i+1)*CAM_BIN/6) for i in range(6)]      # arka dudak 45°: desteksiz basılır
+    yer_=Polygon([(-20.5,10.5),(-20.5,40),(21,40),(21,11)])                                       # camın üst kenarının ardında saklı kablo yolu, tavanı 45°
+    for i in range(7):
+        w=1.25-max(0,i-1)*.15; u_=ac.buffer(CAM_BIN+w).difference(ac).intersection(yer_); u_=max(getattr(u_,'geoms',[u_]),key=lambda q:q.area); k.append(prizma(u_,-a if i==0 else a-.9+(i-1)*.15-.01,a-.9+i*.15))
     D=lambda v:(R@np.r_[v,1])[:3]; ol=np.array(ac.buffer(CAM_BIN+.55).exterior.coords); yo=lambda x:ol[(abs(ol[:,0]-x)<.8)&(ol[:,1]>0)][:,1].mean()
     ic,ds=D([-20,yo(-20),0]),D([20.3,yo(20.3),0]); lens=top(k).transform(R[:3]); kop=yol([ic]+[ortala(tf,x,ic) for x in range(13,-1,-1)],KAB)
-    sagy=yol([ds,[62.3,16.6,7.4],[64.2,14.6,9.6]],KAB); soly=yol([ds,[62.6,16.2,8.2],[65.2,13.2,12.5],[66,11.6,16]],KAB)
+    sagy=yol([ds,[62.3,16.6,6.8],[64.2,14.6,8.9]],KAB); soly=yol([ds,[62.6,16.2,8.2],[65.2,13.2,12.5],[66,11.6,16]],KAB)
     ay=lambda m:m.mirror([1,0,0]); c=c-lens-ay(lens)-kop-ay(kop)-sagy-ay(soly)-kamera_kes()
-    for y in ('sag','sol'):
-        p=me.PEN[y]/2
-        for s in (1,-1):
-            r=me.PIM/2+.1; bore=me.sil(r,p-.5,20); rib=top(me.sil(.35,p-1,me.H0/2-1.2).translate([(r+.17)*np.cos(q),(r+.17)*np.sin(q),0]) for q in np.radians([90,210,330])); c=c-yer(ayw(bore-rib,s),y)
     c=max(c.decompose(),key=lambda q:q.volume()); cam=kanal.buffer(-CAM_PAY).simplify(.02)
     return dict(cerceve=c,cam=prizma(cam,-CAM_KAL/2,CAM_KAL/2).transform(R[:3]),cam2d=cam,ac=ac,R=R)
 
 # ===================== ZARFLAR =====================
 def zarflar():
-    h=kamMod/2; z=dict(kart=sk(kup(kartS,kartS+kartB,kartU,kartU+kartT,-kartH/2,kartH/2)),
-      kart_parca=sk(top([kup(kartS+5,kartS+kartB-1,kartU-1,kartU,-kartH/2+.9,kartH/2-.9),kup(dokS-14.5,dokS+14.5,kartU-kartAlt,kartU,-5.4,5.4),kup(kartS+5,kartS+kartB-1,kartU+kartT,kartU+kartT+kartUst,-kartH/2+.8,kartH/2-.8)])),
-      hoparlor=sk(kup(hopS,hopS+hopB,dw+.02,dw+hopT,-.4-hopH/2,-.4+hopH/2)),pil=sk(kup(pilS,pilS+pilB,pilU+.05,pilU+.05+pilT,-pilH/2,pilH/2)),
+    h=kamMod/2; Z=lambda x0,x1,y0,y1,u0,u1:kup(kx(x0),kx(x1),u0,u1,ky(y1),ky(y0))
+    z=dict(kart=sk(Z(0,kartB,0,kartH,kartU,kartU+kartT)),kart_parca=sk(top([Z(*q[:4],kartU+kartT,kartU+kartT+q[4]) for q in SAKAK]+[Z(*q[:4],kartU-q[4],kartU) for q in DISY])),
+      kart_kablo=sk(Z(4.1,16.5,-kabTas,.6,kartU+kartT+.3,kartU+kartT+2.3)),
+      hoparlor=sk(kup(hopS,hopS+hopB,dw+.02,dw+hopT,-.7-hopH/2,-.7+hopH/2)),pil=sk(kup(pilS,pilS+pilB,pilU+.05,pilU+.05+pilT,-pilH/2,pilH/2)),
       nokta=sk(nokta()),kamera=zs(kamX,kamY,kamD/2,kamZ-(kamBoy-kamTab)+.02,kamZ+.1)+zk(kamX-h,kamX+h,kamY-h,kamY+h,kamZ+.02,kamZ+kamTab),isik=zs(isikX,isikY,isikD/2,1.4,7.5),
       isik_led=zk(isikX-.8,isikX+.8,isikY-.8,isikY+.8,7.6,8.5))
-    for y in ('sag','sol'):
-        p=me.PEN[y]/2; z['cubuk_'+y]=sk(cubuk(y)); z['pim_'+y]=yer(top(ayw(me.sil(me.PIM/2,p+pimUc+.05,me.H0/2-pimDis),k) for k in (1,-1)),y)
-        z['vida_'+y]=sk(top([us(s,0,.95,Ts-1.25,Ts-.05,1.9) for s in VID[y]]+[us(s,0,1,Ts-4.2,Ts-1) for s in VID[y]]))
+    for y in ('sag','sol'): z['pim_'+y]=yer(me.pim(y)+me.pim(y,-1),y); z['kpim_'+y]=top(kpim(y))
     return z
 # ---- kamera kablosu: menteşede iki ucu tutulu, sabit boylu eğri; en az bükülen hali aranır ----
-KD,KG,KU_,KE=.8,1.9,14.,1.1        # eksenin dışına kaçıklık, çerçevede tutulduğu yer, sapta tutulduğu yer, fazla boy
+KD,KD2,KG,KU_,KE=.8,-1.28,1.9,14.6,1.1        # eksenin dışına kaçıklık, çerçevede tutulduğu yer, sapta tutulduğu yer, fazla boy
 def kablo_yolu(kat,d=None,ex=None,g=KG):
     from scipy.interpolate import BSpline
     from scipy.optimize import minimize
     d=KD if d is None else d; ex=KE if ex is None else ex; U=KU_; t=-np.radians(kat); dn=np.array([np.sin(t),np.cos(t)]); do=np.array([np.cos(t),-np.sin(t)]); L0=g+U+ex
-    A=np.array([d,-g]); Dd=U*dn+d*do; kn=np.r_[[0]*5,.5,[1]*5]
+    A=np.array([d,-g]); Dd=U*dn+KD2*do; kn=np.r_[[0]*5,.5,[1]*5]
     eg=lambda p:BSpline(kn,np.array([A,A+[0,abs(p[0])],p[1:3],p[3:5],Dd-abs(p[5])*dn,Dd]),4)(np.linspace(0,1,120))
     def met(P): e=np.diff(P,axis=0); L=np.hypot(*e.T); h=np.unwrap(np.arctan2(e[:,1],e[:,0])); return L.sum(),np.abs(np.diff(h))/((L[1:]+L[:-1])/2)
     def f(p):
         P=eg(p); L,c=met(P); u=P@dn; v=P@do; m=u>PERDE-.1; k=u<0
-        return (c**8).mean()**.125*10+60*(L-L0)**2+20*((np.clip(-1.3-v[m],0,9)**2).sum()+(np.clip(v[m]-np.where(u[m]<10,3.1,1.3),0,9)**2).sum()+(np.clip(P[k,0]-3.1,0,9)**2).sum()+(np.clip(-g-P[:,1],0,9)**2).sum())
+        return (c**8).mean()**.125*10+60*(L-L0)**2+20*((np.clip(-1.36-v[m],0,9)**2).sum()+(np.clip(v[m]-np.where(u[m]<11.9,3.7,1.),0,9)**2).sum()+(np.clip(P[k,0]-3.7,0,9)**2).sum()+(np.clip(-g-P[:,1],0,9)**2).sum())
     b=None
     for s in range(6):
         r=minimize(f,np.r_[2,[d,1]+np.random.default_rng(s).normal(0,1,2),4*dn+[0,1]+np.random.default_rng(s+9).normal(0,1,2),4],method='Nelder-Mead',options=dict(maxiter=3000,maxfev=3000))
@@ -214,5 +218,5 @@ def kablo(kat):
 def hepsi():
     z=zarflar()
     for y in ('sag','sol'): z[y+'_sap'],z[y+'_kapak']=saplar(y)
-    z.update(on_govde()); h=kamMod/2; kb=zk(59.6,62.4,kamY-h-1.3,kamY+h+1.3,6.4,10.2)-z['cerceve'].translate([-.05,0,0])-z['cerceve']-zk(kamX-h-.12,99,-60,60,-60,60)
+    z.update(on_govde()); h=kamMod/2; kb=zk(59.6,62.4,kamY-h-1.3,kamY+h+1.3,6.0,9.6)-z['cerceve'].translate([-.05,0,0])-z['cerceve']-zk(kamX-h-.12,99,-60,60,-60,60)
     z['kamera_kapagi']=max(kb.decompose(),key=lambda q:q.volume()); return z
