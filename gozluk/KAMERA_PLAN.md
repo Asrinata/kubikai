@@ -158,6 +158,7 @@ Servis ve eski karakteristikler değişmez (`5e3a0001..0004-7265-6d69-2d67-6f7a6
 **Yeni kartla eklenenler** (22 Aralık 2026; eski uygulama bilmediği satırı yok sayar):
 
 - Gözlükten: `KAYDIR:ILERI|<ses>` ve `KAYDIR:GERI|<ses>` (arkadan öne = ileri = ses artar; yalnız Remi sesi değişince, müzik ve aramada gitmez), `TAKILI:1` / `TAKILI:0`.
+- Gözlükten: `KAPANIYOR:PIL` = pil bitti, gözlük birazdan uyuyor. 3,60 V üstüne şarj edilip dokunulunca açılır. Pil yüzdesi 3,40 V = %0.
 - Telefondan: `ESLES` (gözlük kulaklık eşleşmesi için 2 dakika görünür olur), `BELLEK` (boş RAM), `PED` (dokunma ayar değerleri).
 - Yeni nedenler: `FOTO! ARAMA` (arama sürerken fotoğraf yok), `KAYIT:BITTI|ARAMA`, `KAYIT:BITTI|HATA`.
 - Aynı anda çalışmaz, bağlı kalır: kamera + arama; kamera + müzik (müzik duraklar); Remi sesi + müzik ya da arama.
@@ -180,7 +181,7 @@ Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 |---|---|---|---|
 | 1 | PCB (KiCad) | `claude/gozluk-pcb` | Bitti (**88358a1**): ERC/DRC 0, gerber, BOM, STEP, 1:1 PDF. Basılmadı, denenmedi |
 | 2 | Kasa | `claude/gozluk-kasa` | İçi boş saplar ve kapaklar (b054d8f), filament pimli menteşeye ve gerçek karta uyarlama |
-| 3 | Firmware | `claude/gozluk-firmware` | T-Micro32 Plus'a taşındı (87d9483). **KAM_EN 2 / amfi CTRL 4 ve pil eşikleri işleniyor** |
+| 3 | Firmware | `claude/gozluk-firmware` | T-Micro32 Plus, kesin pinler ve düşük pilde kapanma (cdd7fc8); derleniyor, kartta denenmedi |
 | 4 | Android | `claude/gozluk-android` | Bitti (9e3aaf4): eşleştirme düğmesi, kaydırma, takılı bilgisi; gerçek kartla denenmedi |
 
 **Sipariş verilmeden önce:** ERC ve DRC temiz, kart STEP'i sapın içinde çakışmasız, kartın 1:1 kâğıt çıktısı gerçek
