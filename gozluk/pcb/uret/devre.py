@@ -1,72 +1,110 @@
-"""Gözlük v2 taşıyıcı kartının ortak devre tanımı (şema ve kart üreticileri bunu kullanır).
+"""Remi Gözlük v3 kartının devre tanımı. Şema, kart ve BOM bu tek listeden üretilir.
 
-Kaynak: gozluk/KAMERA_PLAN.md (ana oturumun güncel hali, bölüm 2-4).
-Her parça: ref -> dict(deger, fp (kütüphane:isim), sembol, pinler {pin_no: (pin_adı, net)}, aciklama)
-net None ise pin boşta (şemada "bağlantı yok" işareti).
+Kaynak: gozluk/KAMERA_PLAN.md (v3, bölüm 1-4).  Ölçü birimi mm.
+ref -> deger, fp, pinler {pad: (ad, net)}, aciklama, lcsc, h (yükseklik)
+net None = bağlanmaz.
 """
+R = "gozluk:R_0603_Elle"
+C = "gozluk:C_0603_Elle"
+SOT = "gozluk:SOT-23-5_Elle"
 
-KUTUP = "gozluk"   # proje kütüphanesi adı (sembol + footprint)
+
+def r(deger, a, b, ac, lcsc):
+    return dict(deger=deger, fp=R, pinler={"1": ("~", a), "2": ("~", b)}, aciklama=ac, lcsc=lcsc, h=0.55)
+
+
+def c(deger, a, ac):
+    kod = {"10u": "C96446", "1u": "C1592", "100n": "C14663"}[deger]
+    return dict(deger=deger, fp=C, pinler={"1": ("~", a), "2": ("~", "GND")}, aciklama=ac, lcsc=kod, h=0.95)
+
+
+def ldo(deger, vin, ce, vout, ac, lcsc):
+    return dict(deger=deger, fp=SOT, pinler={
+        "1": ("VIN", vin), "2": ("GND", "GND"), "3": ("CE", ce), "4": ("NC", None), "5": ("VOUT", vout)},
+        aciklama=ac, lcsc=lcsc, h=1.45)
+
+
+def ped(deger, fp, net, ac):
+    return dict(deger=deger, fp=f"gozluk:{fp}", pinler={"1": ("P", net)}, aciklama=ac, lcsc=None, h=0)
+
+
+# OV2640 24 pin standart sırası (pin 1 = kart önü)
+FPC = {1: ("NC", None), 2: ("AGND", "GND"), 3: ("SIOD", "SIOD"), 4: ("AVDD", "CAM_2V8"), 5: ("SIOC", "SIOC"),
+       6: ("RESET", "CAM_2V8"), 7: ("VSYNC", "VSYNC"), 8: ("PWDN", "GND"), 9: ("HREF", "HREF"),
+       10: ("DVDD", "CAM_1V2"), 11: ("DOVDD", "CAM_2V8"), 12: ("Y9", "Y9"), 13: ("XCLK", "XCLK"),
+       14: ("Y8", "Y8"), 15: ("DGND", "GND"), 16: ("Y7", "Y7"), 17: ("PCLK", "PCLK"), 18: ("Y6", "Y6"),
+       19: ("Y2", "Y2"), 20: ("Y5", "Y5"), 21: ("Y3", "Y3"), 22: ("Y4", "Y4"), 23: ("Y1", None), 24: ("Y0", None)}
 
 PARCALAR = {
-    "U2": dict(deger="ESP32-CAM", fp=f"{KUTUP}:ESP32-CAM_AIThinker_Duz", sembol="ESP32-CAM",
-               aciklama="AI-Thinker ESP32-CAM + OV2640, karta pinleriyle düz lehim",
-               pinler={
-                   "1": ("5V", "CAM_5V"), "2": ("GND", "GND"), "3": ("IO12", "PIL_OLC"),
-                   "4": ("IO13", "MIC_SD"), "5": ("IO15", "MIC_WS"), "6": ("IO14", "MIC_SCK"),
-                   "7": ("IO2", "DOKUNMA"), "8": ("IO4", None),
-                   "9": ("3V3", "3V3"), "10": ("IO16", None), "11": ("IO0", "IO0"),
-                   # 12 de GND'dir; modülün içinden 2 ve 16 ile bağlı, kartta iz gerekmiyor
-                   "12": ("GND", None), "13": ("VCC", None), "14": ("U0R", "RXD"),
-                   "15": ("U0T", "TXD"), "16": ("GND", "GND")}),
-    "U1": dict(deger="HT7333", fp=f"{KUTUP}:TO-92_Yatik_P2.54mm", sembol="HT7333",
-               aciklama="3.3 V LDO, TO-92 (1 GND, 2 VIN, 3 VOUT); yalnız güç seçimi B'de çalışır",
-               pinler={"1": ("GND", "GND"), "2": ("VIN", "LDO_GIRIS"), "3": ("VOUT", "LDO_CIKIS")}),
-    "R1": dict(deger="1k", fp="Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal", sembol="R",
-               aciklama="Ses süzgeci: GPIO1 (U0T) → PAM8302 A+",
-               pinler={"1": ("~", "TXD"), "2": ("~", "SES")}),
-    "C3": dict(deger="22n", fp=f"{KUTUP}:C_Disc_Yatik_P2.50mm", sembol="C",
-               aciklama="Ses süzgeci, A+ ile GND arası (seramik, 223)",
-               pinler={"1": ("~", "GND"), "2": ("~", "SES")}),
-    "R2": dict(deger="82k", fp="Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal", sembol="R",
-               aciklama="Pil ölçümü bölücü üst: pil+ → GPIO12",
-               pinler={"1": ("~", "VBAT"), "2": ("~", "PIL_OLC")}),
-    "R3": dict(deger="100k", fp="Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal", sembol="R",
-               aciklama="Pil ölçümü bölücü alt: GPIO12 → GND",
-               pinler={"1": ("~", "PIL_OLC"), "2": ("~", "GND")}),
-    "C4": dict(deger="100n", fp=f"{KUTUP}:C_Disc_Yatik_P2.50mm", sembol="C",
-               aciklama="Pil ölçümü süzgeci, GPIO12 ile GND arası (seramik, 104)",
-               pinler={"1": ("~", "PIL_OLC"), "2": ("~", "GND")}),
-    "C1": dict(deger="10u", fp=f"{KUTUP}:CP_Yatik_D4.0mm_L7mm_P2.00mm", sembol="CP",
-               aciklama="HT7333 çıkış kondansatörü, elektrolitik 10 µF 16 V, 4x7 mm",
-               pinler={"1": ("+", "LDO_CIKIS"), "2": ("-", "GND")}),
-    "C2": dict(deger="100u", fp=f"{KUTUP}:CP_Yatik_D5.0mm_L11mm_P2.00mm_Ters", sembol="CP",
-               aciklama="3V3 hattı toplu kondansatör, elektrolitik 100 µF 6.3-10 V, 5x11 mm",
-               pinler={"1": ("+", "3V3"), "2": ("-", "GND")}),
-    "J1": dict(deger="GUC_SEC", fp=f"{KUTUP}:Kopru_2x03_P2.54mm", sembol="Conn_02x03",
-               aciklama="Güç seçimi (tel köprü): A = 1-2 (pil → 5V pini). B = 3-4 ve 5-6 (pil → HT7333 → 3V3 pini)",
-               pinler={"1": ("5V", "CAM_5V"), "2": ("PIL", "VBAT"), "3": ("LDO_G", "LDO_GIRIS"),
-                       "4": ("PIL", "VBAT"), "5": ("3V3", "3V3"), "6": ("LDO_C", "LDO_CIKIS")}),
-    "J2": dict(deger="PROG", fp=f"{KUTUP}:Ped_1x05_P2.54mm", sembol="Conn_01x05",
-               aciklama="Programlama başlığı (USB-seri ya da ESP32-CAM-MB kablosu): IO0, GND, U0T, U0R, 5V",
-               pinler={"1": ("IO0", "IO0"), "2": ("GND", "GND"), "3": ("U0T", "TXD"),
-                       "4": ("U0R", "RXD"), "5": ("5V", "CAM_5V")}),
-    "J8": dict(deger="BOOT", fp=f"{KUTUP}:Ped_1x02_P2.54mm", sembol="Conn_01x02",
-               aciklama="Yükleme kipi: 1-2 köprü (IO0 → GND), yükledikten sonra aç",
-               pinler={"1": ("IO0", "IO0"), "2": ("GND", "GND")}),
-    "J3": dict(deger="SENSOR", fp=f"{KUTUP}:Ped_1x04_P2.54mm", sembol="Conn_01x04",
-               aciklama="INMP441 SD/WS/SCK + TTP223 OUT kablo pedleri",
-               pinler={"1": ("MIC_SD", "MIC_SD"), "2": ("MIC_WS", "MIC_WS"), "3": ("MIC_SCK", "MIC_SCK"),
-                       "4": ("TTP_OUT", "DOKUNMA")}),
-    "J4": dict(deger="SENS_GUC", fp=f"{KUTUP}:Ped_1x02_P2.54mm", sembol="Conn_01x02",
-               aciklama="INMP441 ve TTP223 GND + 3V3 (her pede iki tel; mikrofonda L/R → GND)",
-               pinler={"1": ("GND", "GND"), "2": ("3V3", "3V3")}),
-    "J5": dict(deger="PAM8302", fp=f"{KUTUP}:Ped_1x03_P2.54mm", sembol="Conn_01x03",
-               aciklama="PAM8302 A-, A+, SD kablo pedleri (VIN/GND telleri PIL pedlerine)",
-               pinler={"1": ("A-", "GND"), "2": ("A+", "SES"), "3": ("SD", "RXD")}),
-    "J6": dict(deger="HOPARLOR", fp=f"{KUTUP}:Ped_1x02_P2.54mm", sembol="Conn_01x02",
-               aciklama="Hoparlör + / - (PAM8302 OUT+/OUT- telleri de buraya)",
-               pinler={"1": ("+", "HOP_P"), "2": ("-", "HOP_N")}),
-    "J7": dict(deger="PIL", fp=f"{KUTUP}:Ped_1x02_P2.54mm", sembol="Conn_01x02",
-               aciklama="Sol saptan gelen 2 kablo: + (anahtardan sonra) ve GND; PAM8302 VIN/GND telleri de",
-               pinler={"1": ("+", "VBAT"), "2": ("GND", "GND")}),
+    "U1": dict(deger="T-Micro32 Plus", fp="gozluk:T-Micro32_Plus", aciklama="ESP32-PICO-V3-02 modülü, 8 MB flash + 2 MB PSRAM",
+               lcsc=None, h=2.6, pinler={
+        "1": ("GND", "GND"), "2": ("3V3", "3V3"), "3": ("EN", "EN"), "4": ("IO36", "Y9"), "5": ("IO39", "Y4"),
+        "6": ("IO34", "Y8"), "7": ("IO35", "PIL_OLC"), "8": ("IO32", "Y3"), "9": ("IO33", "DOKUN3"),
+        "10": ("IO25", "SIOD"), "11": ("IO26", "XCLK"), "12": ("IO27", "DOKUN1"), "13": ("IO14", "TAKINCA"),
+        "14": ("IO12", "DOKUN2"), "15": ("GND", "GND"),
+        "16": ("IO13", "VSYNC"), "17": ("IO37", "HREF"), "18": ("IO38", "Y6"),
+        "21": ("IO7", "AMFI_DIN"), "22": ("IO8", "I2S_BCK"), "23": ("IO15", "I2S_WS"),
+        "24": ("IO2", "AMFI_AC"), "25": ("IO0", "IO0"), "26": ("IO4", "KAM_EN"), "27": ("NC", None),
+        "28": ("IO20", "Y2"), "29": ("IO5", "PCLK"), "30": ("NC", None), "31": ("IO19", "Y5"),
+        "32": ("VDD_SDIO", None), "33": ("IO21", "SIOC"), "34": ("IO3_RX", "RX"), "35": ("IO1_TX", "TX"),
+        "36": ("IO22", "Y7"), "37": ("NC", None), "38": ("GND", "GND")}),
+    "U2": dict(deger="MCP73831T-2ACI/OT", fp=SOT, aciklama="LiPo şarj, 100 mA", lcsc="C424093", h=1.45, pinler={
+        "1": ("STAT", None), "2": ("VSS", "GND"), "3": ("VBAT", "VBAT"), "4": ("VDD", "5V"), "5": ("PROG", "PROG")}),
+    "U3": ldo("ME6211C33M5G-N", "VBAT", "VBAT", "3V3", "Ana 3,3 V", "C82942"),
+    "U4": ldo("ME6211C28M5G-N", "VBAT", "KAM_EN", "CAM_2V8", "Kamera 2,8 V (KAM_EN ile açılır)", "C53099"),
+    "U5": ldo("ME6211C12M5G-N", "VBAT", "KAM_EN", "CAM_1V2", "Kamera 1,2 V (KAM_EN ile açılır)", "C236672"),
+    "U6": dict(deger="NS4168", fp="gozluk:ESOP-8_Elle", aciklama="I2S D sınıfı amfi", lcsc="C910588", h=1.75, pinler={
+        "1": ("CTRL", "AMFI_AC"), "2": ("LRCLK", "I2S_WS"), "3": ("BCLK", "I2S_BCK"), "4": ("SDATA", "AMFI_DIN"),
+        "5": ("VON", "HOP_N"), "6": ("VDD", "VBAT"), "7": ("GND", "GND"), "8": ("VOP", "HOP_P"), "9": ("EP", "GND")}),
+    "MK1": dict(deger="ICS-43434", fp="gozluk:ICS-43434", aciklama="I2S mikrofon, alttan delikli (dizgiyi fabrika yapar)",
+                lcsc="C5656610", h=0.98, pinler={
+        "1": ("WS", "I2S_WS"), "2": ("LR", "GND"), "3": ("GND", "GND"), "4": ("SCK", "I2S_BCK"),
+        "5": ("VDD", "3V3"), "6": ("SD", "IO0")}),
+    "J1": dict(deger="FPC 24P 0.5 cift temas", fp="gozluk:FPC_24P_0.5_XY-FB", aciklama="Kamera soketi XY-FPC-0.5-FB-24P",
+               lcsc="C53244632", h=2.0, pinler={**{str(k): v for k, v in FPC.items()}, "MP": ("MP", None)}),
+    "J2": dict(deger="USB-C 6P", fp="gozluk:USB_C_6P_TYPE-C-31-M-17", aciklama="Yalnız şarj", lcsc="C283540", h=3.16, pinler={
+        "A5": ("CC1", "CC1"), "B5": ("CC2", "CC2"), "A9": ("VBUS", "5V"), "B9": ("VBUS", "5V"),
+        "A12": ("GND", "GND"), "B12": ("GND", "GND"), "S1": ("KASA", "GND")}),
+    "D1": dict(deger="LED kirmizi", fp="gozluk:LED_0603_Elle", aciklama="Kamera açık uyarısı; kameranın 2,8 V hattına bağlı",
+               lcsc="C2286", h=0.7, pinler={"1": ("K", "GND"), "2": ("A", "LED_A")}),
+    "R1": r("5.1k", "CC1", "GND", "USB-C CC1", "C23186"),
+    "R2": r("5.1k", "CC2", "GND", "USB-C CC2", "C23186"),
+    "R3": r("10k", "PROG", "GND", "Şarj akımı 100 mA", "C25804"),
+    "R4": r("10k", "3V3", "EN", "EN yukarı çekme", "C25804"),
+    "R6": r("100k", "KAM_EN", "GND", "Uykuda ve açılışta kamera kapalı", "C25803"),
+    "R7": r("4.7k", "CAM_2V8", "SIOD", "SCCB yukarı çekme", "C23162"),
+    "R8": r("4.7k", "CAM_2V8", "SIOC", "SCCB yukarı çekme", "C23162"),
+    "R10": r("100k", "VBAT", "PIL_OLC", "Pil ölçümü üst", "C25803"),
+    "R11": r("100k", "PIL_OLC", "GND", "Pil ölçümü alt", "C25803"),
+    "R12": r("220", "CAM_2V8", "LED_A", "LED akımı ~4 mA", "C22962"),
+    "C1": c("10u", "5V", "Şarj girişi"),
+    "C2": c("10u", "VBAT", "Şarj çıkışı ve amfi beslemesi"),
+    "C3": c("10u", "VBAT", "U3 girişi"),
+    "C4": c("10u", "3V3", "U3 çıkışı ve modül beslemesi"),
+    "C6": c("100n", "3V3", "Modül beslemesi"),
+    "C7": c("1u", "EN", "EN gecikmesi"),
+    "C8": c("1u", "VBAT", "U4/U5 girişi"),
+    "C9": c("1u", "CAM_2V8", "U4 çıkışı"),
+    "C10": c("1u", "CAM_1V2", "U5 çıkışı"),
+    "C13": c("100n", "3V3", "Mikrofon beslemesi"),
+    "C14": c("100n", "PIL_OLC", "Pil ölçümü süzgeci"),
+    "DP1": ped("DOKUN1", "Dokunma_8.0x2.6", "DOKUN1", "Kaydırmalı dokunma, ön"),
+    "DP2": ped("DOKUN2", "Dokunma_8.0x2.6", "DOKUN2", "Kaydırmalı dokunma, orta"),
+    "DP3": ped("DOKUN3", "Dokunma_8.0x2.6", "DOKUN3", "Kaydırmalı dokunma, arka"),
+    "DP4": ped("TAKINCA", "Dokunma_5.4x2.4", "TAKINCA", "Takınca algılama (şakak tarafı)"),
+    "BT1": ped("BAT+", "Ped_1.6", "VBAT", "Pil + (ön uç)"),
+    "BT2": ped("BAT-", "Ped_1.6", "GND", "Pil - (ön uç)"),
+    "BT3": ped("BAT+", "Ped_1.6", "VBAT", "Pil + (arka uç)"),
+    "BT4": ped("BAT-", "Ped_1.6", "GND", "Pil - (arka uç)"),
+    "LS1": ped("HOP+", "Ped_Delikli_1.4", "HOP_P", "Hoparlör +"),
+    "LS2": ped("HOP-", "Ped_Delikli_1.4", "HOP_N", "Hoparlör -"),
+    "TP1": ped("3V3", "Test_1.5", "3V3", "Programlama"),
+    "TP2": ped("GND", "Test_1.5", "GND", "Programlama"),
+    "TP3": ped("TX", "Test_1.5", "TX", "Programlama (GPIO1)"),
+    "TP4": ped("RX", "Test_1.5", "RX", "Programlama (GPIO3)"),
+    "TP5": ped("IO0", "Test_1.5", "IO0", "Programlama: açılışta GND"),
+    "TP6": ped("EN", "Test_1.5", "EN", "Reset: GND'ye değdir"),
 }
+
+# kalın izli hatlar (0,30 mm); geri kalan 0,20 mm
+GUC = {"5V", "VBAT", "3V3", "HOP_P", "HOP_N"}

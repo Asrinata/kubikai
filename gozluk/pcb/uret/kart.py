@@ -1,233 +1,255 @@
-#!/usr/bin/env python3
-"""Taşıyıcı kartı (gozluk_kart.kicad_pcb) üretir: dış hat, yerleşim, netler, kurallar.
-
-Kullanım:  python3 kart.py yerlesim   -> yalnız yerleşim (yönlendirme yok)
-           python3 kart.py            -> yerleşim + izler (izler.py) + GND dolgusu
-Koordinatlar mm; X = sapın boyu (0 = ön/menteşe), Y = sapın yüksekliği (0 = üst kenar).
-"""
-import os
-import sys
-
+"""gozluk_kart.kicad_pcb dosyasını üretir: yerleşim, izler, bakır dolgu. Kullanım: python3 kart.py [--yerlesim]"""
+import os, subprocess, sys
 import pcbnew
+from devre import PARCALAR, GUC
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOSYA = os.path.join(KOK, "gozluk_kart.kicad_pcb")
+OX, OY = 100.0, 100.0          # kartın sol üst köşesi (x=0 menteşe/ön, y=0 üst kenar)
+UZ, EN = 46.0, 14.5
+IZ, ARA, KENAR = 0.20, 0.20, 0.25
+VIA, DELIK, DOLGU = 0.70, 0.35, 0.25
+ANTEN_X = 43.3                 # buradan arkası bakırsız
+mm = pcbnew.FromMM
 
-sys.path.insert(0, os.path.dirname(__file__))
-from devre import PARCALAR  # noqa: E402
-
-BURA = os.path.dirname(os.path.abspath(__file__))
-PROJE = os.path.abspath(os.path.join(BURA, ".."))
-KART = os.path.join(PROJE, "gozluk_kart.kicad_pcb")
-SIS = "/usr/share/kicad/footprints"
-
-OX, OY = 100.0, 80.0          # sayfadaki konum
-UZ, EN = 66.5, 28.5           # dış hat (değişirse KAMERA_PLAN.md tablosunu güncelle)
-KOSE = 1.5                    # köşe yarıçapı
-
-# ref: (x, y, açı)  — x,y = 1 numaralı pinin yeri (ESP32-CAM için 9 = 3V3)
+# ref: (x, y, açı, yüz)  F = şakak tarafı (modül), B = dış taraf (dokunma)
 YER = {
-    "U2": (4.58, 2.35, 0),       # ESP32-CAM: 5V/3V3 ucu (kamera FPC) önde
-    "J2": (43.5, 2.35, 0),       # PROG
-    "J3": (43.5, 17.25, 0),      # SENSOR
-    "J7": (47.8, 10.9, 180),     # PIL (+ üstte)
-    "J1": (54.0, 10.9, 180),     # GÜÇ SEÇ 2x3
-    "U1": (57.2, 8.4, 0),        # HT7333, gövde kenara yatık
-    "C1": (64.6, 10.8, 180),     # 10u HT7333 çıkışı
-    "R1": (46.8, 15.2, 0),
-    "C3": (54.2, 15.2, 270),
-    "J5": (55.6, 20.7, 90),      # PAM8302 A+/A-
-    "J6": (47.6, 20.6, 90),      # HOPARLÖR
-    "C2": (46.8, 26.6, 270),     # 100u 3V3, alt kenar boyunca yatık (1. ped = +)
-    "J4": (64.4, 24.6, 0),       # SENS_GUC
+    "U1": (35.6, 7.25, 270, "F"), "J1": (10.3, 5.8, 180, "F"), "J2": (7.5, 11.5, 0, "F"),
+    "U6": (22.35, 10.8, 180, "F"), "MK1": (15.0, 11.8, 270, "F"), "D1": (1.1, 10.0, 90, "F"), "DP4": (23.2, 1.55, 0, "F"),
+    "C13": (15.62, 8.4, 0, "B"), 
+    "DP1": (5.2, 1.65, 0, "B"), "DP2": (13.4, 1.65, 0, "B"), "DP3": (21.6, 1.65, 0, "B"),
+    "BT1": (1.4, 13.2, 0, "B"), "BT2": (1.4, 11.2, 0, "B"), "R12": (1.4, 8.6, 90, "B"),
+    "U2": (23.85, 11.55, 0, "B"), "R3": (27.2, 11.1, 90, "B"), "R1": (9.1, 8.2, 180, "B"),
+    "C1": (23.85, 8.95, 0, "B"), "C2": (20.6, 10.6, 270, "B"), "R2": (13.05, 8.85, 90, "B"),
+    "U4": (5.75, 11.75, 90, "B"), "U5": (9.2, 11.75, 90, "B"),
+    "C8": (13.2, 12.4, 90, "B"), "C9": (5.6, 8.2, 180, "B"), "C10": (11.4, 6.3, 0, "B"),
+    "U3": (34.6, 4.4, 0, "B"), "C3": (35.0, 7.1, 0, "B"), "C4": (38.6, 3.3, 0, "B"),
+    "C6": (38.6, 4.9, 0, "B"), "R4": (38.6, 6.5, 0, "B"), "C7": (38.6, 8.1, 0, "B"),
+    "R10": (35.0, 8.65, 0, "B"), "R11": (35.0, 10.2, 0, "B"), "C14": (31.65, 10.0, 0, "B"), 
+    "R6": (31.65, 11.6, 0, "B"), "R7": (4.6, 6.3, 0, "B"), "R8": (8.0, 6.3, 0, "B"),
+    "BT3": (42.0, 1.5, 0, "B"), "BT4": (42.0, 3.6, 0, "B"), "LS1": (18.65, 12.6, 0, "B"), "LS2": (18.4, 8.85, 0, "B"),
+    "TP1": (38.0, 13.2, 0, "B"), "TP2": (31.7, 13.2, 0, "B"), "TP3": (33.8, 13.2, 0, "B"), "TP4": (35.9, 13.2, 0, "B"),
+    "TP5": (29.8, 13.2, 0, "B"), "TP6": (40.1, 13.2, 0, "B"),
 }
-DELIKLER = []   # montaj delikleri: [(x, y)] Ø2.2 (NPTH)
 
 
-def mm(v):
-    return pcbnew.FromMM(v)
-
-
-def nokta(x, y):
+def V(x, y):
     return pcbnew.VECTOR2I(mm(OX + x), mm(OY + y))
 
 
-def fp_yukle(fpid):
-    lib, isim = fpid.split(":")
-    yol = os.path.join(PROJE, "gozluk.pretty") if lib == "gozluk" else os.path.join(SIS, lib + ".pretty")
-    fp = pcbnew.FootprintLoad(yol, isim)
-    if fp is None:
-        raise SystemExit(f"footprint yok: {fpid}")
-    fp.SetFPID(pcbnew.LIB_ID(lib, isim))
-    return fp
+def cizgi(b, a, c, kat=pcbnew.Edge_Cuts, w=0.1):
+    s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT); s.SetLayer(kat); s.SetWidth(mm(w)); s.SetStart(V(*a)); s.SetEnd(V(*c)); b.Add(s)
 
 
-def dis_hat(b):
-    w = mm(0.1)
-    x0, y0, x1, y1, r = 0, 0, UZ, EN, KOSE
-
-    def cizgi(a, c):
-        s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT)
-        s.SetStart(nokta(*a)); s.SetEnd(nokta(*c)); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(w)
-        b.Add(s)
-
-    def yay(merkez, bas, aci):
-        s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_ARC)
-        s.SetCenter(nokta(*merkez)); s.SetStart(nokta(*bas)); s.SetArcAngleAndEnd(pcbnew.EDA_ANGLE(aci, pcbnew.DEGREES_T))
-        s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(w)
-        b.Add(s)
-
-    cizgi((x0 + r, y0), (x1 - r, y0)); cizgi((x1, y0 + r), (x1, y1 - r))
-    cizgi((x1 - r, y1), (x0 + r, y1)); cizgi((x0, y1 - r), (x0, y0 + r))
-    yay((x1 - r, y0 + r), (x1 - r, y0), 90)
-    yay((x1 - r, y1 - r), (x1, y1 - r), 90)
-    yay((x0 + r, y1 - r), (x0 + r, y1), 90)
-    yay((x0 + r, y0 + r), (x0, y0 + r), 90)
+def dis_hat(b, r=1.0):
+    cizgi(b, (r, 0), (UZ - r, 0)); cizgi(b, (UZ, r), (UZ, EN - r)); cizgi(b, (UZ - r, EN), (r, EN)); cizgi(b, (0, EN - r), (0, r))
+    k = r * 0.70710678
+    for m, a, c in (((r, r), (0, r), (r, 0)), ((UZ - r, r), (UZ - r, 0), (UZ, r)),
+                    ((UZ - r, EN - r), (UZ, EN - r), (UZ - r, EN)), ((r, EN - r), (r, EN), (0, EN - r))):
+        o = (m[0] + (-k if m[0] < UZ / 2 else k), m[1] + (-k if m[1] < EN / 2 else k))
+        s = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_ARC); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(mm(0.1)); s.SetArcGeometry(V(*a), V(*o), V(*c)); b.Add(s)
 
 
 def kurallar(b):
-    ds = b.GetDesignSettings()
-    ds.m_MinClearance = mm(0.4)
-    ds.m_TrackMinWidth = mm(0.5)
-    ds.m_CopperEdgeClearance = mm(0.5)
-    ds.m_HoleClearance = mm(0.4)
-    ds.m_HoleToHoleMin = mm(0.5)
-    ds.m_MinThroughDrill = mm(0.6)
-    ds.m_ViasMinSize = mm(1.6)
-    ds.m_ViasMinAnnularWidth = mm(0.3)
-    ds.m_MinConn = mm(0.5)
-    ds.m_SilkClearance = mm(0.0)
-    ds.SetBoardThickness(mm(0.8))
-    ds.SetCopperLayerCount(2)
-    nc = ds.m_NetSettings.GetDefaultNetclass()
-    nc.SetClearance(mm(0.4))
-    nc.SetTrackWidth(mm(0.5))
-    nc.SetViaDiameter(mm(1.6))
-    nc.SetViaDrill(mm(0.8))
+    d = b.GetDesignSettings()
+    d.SetBoardThickness(mm(0.8)); d.SetCopperLayerCount(2)
+    d.m_MinClearance = mm(ARA); d.m_TrackMinWidth = mm(IZ); d.m_ViasMinSize = mm(VIA); d.m_MinThroughDrill = mm(DELIK)
+    d.m_CopperEdgeClearance = mm(KENAR); d.m_HoleClearance = mm(0.20); d.m_HoleToHoleMin = mm(0.50); d.m_ViasMinAnnularWidth = mm(0.15)
+    d.m_MinResolvedSpokes = 1                      # toprak pedleri izle de bağlı
+    d.m_SolderMaskMinWidth = 0; d.m_SolderMaskExpansion = mm(0.04)
+    n = d.m_NetSettings.GetDefaultNetclass()
+    n.SetClearance(mm(ARA)); n.SetTrackWidth(mm(IZ)); n.SetViaDiameter(mm(VIA)); n.SetViaDrill(mm(DELIK))
 
 
 def yerlestir(b):
-    netler = {}
-
-    def net(ad):
-        if ad not in netler:
-            n = pcbnew.NETINFO_ITEM(b, ad)
-            b.Add(n)
-            netler[ad] = n
-        return netler[ad]
-
+    nets = {}
+    for p in PARCALAR.values():
+        for _, n in p["pinler"].values():
+            if n and n not in nets:
+                nets[n] = pcbnew.NETINFO_ITEM(b, n); b.Add(nets[n])
     for ref, p in PARCALAR.items():
-        fp = fp_yukle(p["fp"])
-        fp.SetReference(ref)
-        fp.SetValue(p["deger"])
-        b.Add(fp)
-        x, y, a = YER[ref]
-        fp.SetOrientationDegrees(a)
-        # 1. pini (U2'de 9. pini) hedefe getir
-        cap = "9" if ref == "U2" else "1"
-        pd = [q for q in fp.Pads() if q.GetNumber() == cap][0]
-        hedef = nokta(x, y)
-        fp.Move(hedef - pd.GetPosition())
-        for q in fp.Pads():
-            ad = p["pinler"].get(q.GetNumber(), (None, None))[1]
-            if ad:
-                q.SetNet(net(ad))
-    for i, (x, y) in enumerate(DELIKLER):
-        fp = fp_yukle("MountingHole:MountingHole_2.2mm_M2")
-        fp.SetReference(f"H{i+1}")
-        fp.SetPosition(nokta(x, y))
-        fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_BOARD_ONLY | pcbnew.FP_EXCLUDE_FROM_BOM)
-        b.Add(fp)
-    return netler
+        lib, ad = p["fp"].split(":")
+        f = pcbnew.FootprintLoad(os.path.join(KOK, "gozluk.pretty"), ad)
+        f.SetFPID(pcbnew.LIB_ID(lib, ad)); f.SetReference(ref); f.SetValue(p["deger"])
+        b.Add(f); x, y, a, yuz = YER[ref]
+        f.SetPosition(V(x, y))
+        if yuz == "B": f.Flip(V(x, y), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+        f.SetOrientationDegrees(a)
+        for q in f.Pads():
+            if q.GetNumber() in p["pinler"]:
+                n = p["pinler"][q.GetNumber()][1]
+                if n: q.SetNet(nets[n])
+            if p["fp"].endswith("Plus") or ref in ("BT1",):
+                pass
+        f.Value().SetVisible(False)
+    return nets
 
 
-# ---------------------------------------------------------------- izler
-# ESP32-CAM pinlerinden çıkan şeritler elle (iç içe, kesişmesiz): öndeki pin içteki şeridi alır.
-# Şerit aralığı 0.95 mm (0.5 iz + 0.45 boşluk), pinden ilk şerit 1.55 mm.
-YR, YL = 2.35, 25.21                    # 3V3 ve 5V pin sıraları
-def px(i):                              # i. pinin X'i (0 = öndeki)
-    return 4.58 + 2.54 * i
-
-def ic_R(k):                            # 3V3 sırasının içe doğru k. şeridi (k=1 pine en yakın)
-    return YR + 1.55 + 0.95 * (k - 1)
-
-def ic_L(k):                            # 5V sırasının içe doğru k. şeridi
-    return YL - 1.55 - 0.95 * (k - 1)
-
-ON_IZLER = [
-    # 3V3: dış şerit (kenar) -> J1 pin6, ön şerit -> karşı kenar -> C2+
-    ("3V3", [(px(0), YR), (px(0), 0.75), (51.46, 0.75), (51.46, 5.82)]),
-    ("3V3", [(px(0), YR), (1.9, YR), (1.9, 27.71), (46.8, 27.71), (46.8, 26.6)]),
-    # GND: 3V3 sırasının arka pini düz geriye -> J2.1 -> J7.2 ; 5V sırasının 2. pini dışa -> C2-
-    ("GND", [(px(7), YR), (47.8, YR), (47.8, 8.36)]),
-    ("GND", [(px(1), YL), (px(1), 26.76), (45.1, 26.76), (45.1, 24.6), (46.8, 24.6)]),
-    # 3V3 sırası, içe şeritler -> J2 (PROG)
-    ("TXD", [(px(6), YR), (px(6), ic_R(1)), (27.0, ic_R(1)), (27.0, 4.89), (43.5, 4.89)]),
-    ("RXD_PAM_SD", [(px(5), YR), (px(5), ic_R(2)), (26.0, ic_R(2)), (26.0, 7.43), (43.5, 7.43)]),
-    ("IO0", [(px(2), YR), (px(2), ic_R(3)), (25.0, ic_R(3)), (25.0, 9.97), (43.5, 9.97)]),
-    # 5V sırası, içe şeritler
-    ("CAM_5V", [(px(0), YL), (px(0), ic_L(6)), (25.0, ic_L(6)), (25.0, 12.51), (43.5, 12.51)]),
-    ("SES_PWM", [(px(2), YL), (px(2), ic_L(5)), (26.0, ic_L(5)), (26.0, 15.2), (46.8, 15.2)]),
-    ("MIC_SD", [(px(3), YL), (px(3), ic_L(4)), (27.0, ic_L(4)), (27.0, 17.25), (43.5, 17.25)]),
-    ("MIC_WS", [(px(4), YL), (px(4), ic_L(3)), (28.0, ic_L(3)), (28.0, 19.79), (43.5, 19.79)]),
-    ("MIC_SCK", [(px(5), YL), (px(5), ic_L(2)), (29.0, ic_L(2)), (29.0, 22.33), (43.5, 22.33)]),
-    ("DOKUNMA", [(px(6), YL), (px(6), ic_L(1)), (30.0, ic_L(1)), (30.0, 24.87), (43.5, 24.87)]),
-]
-# yönlendiriciye kalan netler (sıra önemli)
-SIRA = ["CAM_5V", "VBAT", "LDO_GIRIS", "LDO_CIKIS", "SES", "3V3", "GND"]
+def alan(b, x0, y0, x1, y1, katlar, **k):
+    z = pcbnew.ZONE(b); z.SetIsRuleArea(True)
+    ls = pcbnew.LSET()
+    for l in katlar: ls.AddLayer(l)
+    z.SetLayerSet(ls); z.SetDoNotAllowTracks(k.get("iz", True)); z.SetDoNotAllowVias(k.get("via", True))
+    z.SetDoNotAllowCopperPour(k.get("dolgu", True)); z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+    o = z.Outline(); o.NewOutline()
+    for p in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)): o.Append(V(*p))
+    z.SetZoneName(k.get("ad", "")); b.Add(z)
 
 
-def iz_ekle(b, netler, net, pts, w=0.5):
-    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
-        t = pcbnew.PCB_TRACK(b)
-        t.SetStart(nokta(x1, y1)); t.SetEnd(nokta(x2, y2))
-        t.SetWidth(mm(w)); t.SetLayer(pcbnew.B_Cu); t.SetNet(netler[net])
-        b.Add(t)
+def yonlendir(b, nets, tur=150, via=14, tohum=1, serbest=False):
+    adlar = sorted(nets); no = {n: i + 1 for i, n in enumerate(adlar)}
+    g = 0.1; L = [f"{round(UZ/g)+1} {round(EN/g)+1} {g} {ARA} {KENAR} {VIA/2} {len(adlar)}"]
+    L += [f"{n} {0.3 if n in GUC else 0.2}" for n in adlar]
+    pl = []
+    for f in b.GetFootprints():
+        for q in f.Pads():
+            fk, bk = q.IsOnLayer(pcbnew.F_Cu), q.IsOnLayer(pcbnew.B_Cu)
+            npth = q.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH
+            if not (fk or bk or npth): continue
+            ps = pcbnew.SHAPE_POLY_SET(); q.TransformShapeToPolygon(ps, pcbnew.F_Cu if fk or npth else pcbnew.B_Cu, 0, mm(0.01), pcbnew.ERROR_OUTSIDE)
+            o = ps.Outline(0)
+            t = [(pcbnew.ToMM(o.CPoint(i).x) - OX, pcbnew.ToMM(o.CPoint(i).y) - OY) for i in range(o.PointCount())]
+            nn_ = no.get(q.GetNetname(), 0)
+            if serbest and f.GetReference() == "U1" and q.GetNumber() in HAVUZ: nn_ = -1 - list(HAVUZ).index(q.GetNumber())
+            pl.append(f"{nn_} {2 if (fk and bk) or npth else 0 if fk else 1} {len(t)} " + " ".join(f"{x:.4f} {y:.4f}" for x, y in t))
+    L.append(str(len(pl))); L += pl
+    iz = []
+    if serbest:
+        hv = list(HAVUZ)
+        for n in adlar:
+            u = izinli(n)
+            if u: iz.append(f"{no[n]} {len(u)} " + " ".join(str(hv.index(p) + 1) for p in u))
+    ek = [str(len(iz))] + iz
+    ya = [(2, 3, ANTEN_X, -1, UZ + 1, EN + 1)] + EK_YASAK
+    L.append(str(len(ya))); L += ek
+    for kat, tur_, x0, y0, x1, y1 in ya: L.append(f"{kat} {tur_} 4 {x0} {y0} {x1} {y0} {x1} {y1} {x0} {y1}")
+    if "--girdi" in sys.argv:
+        open(sys.argv[-1], "w").write("\n".join(L)); sys.exit()
+    cikti = open(os.path.join(KOK, "uret/yol.txt")).read()      # yönlendiricinin kayıtlı sonucu
+    if "C " in cikti: print("UYARI: kayıtlı yolda çakışma var")
+    for s in cikti.splitlines():
+        a = s.split()
+        if a[0] == "A": ATAMA[adlar[int(a[1]) - 1]] = list(HAVUZ)[int(a[2]) - 1]; continue
+        if a[0] == "C": CAK.append((int(a[1]), float(a[2]), float(a[3]), adlar[int(a[4]) - 1])); continue
+        n = adlar[int(a[1]) - 1]
+        if a[0] == "T":
+            t = pcbnew.PCB_TRACK(b); t.SetLayer(pcbnew.B_Cu if a[2] == "1" else pcbnew.F_Cu)
+            t.SetStart(V(float(a[3]), float(a[4]))); t.SetEnd(V(float(a[5]), float(a[6]))); t.SetWidth(mm(0.3 if n in GUC else 0.2))
+        else:
+            t = pcbnew.PCB_VIA(b); t.SetPosition(V(float(a[2]), float(a[3]))); t.SetWidth(mm(VIA)); t.SetDrill(mm(DELIK))
+        t.SetNet(nets[n]); b.Add(t)
+    for f in b.GetFootprints():                                 # seçilen modül pinleri
+        if ATAMA and f.GetReference() == "U1":
+            for q in f.Pads():
+                if q.GetNumber() in HAVUZ: q.SetNet(nets.get(next((n for n, p in ATAMA.items() if p == q.GetNumber()), ""), b.FindNet(0)))
+    return 1 if CAK else 0
 
 
-def izgara_kur(b):
-    from yonlendir import Izgara
-    iz = Izgara(UZ, EN, KOSE)
-    for fp in b.GetFootprints():
-        for q in fp.Pads():
-            n = q.GetNetname() or f"__bos_{fp.GetReference()}_{q.GetNumber()}"
-            p = q.GetPosition()
-            x, y = pcbnew.ToMM(p.x) - OX, pcbnew.ToMM(p.y) - OY
-            sx, sy = pcbnew.ToMM(q.GetSize(pcbnew.B_Cu).x), pcbnew.ToMM(q.GetSize(pcbnew.B_Cu).y)
-            if q.GetShape(pcbnew.B_Cu) == pcbnew.PAD_SHAPE_CIRCLE:
-                iz.ekle(n, ("daire", x, y, sx / 2))
-            else:
-                a = fp.GetOrientationDegrees() % 180
-                if a == 90:
-                    sx, sy = sy, sx
-                iz.ekle(n, ("dik", x, y, sx, sy))
-            if q.GetDrillSize().x > 0:   # delik de engel (delik boşluğu)
-                iz.ekle(n, ("daire", x, y, pcbnew.ToMM(q.GetDrillSize().x) / 2))
-    for t in b.GetTracks():
-        s, e = t.GetStart(), t.GetEnd()
-        iz.ekle(t.GetNetname(), ("iz", pcbnew.ToMM(s.x) - OX, pcbnew.ToMM(s.y) - OY,
-                                 pcbnew.ToMM(e.x) - OX, pcbnew.ToMM(e.y) - OY, pcbnew.ToMM(t.GetWidth())))
-    return iz
+EK_YASAK = [(2, 3, 43.0, -1, UZ, EN + 1)]     # antenin hemen önünden iz dolaşmasın
+# Yönlendiricinin serbestçe dağıtabildiği modül pinleri: pad no -> GPIO
+HAVUZ = {"4": 36, "5": 39, "6": 34, "7": 35, "8": 32, "9": 33, "10": 25, "11": 26, "12": 27, "13": 14, "14": 12,
+         "16": 13, "17": 37, "18": 38, "28": 20, "29": 5, "31": 19, "26": 4, "33": 21, "36": 22}
+
+
+def izinli(net):
+    """Bir hattın bağlanabileceği modül pad'leri (veri sayfası kısıtları)."""
+    if net.startswith("DOKUN") or net == "TAKINCA": g = (12, 14, 27, 33, 32)          # T5 T6 T7 T8 T9
+    elif net == "PIL_OLC": g = (36, 39, 34, 35, 32, 33)                               # ADC1
+    elif net in ("XCLK", "SIOC", "SIOD"): g = (32, 33, 25, 26, 27, 14, 13, 20, 19, 21, 22)  # çıkış; açılış pini değil
+    elif net in ("VSYNC", "HREF", "PCLK", *[f"Y{i}" for i in range(2, 10)]):
+        g = [v for v in HAVUZ.values() if v != 12]                                    # 12: açılışta düşük kalmalı
+    elif net == "KAM_EN": g = (4, 13, 32, 33, 25, 26, 27, 20, 21, 22, 19)                # açılışta düşük/boşta
+    else: return []
+    return [k for k, v in HAVUZ.items() if v in g]
+
+ATAMA = {}
+CAK = []      # çözülemeyen çakışmalar (hata ayıklama)
+
+
+def dik(b, gnd):
+    """İki kattaki toprak adalarını, her adayı ana toprağa bağlayacak kadar via ile birbirine diker."""
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+    zs = {z.GetLayer(): z for z in b.Zones() if not z.GetIsRuleArea()}
+    ada = {}
+    for l, z in zs.items():
+        ps = z.GetFilledPolysList(l)
+        ada[l] = [pcbnew.SHAPE_POLY_SET(ps.Outline(i)) for i in range(ps.OutlineCount())]
+        for i, a in enumerate(ada[l]):
+            for h in range(ps.HoleCount(i)): a.AddHole(ps.Hole(i, h))
+    ana = {(l, i): (l, i) for l in ada for i in range(len(ada[l]))}
+    def bul(a):
+        while ana[a] != a: a = ana[a]
+        return a
+    F, B = pcbnew.F_Cu, pcbnew.B_Cu
+    def icinde(l, p):
+        for i, a in enumerate(ada[l]):
+            if a.Collide(p, 0): return (l, i)
+    engel = [(q, l) for f in b.GetFootprints() for q in f.Pads() for l in (F, B)
+             if (q.IsOnLayer(l) or q.GetDrillSize().x) and (q.GetNetCode() != gnd.GetNetCode() or q.GetDrillSize().x)]
+    gpad = [(q, l) for f in b.GetFootprints() for q in f.Pads() for l in (F, B)
+            if q.IsOnLayer(l) and q.GetNetCode() == gnd.GetNetCode()]
+    izler = [t for t in b.GetTracks() if t.GetNetCode() != gnd.GetNetCode() or t.Type() == pcbnew.PCB_VIA_T]
+    # delikli pedler ve aynı ped üzerinden bağlı adalar
+    aday = []
+    for iy in range(8, int(EN * 10) - 7):
+        for ix in range(8, int(ANTEN_X * 10) - 5):
+            p = V(ix / 10, iy / 10)
+            f, k = icinde(F, p), icinde(B, p)
+            if f and k: aday.append((ix / 10, iy / 10, p, f, k))
+    def uygun(p):
+        c = pcbnew.SHAPE_CIRCLE(p, mm(VIA / 2)); a = mm(ARA + 0.01)
+        for q, l in engel:
+            if q.GetEffectiveShape(l).Collide(c, a): return False
+            if q.GetDrillSize().x and (q.GetPosition() - p).EuclideanNorm() < mm(0.25 + DELIK / 2) + q.GetDrillSize().x / 2: return False
+        for q, l in gpad:                                           # ped içine via koyma: lehim kaçar
+            if q.GetEffectiveShape(l).Collide(c, mm(0.05)): return False
+        for t in izler:
+            for l in (F, B):
+                if t.IsOnLayer(l) and t.GetEffectiveShape(l).Collide(c, a): return False
+        return True
+    n = 0
+    for tur in (0, 1):                                              # 0: adaları birleştir, 1: boşluklara seyrek ek via
+        for x, y, p, f, k in aday:
+            if tur == 0 and bul(f) == bul(k): continue
+            if tur == 1 and any(t.Type() == pcbnew.PCB_VIA_T and t.GetNetCode() == gnd.GetNetCode() and (t.GetPosition() - p).EuclideanNorm() < mm(4) for t in b.GetTracks()): continue
+            if not uygun(p): continue
+            t = pcbnew.PCB_VIA(b); t.SetPosition(p); t.SetWidth(mm(VIA)); t.SetDrill(mm(DELIK)); t.SetNet(gnd); b.Add(t); izler.append(t)
+            ana[bul(f)] = bul(k); n += 1
+    print("toprak diken via:", n, "ada:", {b.GetLayerName(l): len(v) for l, v in ada.items()})
+
+
+def dolgu(b, nets):
+    for kat in (pcbnew.F_Cu, pcbnew.B_Cu):
+        z = pcbnew.ZONE(b); z.SetLayer(kat); z.SetNet(nets["GND"]); z.SetLocalClearance(mm(DOLGU)); z.SetMinThickness(mm(0.2))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL); z.SetThermalReliefGap(mm(0.25)); z.SetThermalReliefSpokeWidth(mm(0.3))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_NEVER)
+        o = z.Outline(); o.NewOutline()
+        for p in ((0.25, 0.25), (ANTEN_X - 0.05, 0.25), (ANTEN_X - 0.05, EN - 0.25), (0.25, EN - 0.25)): o.Append(V(*p))
+        b.Add(z)
+    dik(b, nets["GND"])
+    for z in b.Zones():
+        if not z.GetIsRuleArea(): z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
 
 
 def main():
-    yalniz_yer = len(sys.argv) > 1 and sys.argv[1] == "yerlesim"
-    b = pcbnew.BOARD()
-    kurallar(b)
-    dis_hat(b)
-    netler = yerlestir(b)
-    if not yalniz_yer:
-        for net, pts in ON_IZLER:
-            iz_ekle(b, netler, net, pts)
-        iz = izgara_kur(b)
-        for net in SIRA:
-            yeni = iz.yonlendir(net, ceza_donus=0.8, yakin_ceza=0.3)
-            if yeni is None:
-                print("YONLENDIRILEMEDI:", net)
-                continue
-            for (x1, y1, x2, y2) in yeni:
-                iz_ekle(b, netler, net, [(x1, y1), (x2, y2)])
-            print(f"{net}: {len(yeni)} parça")
-    pcbnew.SaveBoard(KART, b)
-    print("kaydedildi:", KART)
+    b = pcbnew.CreateEmptyBoard() if hasattr(pcbnew, "CreateEmptyBoard") else pcbnew.BOARD()
+    kurallar(b); dis_hat(b); nets = yerlestir(b)
+    alan(b, ANTEN_X, -0.5, UZ + 0.5, EN + 0.5, (pcbnew.F_Cu, pcbnew.B_Cu), ad="ANTEN")
+    k = 0
+    if "--yerlesim" not in sys.argv:
+        t = [int(x) for x in sys.argv[1:] if x.isdigit()] or [1]
+        k = yonlendir(b, nets, serbest="--serbest" in sys.argv, tohum=t[0], tur=t[1] if len(t) > 1 else 60)
+        if not k:
+            pcbnew.SaveBoard(DOSYA, b); b = pcbnew.LoadBoard(DOSYA)      # dolgu yalnız yüklenmiş kartta çalışıyor
+            dolgu(b, {"GND": b.FindNet("GND")})
+    pcbnew.SaveBoard(DOSYA, b)
+    if CAK:
+        import collections
+        for l in (0, 1, 2):
+            print("FBV"[l]); h = collections.Counter((int(y), int(x)) for q, x, y, _ in CAK if q == l)
+            for y in range(15): print("".join(f"{h[(y, x)]:3d}" if h[(y, x)] else "  ." for x in range(46)))
+    return k
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
