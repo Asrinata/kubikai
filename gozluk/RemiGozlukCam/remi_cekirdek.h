@@ -2,7 +2,7 @@
 //  remi_cekirdek.h — donanımdan bağımsız saf mantık (ESP32'de ve masaüstünde aynı kod)
 //
 //  IMA-ADPCM ses paketleri · CRC-32 · fotoğraf parçalama/birleştirme · FOTO komutu · pil yüzdesi ·
-//  16 bit PCM → 8 bit sigma-delta yoğunluğu. Arduino'ya bağımlı değildir: masaüstü testi
+//  mikrofon süzgeci · PCM halkası · dokunma, kaydırma ve takma algılama. Arduino'ya bağımlı değildir: masaüstü testi
 //  `test/test_cekirdek.cpp` bu dosyayı doğrudan içerir.
 // =====================================================================================
 #pragma once
@@ -155,7 +155,7 @@ inline FotoKomut fotoKomutuCoz(const char *s, FotoBoyut &boyut) {
 }
 
 // ---------------- pil ----------------
-// adcMv: GPIO12'de (ADC2_CH5) ölçülen gerilim. ust/alt: bölücü dirençleri (kΩ). Döner: pil mV.
+// adcMv: GPIO35'te (ADC1_CH7) ölçülen gerilim. ust/alt: bölücü dirençleri (kΩ). Döner: pil mV.
 inline int pilMv(int adcMv, int ustK, int altK) { return (int)((long)adcMv * (ustK + altK) / altK); }
 // Eski gözlükle aynı eğri: 3300 mV = %0, 4150 mV = %100. Makul aralık dışı (bölücü yok/bozuk) → -1.
 inline int pilYuzde(int mv) {
@@ -170,15 +170,141 @@ inline int ortanca(int *a, int n) {
   return (n & 1) ? a[n / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
 }
 
-// ---------------- ses çıkışı: 16 bit → 8 bit sigma-delta yoğunluğu ----------------
-// Birinci derece hata geri beslemesi: yuvarlama hatası bir sonraki örneğe eklenir, nicemleme gürültüsü
-// düşük frekanslardan (konuşmanın ağırlığı) yukarı itilir; ortalama doğru kalır.
-inline int8_t yogunluga(int16_t s, int &hata) {
-  int x = (int)s + hata;                         // 16 bit ölçek
-  int d = (x + (x >= 0 ? 128 : -128)) / 256;     // en yakın 8 bit
-  d = sinirla(d, -128, 127);
-  hata = sinirla(x - d * 256, -256, 256);
-  return (int8_t)d;
+// ---------------- mikrofon: 32 bit I2S yuvası → 16 bit ----------------
+// Üst 24 bit geçerli. DC kaydırmayı süzer, 2^kazanc ile çarpar, taşmayı keser.
+struct MikSuzgec {
+  float dc = 0; bool ilk = true;
+  int16_t isle(int32_t ham, int kazanc) {
+    float x = (float)(ham >> 8);
+    if (ilk) { dc = x; ilk = false; }                 // ilk örnekte otur: kayıt başında "pıt" olmasın
+    dc += (x - dc) * 0.002f;
+    float o = (x - dc) * (float)(1 << kazanc) / 256.0f;
+    return (int16_t)(o < -32768.0f ? -32768 : o > 32767.0f ? 32767 : (int)o);
+  }
+};
+
+// ---------------- 16 bit mono PCM halkası (tek yazan, tek okuyan; kilitsiz) ----------------
+// Müzik ve arama sesi Bluetooth görevinden ses görevine (ve tersine) buradan geçer. Kapasite 2'nin kuvveti olmalı.
+struct PcmHalka {
+  int16_t *tampon = nullptr; uint32_t kapasite = 0, yazS = 0, okuS = 0;   // sayaçlar serbest akar
+  void kur(int16_t *t, uint32_t kap) { tampon = t; kapasite = kap; yazS = okuS = 0; }
+  uint32_t dolu() const { return __atomic_load_n(&yazS, __ATOMIC_ACQUIRE) - __atomic_load_n(&okuS, __ATOMIC_ACQUIRE); }
+  uint32_t bos() const { return kapasite - dolu(); }
+  // Hepsi sığmıyorsa hiç yazmaz (paket bölünmesin). kanal=2 → sol+sağ ortalaması mono olur.
+  bool yaz(const int16_t *pcm, uint32_t n, int kanal = 1) {
+    if (!tampon || bos() < n) return false;
+    uint32_t y = yazS;
+    for (uint32_t i = 0; i < n; i++)
+      tampon[(y + i) & (kapasite - 1)] = kanal == 2 ? (int16_t)(((int)pcm[2 * i] + pcm[2 * i + 1]) / 2) : pcm[i];
+    __atomic_store_n(&yazS, y + n, __ATOMIC_RELEASE);
+    return true;
+  }
+  uint32_t oku(int16_t *pcm, uint32_t n) {
+    uint32_t d = dolu(), o = okuS; if (n > d) n = d;
+    for (uint32_t i = 0; i < n; i++) pcm[i] = tampon[(o + i) & (kapasite - 1)];
+    __atomic_store_n(&okuS, o + n, __ATOMIC_RELEASE);
+    return n;
+  }
+  void bosalt() { __atomic_store_n(&okuS, __atomic_load_n(&yazS, __ATOMIC_ACQUIRE), __ATOMIC_RELEASE); }   // yalnız okuyan taraf
+};
+
+// Telefonun saatiyle bizim saatimiz birebir aynı değildir; halka yavaşça dolar ya da boşalır.
+// Her blokta okunacak örnek farkı: halka çok doluysa +1 (bir örnek at), çok boşsa −1 (bir örnek yinele).
+inline int kaymaDuzelt(uint32_t dolu, uint32_t hedef) {
+  if (dolu > hedef + hedef / 2) return 1;
+  if (dolu < hedef / 2) return -1;
+  return 0;
 }
+
+// ---------------- kapasitif dokunma (ESP32 dokunma V1: dokununca sayı DÜŞER) ----------------
+const float DOKUN_AC = 0.08f, DOKUN_KAPA = 0.05f;     // tabana göre düşüş oranı (histerezis). Kasada ölçülüp ayarlanacak
+const uint32_t PED_TAKILI_KALDI_MS = 30000;           // bundan uzun "dokunma" = nem/ter: taban yeniden alınır
+
+struct Ped {
+  float taban = 0; bool dokun = false; int aday = 0; uint32_t basladi = 0;
+  bool kalici = false;                                // takma pad'i: saatlerce dokunuk kalabilir, taban yeniden alınmaz
+  int onayN = 2;                                      // durum değişimi için art arda örnek sayısı
+
+  bool guncelle(int ham, uint32_t ms) {
+    float x = (float)ham;
+    if (taban <= 0) { taban = x; return dokun; }
+    float dusus = (taban - x) / taban;
+    bool yeni = dokun ? dusus > DOKUN_KAPA : dusus > DOKUN_AC;
+    if (yeni != dokun) { if (++aday >= onayN) { dokun = yeni; aday = 0; basladi = ms; } }
+    else aday = 0;
+    if (x > taban) taban += (x - taban) / 8;          // sayı yükseldiyse: önceki taban dokunurken alınmış, hızla düzelt
+    else if (!dokun && aday == 0) taban += (x - taban) / 512;   // yavaş kayma (sıcaklık, nem)
+    if (dokun && !kalici && ms - basladi > PED_TAKILI_KALDI_MS) { taban = x; dokun = false; aday = 0; }
+    return dokun;
+  }
+};
+
+// Üç pad'den hareket çıkarır. Pad sırası: 0 = ön, 1 = orta, 2 = arka. Her ~10 ms'de bir guncelle() çağrılır.
+enum Hareket { H_YOK, H_BASILI, H_BIRAKTI, H_DOKUNUS, H_ILERI, H_GERI };   // H_DOKUNUS: sayi alanında 1..3
+const uint32_t BASILI_MS = 350, COKLU_MS = 320, BOSLUK_MS = 50, KAYMA_FARK_MS = 25, KAYMA_EN_COK_MS = 900;
+
+struct HareketAlgila {
+  bool onceki[3] = {false, false, false}; bool gezdi[3] = {false, false, false};
+  uint32_t degdi[3] = {0, 0, 0}, birakti[3] = {0, 0, 0};
+  bool temas = false, basili = false, kaydi = false, yoksay = false;
+  uint32_t sonTemas = 0, sonYeni = 0, sonBirakma = 0;
+  int sayi = 0, dokunusSayisi = 0;
+
+  bool bosta() const { return !temas && dokunusSayisi == 0; }
+
+  Hareket guncelle(const bool ped[3], uint32_t ms) {
+    bool herhangi = ped[0] || ped[1] || ped[2];
+    if (yoksay) {                                     // uyandıran dokunuş: parmak kalkana kadar sayma
+      if (herhangi) sonTemas = ms; else if (ms - sonTemas > BOSLUK_MS) yoksay = false;
+      return H_YOK;
+    }
+    if (herhangi && !temas) { temas = true; basili = kaydi = false; for (int i = 0; i < 3; i++) gezdi[i] = onceki[i] = false; }
+    if (temas) {
+      for (int i = 0; i < 3; i++) {
+        if (ped[i] && !onceki[i] && !gezdi[i]) { gezdi[i] = true; degdi[i] = ms; sonYeni = ms; }
+        if (!ped[i] && onceki[i]) birakti[i] = ms;
+        onceki[i] = ped[i];
+      }
+      if (herhangi) sonTemas = ms;
+      if (!basili && !kaydi) {
+        Hareket h = kayma3();
+        if (h != H_YOK) { kaydi = true; dokunusSayisi = 0; return h; }
+        if (herhangi && ms - sonYeni > BASILI_MS) { basili = true; dokunusSayisi = 0; return H_BASILI; }
+      }
+      if (!herhangi && ms - sonTemas > BOSLUK_MS) {   // parmak kalktı (pad'ler arası kısa boşluk sayılmaz)
+        temas = false; sonBirakma = ms;
+        if (basili) return H_BIRAKTI;
+        if (!kaydi) {
+          Hareket h = kayma2();
+          if (h != H_YOK) { dokunusSayisi = 0; return h; }
+          dokunusSayisi++;
+        }
+      }
+    } else if (dokunusSayisi > 0 && ms - sonBirakma > COKLU_MS - BOSLUK_MS) {
+      sayi = dokunusSayisi > 3 ? 3 : dokunusSayisi; dokunusSayisi = 0;
+      return H_DOKUNUS;
+    }
+    return H_YOK;
+  }
+
+ private:
+  // Üç pad sırayla: parmak kalkmadan karar verilir. Arka → ön = ileri.
+  Hareket kayma3() const {
+    if (!gezdi[0] || !gezdi[1] || !gezdi[2]) return H_YOK;
+    if (sirali(degdi[2], degdi[1]) && sirali(degdi[1], degdi[0]) && degdi[0] - degdi[2] <= KAYMA_EN_COK_MS) return H_ILERI;
+    if (sirali(degdi[0], degdi[1]) && sirali(degdi[1], degdi[2]) && degdi[2] - degdi[0] <= KAYMA_EN_COK_MS) return H_GERI;
+    return H_YOK;
+  }
+  // Kısa kaydırma (komşu iki pad): değme ve bırakma aynı sırada olmalı; geniş parmakla tek dokunuştan böyle ayrılır.
+  Hareket kayma2() const {
+    for (int i = 0; i < 2; i++) {
+      if (!gezdi[i] || !gezdi[i + 1] || gezdi[i == 0 ? 2 : 0]) continue;
+      if (sirali(degdi[i + 1], degdi[i]) && sirali(birakti[i + 1], birakti[i])) return H_ILERI;
+      if (sirali(degdi[i], degdi[i + 1]) && sirali(birakti[i], birakti[i + 1])) return H_GERI;
+    }
+    return H_YOK;
+  }
+  static bool sirali(uint32_t once, uint32_t sonra) { return (int32_t)(sonra - once) >= (int32_t)KAYMA_FARK_MS; }
+};
 
 }  // namespace remi

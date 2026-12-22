@@ -1,263 +1,179 @@
-# Remi Gözlük v2 firmware (ESP32-CAM)
+# Remi Gözlük v3 firmware (LilyGO T-Micro32 Plus)
 
-Eski ESP32-C3 gözlüğün yazılımı AI-Thinker ESP32-CAM'e taşındı, üstüne kamera eklendi. Pinler, güç ve BLE
-protokolü için ortak plan: [`../KAMERA_PLAN.md`](../KAMERA_PLAN.md).
+ESP32-PICO-V3-02 (8 MB flash + 2 MB PSRAM) üzerinde: Remi ile konuşma, fotoğraf, müzik (A2DP), arama (HFP), kaydırmalı dokunma,
+takınca algılama. Pinler, güç ve BLE protokolü için ortak plan: [`../KAMERA_PLAN.md`](../KAMERA_PLAN.md).
+Eski ESP32-CAM sürümü: `git show 64e2fd7:gozluk/RemiGozlukCam/RemiGozlukCam.ino`.
 
-**Telefon uygulaması eski haliyle çalışır:** servis ve karakteristik UUID'leri, ses paketleri (16 kHz IMA-ADPCM,
-244 bayt), KONTROL komutları ve cevapları aynıdır. Fotoğraf yalnız yeni `5e3a0005` karakteristiğine abone olan
-uygulamada devreye girer.
+> **Durum: kart henüz yok, hiçbir şey gerçek donanımda denenmedi.** Yapılanlar: uyarısız derleme (3 ayar) ve masaüstü
+> birim testleri. Geri kalan her davranış "denenmedi"; listesi en altta.
+
+**Telefon uygulaması eski haliyle çalışacak şekilde yazıldı:** UUID'ler, ses paketleri, KONTROL komutları ve cevapları aynı.
 
 | Dosya | Ne |
 |---|---|
 | `RemiGozlukCam.ino` | firmware |
-| `remi_cekirdek.h` | donanımsız saf mantık: ADPCM, CRC-32, fotoğraf parçalama/birleştirme, FOTO komutu, pil, ortanca |
-| `test/` | `remi_cekirdek.h` için masaüstü birim testleri |
+| `remi_cekirdek.h` | donanımsız saf mantık: ADPCM, CRC-32, fotoğraf parçalama, pil, PCM halkası, dokunma/kaydırma/takma |
+| `test/` | `remi_cekirdek.h` için masaüstü testleri |
+| `derle.sh` | doğru kart ayarlarıyla derler |
 
 ## Pinler
 
-Yalnız ESP32-CAM'in başlıklarına çıkan pinler kullanılır (SMD lehim yok).
+| İş | GPIO |
+|---|---|
+| Kamera Y2…Y9 | 20, 32, 39, 19, 38, 22, 34, 36 |
+| XCLK / PCLK / VSYNC / HREF | 26 / 5 / 13 / 37 |
+| SIOD / SIOC | 25 / 21 (PWDN ve RESET yok) |
+| KAM_EN | 4, yüksek = açık. Uyarı LED'i aynı hatta, yazılım söndüremez |
+| I2S BCK / WS | 8 / 15 |
+| **Mikrofon SD / amfi DIN** | **7 / 0** |
+| Amfi CTRL | 2, yüksek = açık |
+| Dokunma ön / orta / arka | 27 / 12 / 33 (T7 / T5 / T8) |
+| Takınca algılama | 14 (T6) |
+| Pil | 35 (ADC1), 100k/100k |
+| TX / RX | 1 / 3 |
 
-| İş | GPIO | Not |
-|---|---|---|
-| INMP441 SCK / WS / SD | 14 / 15 / 13 | I2S1 (I2S0 kamerada). L/R → GND |
-| Ses çıkışı | 1 (U0T) | sigma-delta → 1 kΩ → PAM8302 A+, A+–GND 22 nF; A− → GND |
-| PAM8302 SD | 3 (U0R) | açılıştan sonra çıkış |
-| TTP223 OUT | 2 | ext0 ile uykudan uyandırır |
-| Pil ölçümü | 12 (ADC2_CH5) | pil+ → 82 kΩ → GPIO12 → 100 kΩ → GND, 100 nF GND'ye |
-| Gizlilik ışığı | 4 | kart üstü flaş LED, yalnız kamera açıkken, %0.8 PWM |
-| Kırmızı LED | 33 | kart üstü, kayıt sırasında yanar (eskisi gibi) |
-| Kamera | 0, 5, 18, 19, 21, 22, 23, 25, 26, 27, 32 (PWDN), 34, 35, 36, 39 | AI-Thinker standardı |
+**Mikrofon ve amfi pini PCB onaylayana kadar tek yerden değişir:** `.ino`'nun başındaki `MIK_SD` ve `AMFI_DIN`.
+Eski çizimdeki gibi (0 ve 7) gerekirse yalnız o iki sayı değişir.
+
+IO 7, 8 ve 20 aynı çipi kullanan Adafruit Feather ESP32 V2'de de sıradan pin olarak kullanılıyor (çekirdekteki kart
+tanımından kontrol edildi).
 
 ## Derleme
 
 ```sh
-arduino-cli core install esp32:esp32@3.3.13        # 3.x çekirdek (ESP-IDF 5.5)
-arduino-cli lib install NimBLE-Arduino@2.6.1
-arduino-cli compile --fqbn esp32:esp32:esp32cam --warnings all gozluk/RemiGozlukCam
+arduino-cli core install esp32:esp32@3.3.13        # başka kütüphane gerekmez (NimBLE kalktı)
+sh gozluk/RemiGozlukCam/derle.sh                   # derle
+sh gozluk/RemiGozlukCam/derle.sh -u -p /dev/ttyUSB0   # derle ve yükle
+sh gozluk/RemiGozlukCam/test/calistir.sh           # birim testleri
 ```
 
-`esp32cam` kart tanımı PSRAM'i ve "Huge APP" bölümlemesini kendisi seçer. Derleme uyarı vermez.
+Kart ayarı: `esp32:esp32:esp32:PSRAM=enabled,FlashSize=8M,FlashMode=dio,PartitionScheme=default_8MB`.
 
-Derleme bayrakları (örnek: `--build-property "compiler.cpp.extra_flags=-DHATA_AYIKLA=1"`):
-
-- `HATA_AYIKLA=1`: seri günlük (115200 baud) GPIO1'den akar. **Hoparlör bu derlemede susar**, çünkü ses de
-  GPIO1'den çıkıyor. Yalnız masada hata ayıklamak için kullan. Varsayılan 0: seri günlük ve sürücü günlükleri kapalı.
-- `PIL_BOLUCU=0`: bölücü takılı değil, `PIL:0|-1|k1` gider.
-
-Birim testleri (masaüstü, g++):
-
-```sh
-sh gozluk/RemiGozlukCam/test/calistir.sh
-```
-
-Testler şunları denetler:
-
-- ADPCM eski kodla bit bit aynı çıkıyor.
-- CRC-32 zlib ile aynı.
-- Her MTU ve boyutta parçalanan fotoğraf birleşiyor ve CRC'si tutuyor.
-- Eksik, yinelenen ya da bozuk parça yakalanıyor.
+Bayraklar (`--build-property "compiler.cpp.extra_flags=-D..."`): `HATA_AYIKLA=1` seri günlük (115200, ses pinleriyle çakışmaz),
+`KLASIK_BT=0` müzik ve aramayı çıkarır, yalnız BLE kalır.
 
 ## Yükleme
 
-ESP32-CAM PCB'ye düz lehimlenir, ESP32-CAM-MB takılamaz. PCB'deki 1×5 programlama başlığı:
-**5V, GND, U0R, U0T, IO0**. Yanında IO0'ı GND'ye çeken bir jumper ya da düğme vardır.
-Bunlara 3.3 V mantıklı bir USB-seri dönüştürücü (CP2102, CH340 vb.) bağlanır:
+Test pad'lerine 3.3 V mantıklı bir USB-seri dönüştürücü bağlanır: GND–GND, TX→IO3, RX→IO1. IO0'ı GND'ye çek, EN'i kısa süre GND'ye
+değdirip bırak: kart yükleme kipine girer. Yükle, IO0'ı bırak, EN'e yine değdir.
 
-| Dönüştürücü | Başlık |
-|---|---|
-| GND | GND |
-| 5V | 5V (yüklerken kartı bu besler) |
-| TX | U0R |
-| RX | U0T |
+- **IO0** yazılım çalışırken amfinin veri hattıdır, yüklerken hoparlörden cızırtı gelebilir.
+- **IO12** açılışta düşük olmalı. Yazılım bu pine çekme ya da tutma uygulamaz.
 
-Başlıkta EN (reset) yok, kart elle indirme kipine alınır:
+> ⚠️ **İsteğe bağlı ve GERİ ALINAMAZ:** açılış IO12'den hiç etkilenmesin istenirse flaş gerilimi eFuse ile 3.3 V'a sabitlenebilir:
+> `espefuse.py --port /dev/ttyUSB0 set_flash_voltage 3.3V`. Yazılımda eFuse yakan hiçbir şey yoktur ve `derle.sh` de bunu yapmaz.
+> Kart IO12 yüzünden açılmıyorsa ve sebebi ölçüldüyse elle çalıştırılır. Başka bir ESP32 kartında çalıştırma.
 
-1. Gözlüğün anahtarını **kapat**. Kart yüklemede dönüştürücünün 5V'undan beslenir, pil ile aynı anda beslenmesin.
-2. IO0 jumper'ını tak (ya da düğmeyi basılı tut).
-3. Dönüştürücüyü USB'ye tak. Kart indirme kipinde açılır.
-4. **İlk kez, bir kerelik ve zorunlu olarak** flaş gerilimini sabitle. Ayrıntısı aşağıda.
-5. Yükle:
+## Bellek: hepsi birlikte sığıyor mu?
 
-   ```sh
-   arduino-cli upload --fqbn esp32:esp32:esp32cam -p /dev/ttyUSB0 gozluk/RemiGozlukCam
-   ```
+**Kısa cevap:** Flash'a rahat sığıyor. RAM'e **hesapta sığıyor ama pay dar** (tahmini 30–40 KB boş). Kesin cevabı ancak
+ilk kart verir: uygulamadan ya da nRF Connect'ten `BELLEK` yazınca gerçek sayılar gelir.
 
-   esptool'un "reset" adımı başlıkta DTR/RTS olmadığı için bir şey yapmaz. Kart zaten indirme kipinde olduğundan
-   yükleme yine de çalışır.
-6. Jumper'ı çıkar, USB'yi çek, anahtarı aç: yazılım başlar.
+### Ölçülen (derleme çıktısından)
 
-Yüklerken U0T (ses hattı) ve U0R (amfi SD) seri veriyle oynar, **hoparlörden cızırtı gelmesi normaldir**.
-Açılışta ESP32'nin ROM yazıları da U0T'den kısa bir cızırtı yapabilir, zararsızdır.
-Hata ayıklama için `HATA_AYIKLA=1` ile derle, `arduino-cli monitor -p /dev/ttyUSB0 -c baudrate=115200` ile izle.
-Açılışta `Remi Gözlük k1, PSRAM var, pil 4012 mV` gibi bir satır görürsün.
+| | Müzik + arama + BLE + kamera | `KLASIK_BT=0` |
+|---|---|---|
+| Program | 1.235.110 bayt, uygulama bölümünün %36'sı | 1.229.498 bayt |
+| Sabit RAM (.data + .bss) | 58.840 bayt | 58.808 bayt |
+| Açılışta boş iç RAM (ELF'ten hesap) | **232.296 bayt (227 KB)** | hesaplanmadı |
 
-### Flaş gerilimi eFuse'u (zorunlu)
+Klasik Bluetooth'u çıkarmak flash'ta neredeyse hiçbir şey kazandırmaz: çekirdeğin hazır Bluetooth kütüphanesi bütün olarak bağlanıyor.
+Bluetooth denetleyicisinin sabit 56 KB'ı 227 KB'ın dışındadır, zaten düşülmüştür.
 
-GPIO12 bir açılış (strapping) pinidir. Açılışta yüksekse ESP32 flaşı 1.8 V sanar ve **açılmaz**.
-Pil bölücüsü GPIO12'yi açılışta her zaman yüksek tutar: 4.2 V'luk pilde ~2.3 V. Bu yüzden kart PCB'de ilk kez
-çalıştırılmadan önce flaş gerilimi eFuse ile 3.3 V'a sabitlenmelidir:
+### Tahmin (kart olmadan)
 
-```sh
-espefuse.py --port /dev/ttyUSB0 set_flash_voltage 3.3V
-```
+| İç RAM kullanan | KB | Kaynak |
+|---|---|---|
+| Kamera için ayrılan kesintisiz yer | 38 | kod: sürücü her açılışta tek parça 32 KB DMA ister |
+| I2S DMA (iki yön) + ses görevi | 16 | kod |
+| Sistem görevleri (loop, zamanlayıcı, boşta…) | ~30 | sdkconfig + pay |
+| Bluetooth denetleyicisi, sabit yerin üstü | ~64 | Espressif: iki kipli toplam 120 KB, 56'sı sabit |
+| Bluedroid görev yığınları | 16 | sdkconfig |
+| Bluedroid A2DP/AVRCP/SDP, sabit kısım dışında | ~55 | Espressif: çalışırken toplam 85 KB, 14'ü sabit, 16'sı yığın |
+| GATT sunucusu + HFP eki | ~15 | **kendi tahminim, yayımlanmış sayı bulamadım** |
+| **Toplam** | **~234** | 227 KB'tan **fazla** |
 
-> ⚠️ **Geri alınamaz.** eFuse bir kez yakılır. ESP32-CAM'in flaşı ve PSRAM'i zaten 3.3 V olduğu için bu
-> kart için doğru ayardır. Başka bir ESP32 kartında **çalıştırma**. Komut onay ister, `BURN` yaz.
-> `espefuse.py` çekirdekle gelen esptool'un içindedir (`~/.arduino15/packages/esp32/tools/esptool_py/*/`).
-> Yeni esptool sürümlerinde adı `espefuse` olabilir. Kontrol için `espefuse.py --port /dev/ttyUSB0 summary`
-> çıktısında `XPD_SDIO_FORCE = True`, `XPD_SDIO_REG = True`, `XPD_SDIO_TIEH = True` görünmeli.
-> Elinde ESP32-CAM-MB varsa bu adımı kartı PCB'ye lehimlemeden önce MB ile yapmak en kolayıdır.
-> Yoksa yukarıdaki başlıktan, indirme kipinde yapılır.
+Yani hiçbir önlem alınmazsa ~7 KB **sığmıyor**. Kazandıran önlem: son iki satır (~70 KB) sıradan `malloc` ile ayrılıyor. Yazılım
+256 bayttan büyük `malloc`'ları PSRAM'e yönlendiriyor. Espressif, Bluedroid'i PSRAM'e almanın "neredeyse 50 KB" kazandırdığını yazıyor.
+Buna göre **30–40 KB boş** kalması beklenir.
+([Espressif'in bellek sayıları](https://docs.espressif.com/projects/esp-faq/en/latest/software-framework/bt/ble.html))
+
+PSRAM bol: 2 MB'ın ~70 KB'ı ses tamponları, fotoğraf anında ek ~100–250 KB.
+
+### Aynı anda çalışmayanlar
+
+| İkili | Sonuç | Neden |
+|---|---|---|
+| **Kamera + arama** | arama varken `FOTO! ARAMA` | radyo, işlemci ve RAM payı; arama sesi kesilmesin |
+| **Kamera + müzik** | müzik duraklar, fotoğraf bitince sürer | aynı |
+| Remi sesi + müzik | müzik duraklar, cevap bitince sürer | tek I2S, tek örnekleme hızı |
+| Remi sesi + arama | arama önceliklidir | aynı |
+
+Bunlar aynı anda **bağlı** durabilir, yalnız aynı anda **çalışmazlar**. İlk kartta `BELLEK` kötü çıkarsa (en büyük blok 38 KB'ın altında
+kalıp `FOTO! BELLEK` gelirse) ayrılması gereken ikili **kamera ile klasik Bluetooth** olur: fotoğraf anında müzik/arama bağlantısı
+kapatılıp sonra açılır. BLE her durumda kalır.
+
+`BELLEK` cevabı: `BELLEK:<boş iç RAM>|<en büyük DMA bloğu>|<açılıştan beri en az>|<boş PSRAM>` (bayt).
 
 ## Nasıl çalışır
 
-**Ses girişi.** INMP441 I2S1'de, 16 kHz, 32 bit sol kanal. Mikrofona yalnız kayıtta saat verilir, boşta uyur.
-Paketler eskisi gibidir: 30 ms = 480 örnek → 4 bayt başlık + 240 bayt ADPCM.
+**Bluetooth.** NimBLE klasik Bluetooth ile birlikte çalışmadığı için BLE de Bluedroid'e taşındı. Telefon gözlüğü iki kez görür: Remi
+uygulaması BLE'den, telefonun Bluetooth ayarları kulaklık olarak. Kulaklık eşleşmesi:
 
-**Ses çıkışı: GPIO1'de sigma-delta (LEDC PWM değil).** Klasik ESP32'de PDM TX yalnız I2S0'da, o da kamerada.
-Kalan iki seçenekten sigma-delta seçildi:
+- Eşli telefon yokken gözlük kendiliğinden görünür, ayarlardan "Remi Gozluk" seçilir.
+- Eşleştikten sonra gizlenir. İkinci telefon için uygulamadan `ESLES` gönderilir (2 dk görünür).
+- Görünür değilken gelen yeni eşleşme silinir. Ekran olmadığı için eşleşmede şifre sorulmaz.
+- Açılışta ve uygulama bağlanınca gözlük eşli telefonu kendisi arar.
 
-- 8 bit LEDC PWM 312.5 kHz'te tek ve güçlü bir taşıyıcı üretir. 1 kΩ/22 nF süzgeç (köşe 7.2 kHz) bunu yalnız
-  ~33 dB bastırır. PAM8302'nin kendi ~300 kHz anahtarlamasıyla karışınca duyulur bir fark tonu (vınlama) çıkabilir.
-  Daha fazla çözünürlük için 10 bit'e çıkılırsa taşıyıcı 78 kHz'e iner, bastırma ~21 dB'ye düşer.
-- Sigma-delta 10 MHz'te çalışır. Gürültüyü tek bir frekansta toplamaz, MHz bandına yayar. En düşük "boşta tonu"
-  bile 10 MHz / 256 ≈ 39 kHz'tedir: duyulur bandın da amfinin anahtarlamasının da çok dışında.
-- İkisi de 8 bit verir. Yazılımdaki birinci derece hata geri beslemesi (`remi::yogunluga`) nicemleme gürültüsünü
-  konuşmanın ağırlıklı olduğu düşük frekanslardan yukarı iter.
-- 16 kHz'lik bir zamanlayıcı kesmesi 4096 örneklik (256 ms) tampondan her örneği sigma-delta'ya yazar.
-  Çalma başında ~120 ms biriktirilir.
-- Açılış/kapanış patlamasına karşı önce süzgeç orta gerilime oturur, sonra amfi açılır. Kapanışta sıra terstir.
-  Bu yüzden PAM8302 SD'nin GPIO3'e bağlanması önerilir.
+**Ses.** Tek I2S (I2S1; I2S0 kamerada), iki yön birlikte. 32 bit stereo: mikrofon soldan okunur, hoparlör iki kanala da yazılır.
+Remi 16 kHz, müzik 44,1/48 kHz, arama 8/16 kHz. Öncelik: arama > Remi > müzik. Telefonla saat farkı, blok başına en çok bir örnek atılarak
+ya da yinelenerek kapatılır. **Yankı giderme yok**: aramada karşı taraf kendi sesini duyarsa hoparlör sesi kısılmalı.
 
-**Kamera ve gizlilik ışığı.** Fotoğraf yokken OV2640 PWDN'dedir (GPIO32 yüksek), XCLK ve DMA kapalıdır.
-`FOTO` gelince sırasıyla:
+**Dokunma.**
 
-1. Ses akışı durur.
-2. CPU 240 MHz'e çıkar. Klasik ESP32'de kamera verisini işlemci toplar, 80 MHz'te kareler taşar.
-3. Kamera açılır. Açılış tepesi geçince flaş LED'i %0.8 PWM ile hafifçe yanar: gizlilik ışığı.
-4. Pozlama otursun diye 3 kare atılır, sonraki kare JPEG olarak PSRAM'e kopyalanır.
-5. Kamera ve ışık tamamen kapanır, CPU 80 MHz'e döner.
-6. CRC-32 hesaplanır. KONTROL'den `FOTO+ <bayt> <crc>`, 0005'ten parçalar, sonunda `FOTO.` gider.
+| Hareket | Remi bağlıyken | Aramada | Yalnız müzik bağlıyken |
+|---|---|---|---|
+| Basılı tut | konuş | – | – |
+| 1 / 2 / 3 dokunuş | `DOKUN:n` (ya da fotoğraf) | gelen: 1 aç, 2+ reddet · sürerken: 2+ kapat | çal-duraklat / sonraki / önceki |
+| Arkadan öne kaydır | ses artar | ses artar | ses artar |
+| Önden arkaya kaydır | ses azalır | ses azalır | ses azalır |
 
-Işığın doluluğu koddaki sabit `ISIK_DOLULUK = 8`'dir (10 bit). Tam parlaklığa çıkaran bir yol yoktur. VGA, JPEG
-kalite 12 tipik olarak 20–50 KB tutar. MTU 247'de parça başına 242 bayt gider.
+Taban değeri kendini sıcaklığa ve neme göre ayarlar. 30 sn'den uzun "dokunma" su/ter sayılır ve taban yenilenir. Eşik %8 (`DOKUN_AC`)
+bir **tahmin**: gerçek kasada `PED` komutuyla ölçülüp ayarlanmalı (`PED:<ham>/<taban>|…`, sırayla ön, orta, arka, takma).
 
-**Aktarım ortasında yeni `FOTO`.** Telefon eksik parça, CRC hatası ya da zaman aşımında **bir kez** düz `FOTO`
-yazarak fotoğrafı yeniden ister. Bu istek aktarım sürerken gelirse gözlük eski aktarımı hemen bırakır. Eski
-fotoğraf için `FOTO.` ya da `FOTO!` göndermez, kamerayı yeniden açar ve yeni fotoğrafı yeni bir `FOTO+` ile
-baştan gönderir. Sıra no yeniden 0'dan başlar.
+**Takınca algılama.** 1 sn kararlı olunca `TAKILI:1`, çıkarınca `TAKILI:0`. Çıkarınca müzik durur, takınca kendiliğinden başlamaz.
 
-**Zaman aşımları.** Bir parça 3.5 sn gönderilemezse ya da gönderim toplam 20 sn'yi aşarsa `FOTO! ZAMAN` gelir.
-İkisi de telefonun zaman aşımlarının içinde kalır: `FOTO+` için 8 sn, parçalar arası 4 sn, toplam 45 sn.
-Kamera açılışı ve yakalama ~1–2 sn sürer.
+**Kamera.** Boşta beslemesi kesik. Açılış: KAM_EN yüksek → 30 ms → sürücü → 3 kare at → çek. Kapanış: sürücü kapanır → **bütün kamera
+hatları giriş ve çekmesiz** → KAM_EN düşük. Pil 3450 mV'un altındaysa `FOTO! PIL`. ESP32-CAM'deki brownout susturma kaldırıldı.
 
-**MTU.** Gözlük 247 önerir. Telefon 800 ms içinde MTU değişimini başlatmazsa gözlük kendisi başlatır.
-Bağlantıda veri uzunluğu genişletmesi (DLE, 251 bayt) da istenir. Parça boyu her fotoğrafta o anki MTU'dan
-hesaplanır.
+**İşlemci hızı.** Boşta 80, fotoğraf/müzik/aramada 160 MHz. Eski sürüm fotoğrafta 240'a çıkıyordu; bu, radyonun da kullandığı
+PLL'i yeniden kurar ve Bluetooth açıkken güvenli değildir. 80 ↔ 160 geçişi PLL'e dokunmaz.
 
-**Dokunuşla fotoğraf.** Varsayılan kapalıdır (`FOTODOKUN` = 0). Telefon her bağlanışta `FOTODOKUN:<n>` gönderir.
-Açıkken ve telefon 0005'e aboneyken ayarlı dokunuş sayısında `DOKUN:n` gitmez. Onun yerine önce `FOTO:DOKUN`,
-sonra normal fotoğraf akışı gider.
+**Uyku.** 10 dk hiçbir bağlantı yoksa ya da `KAPAN` gelirse. Sırasıyla: amfi ve I2S kapanır → kamera kapanır → Bluetooth kapanır → derin uyku.
+Üç kaydırma pad'inden biri uyandırır; takma pad'i uyandırmaz. Uyandıran dokunuş hareket sayılmaz. KAM_EN ve CTRL uykuda düşük tutulur.
 
-**Brownout önlemleri.** Kamera açılırken kısa bir akım tepesi olur; zayıf pilde gerilim düşüp ESP32 sıfırlanabilir.
+## BLE'ye eklenenler (eski uygulama yok sayar)
 
-1. Pil 3450 mV'un altındaysa kamera hiç açılmaz: `FOTO! PIL`.
-2. Amfi ve ses kapalıdır.
-3. PWDN önce bırakılır, 30 ms beklenir.
-4. Yalnız `esp_camera_init` süresince (~0.3–0.5 sn) brownout dedektörü susturulur, sonra hemen eski değerine
-   döner. Bu sürede flaşa yazma yapılmaz, veri bozulma riski yoktur.
-5. Gizlilik ışığı açılış tepesinden sonra yanar.
-6. Kamera açıldıktan sonra pil yük altında yeniden ölçülür. 3300 mV'un altına düştüyse kamera kapatılır:
-   `FOTO! PIL`.
+| Yön | Satır |
+|---|---|
+| gözlük → telefon | `KAYDIR:ILERI\|<Remi sesi>`, `KAYDIR:GERI\|<Remi sesi>`, `TAKILI:0\|1`, `BELLEK:…`, `PED:…` |
+| telefon → gözlük | `ESLES`, `BELLEK`, `PED` |
+| yeni nedenler | `FOTO! ARAMA`, `KAYIT:BITTI\|ARAMA`, `KAYIT:BITTI\|HATA` |
 
-**Uyku.** 10 dk bağlantı yoksa (ya da `KAPAN` gelirse) gözlük derin uykuya geçer.
+Sürüm `PIL:` satırında `t1`.
 
-- TTP223 GPIO2'den ext0 ile uyandırır. Uyandıran dokunuş hareket sayılmaz; eski kodda hata bipi çalardı.
-- Uykuda kamera PWDN'de tutulur, flaş LED ve amfi SD kapalı tutulur (`gpio_hold`), GPIO12 yalıtılır.
-- Boştayken CPU 80 MHz'te çalışır.
+## Denenecekler (hepsi DENENMEDİ)
 
-> Not: AI-Thinker ESP32-CAM kartı derin uykuda bile birkaç mA çeker (kart üstü AMS1117 ve kamera
-> regülatörleri). Asıl tasarruf J1 = B ile gelir (HT7333 → 3V3, AMS1117 devre dışı). Gerçek akım ölçülmeli.
-
-## Pil ölçümü (GPIO12, ADC2)
-
-Başlıklara çıkan boş ADC1 pini yok, o yüzden ölçüm ADC2_CH5'te (GPIO12) yapılır.
-
-**ADC2 + Bluetooth.** Klasik ESP32'de ADC2'yi Wi-Fi sürücüsü kullanır. ESP-IDF belgesi ve SSS yalnız Wi-Fi
-çakışmasını anlatır. Wi-Fi başlatılmadıkça ADC2 serbesttir.
-([oneshot sürücüsü](https://docs.espressif.com/projects/esp-idf/en/stable/api-reference/peripherals/adc/adc_oneshot.html),
-[ESP SSS](https://docs.espressif.com/projects/esp-faq/en/latest/software-framework/peripherals/adc.html))
-
-Kullandığımız ESP-IDF 5.5 kütüphanelerinde kontrol ettim: ADC2 kilidini (`adc2_wifi_acquire`) yalnız Wi-Fi yığını
-(`libnet80211`) alıyor. Bluetooth denetleyicisi bu kilidi kullanmıyor. Espressif çalışanları da forumda BT
-denetleyicisinin ADC2'yi kullanmadığını yazmış.
-([1](https://esp32.com/viewtopic.php?p=12226), [2](https://esp32.com/viewtopic.php?p=126130))
-
-Buna karşın BLE açıkken ADC2 okumalarının bozulduğunu bildiren kullanıcı yazıları da var. Bu yüzden ölçüm
-temkinli yapılır:
-
-- 16 okuma alınır. Her okumanın dönüş değeri denetlenir (`adc_oneshot_read`, `adc_cali_raw_to_voltage`).
-- Ortalama yerine ortanca kullanılır: radyo yayını anına denk gelen tek tük sapmalar dışlanır.
-- 12'den az okuma başarılıysa ya da sonuç 2.8–4.6 V dışındaysa yüzde `-1` gider. Telefon bu durumda yüzde göstermez.
-- Kalibrasyon eFuse'tan "line fitting" ile yapılır, zayıflatma 12 dB'dir. 82k/100k ile pin en fazla 2.31 V görür
-  ve ADC'nin doğrusal bölgesinde (≤ 2.45 V) kalır.
-
-Beklenen doğruluk ±50 mV civarı, yüzdede yaklaşık ±%6. Bu, gerçek kartta multimetreyle doğrulanmalı (aşağıdaki
-deneme adımı 7). Bağlıyken okuma tutarsız çıkarsa `PIL_BOLUCU=0` ile yüzde kapatılır.
-
-Diğer notlar:
-
-- GPIO12 açılış pinidir, bölücü onu açılışta yüksek tutar. Bu yüzden eFuse adımı **zorunludur**.
-- Bölücü sürekli ~23 µA çeker. Kartın kendi uyku akımının yanında önemsizdir.
-- `PIL:<mV>|<yüzde>|<sürüm>` biçimi eskisiyle aynıdır.
-
-## BLE özeti
-
-Servis `5e3a0001-7265-6d69-2d67-6f7a6c756b00`. Karakteristikler:
-
-- KONTROL `…0002`: write + notify, metin satırları
-- SES_UP `…0003`: notify
-- SES_DN `…0004`: write no response
-- **FOTO `…0005`: notify**
-
-Eski komutlar aynen çalışır: `CAL:BASLA`, `CAL:BITTI`, `DUR`, `BIP:1..5`, `SES:0..100`, `UYKU:0|1`, `MIK:0..4`,
-`DINLE`, `DINLEME`, `DURUM`, `BUL`, `KAPAN`. Gözlükten gidenler de aynı: `KAYIT:BASLA`, `KAYIT:BITTI|<neden>`,
-`CALMA:BITTI`, `CALMA:KESILDI`, `DOKUN:1..3`, `PIL:<mV>|<yüzde>|k1`.
-
-Yeni komutlar `FOTO`, `FOTO:QVGA|VGA|SVGA` ve `FOTODOKUN:0..3`'tür (varsayılan 0). Gözlükten yeni gelenler
-`FOTO+ <bayt> <crc32>`, `FOTO.`, `FOTO! <neden>` ve `FOTO:DOKUN`'dur. Ayrıntılar ve hata nedenleri
-KAMERA_PLAN.md bölüm 5'te. `KAYIT:BITTI` için iki yeni neden var: `FOTO` ve `UYKU`.
-Telefon tarafındaki birleştirme mantığı için başvuru: `remi_cekirdek.h` → `Birlestirici`.
-
-## Deneme adımları (gerçek kartta)
-
-1. **eFuse ve açılış:** eFuse adımından sonra kart bölücü takılıyken de açılmalı. `HATA_AYIKLA=1` ile derleyip
-   PSRAM "var" ve pil değeri makul mü bak. Sonra normal derlemeye dön. Açılışta hoparlörden "bağlandı" bipi
-   (3 nota) gelmeli.
-2. **Eski uygulama:** eski Remi uygulamasıyla bağlan. Şunlar eskisi gibi çalışmalı:
-   - `PIL:` satırı ve bağlanınca 2. bip
-   - basılı tut-konuş ve Remi'nin cevabının çalınması
-   - 1/2/3 dokunuş
-   - `SES:`, `MIK:`, `BUL`, `KAPAN`
-
-   2 dokunuş fotoğraf **çekmemeli**, `DOKUN:2` gitmeli.
-3. **Ses kalitesi (GPIO1):** konuşma ve bipler cızırtısız mı, vınlama var mı? Çalma başında ya da sonunda "pıt"
-   sesi var mı? Mikrofon kaydı sessizse INMP441'in L/R pininin GND'de olduğunu kontrol et.
-4. **Fotoğraf:**
-   - nRF Connect ile 0002 ve 0005'e abone ol, 0002'ye `FOTO` yaz. Sırayla `FOTO+ …`, parçalar ve `FOTO.` gelmeli.
-     Kamera açıkken flaş LED'i hafifçe yanmalı (göz almamalı), bitince sönmeli.
-   - `FOTO:QVGA` ve `FOTO:SVGA` çalışmalı. `FOTO:XYZ` → `FOTO! BOYUT`.
-   - 0005'e abone olmadan `FOTO` → `FOTO! ABONE`.
-   - Arka arkaya 20 fotoğraf çek: kamera açma/kapama kararlı olmalı.
-   - `FOTO` ile `FOTO+` arasındaki süre 8 sn'nin çok altında olmalı.
-   - Aktarım ortasında yeniden `FOTO` yaz: eski aktarım kesilip yeni bir `FOTO+` gelmeli.
-5. **Kayıt sırasında `FOTO`:** `KAYIT:BITTI|FOTO` gelmeli. Çalma sırasında `FOTO` → `CALMA:KESILDI`.
-6. **Dokunuşla fotoğraf:** `FOTODOKUN:2` yaz, 0005'e aboneyken 2 dokun. `FOTO:DOKUN` ve ardından fotoğraf gelmeli.
-   `FOTODOKUN:0` ile kapanmalı.
-7. **Pil (ADC2 + BLE):** multimetreyle pil gerilimini ölç, bağlıyken `DURUM` cevabıyla karşılaştır (hedef ±50 mV).
-   Ses çalarken ve fotoğraf gönderirken de tekrarla. Değer sıçrıyorsa ya da `-1` geliyorsa
-   `gozluk/DENEME_NOTLARI.md`'ye yaz. Ayarlı güç kaynağıyla ~3.5 V'ta fotoğraf çek: kart çökmemeli,
-   gerekirse `FOTO! PIL` vermeli.
-8. **Uyku:** `UYKU:1` yaz, bağlantıyı kes, 10 dk bekle (ya da `KAPAN` yaz). Uyku akımını ölç. Dokununca uyanmalı,
-   uyandıran dokunuş hata bipi çalmamalı. Uykuda flaş LED'i ve amfi kapalı olmalı.
-9. **Yükleme:** 1×5 başlık ve IO0 jumper'ıyla yükleme çalışıyor mu bak. Sorunları `gozluk/DENEME_NOTLARI.md`'ye yaz.
+1. **Açılış ve PSRAM:** `HATA_AYIKLA=1` ile `PSRAM var`, makul pil değeri ve `BELLEK` satırı. Kart parmak dokunma pad'indeyken de açılmalı.
+2. **Bellek:** her durumda `BELLEK` yaz: boşta, müzik çalarken, aramada, 20 fotoğraftan sonra. Üçüncü sayı 15 KB'ın üstünde kalmalı.
+3. **Mikrofon/amfi pinleri (7/0):** bip duyuluyor mu, kayıt geliyor mu. Düşük hızda (8/16 kHz) mikrofon gürültüsü.
+4. **Eski uygulama:** bağlanma, konuş-cevap, 1/2/3 dokunuş, `SES:`, `MIK:`, `BUL`, `KAPAN`.
+5. **Fotoğraf:** QVGA/VGA/SVGA, arka arkaya 20 kez, aktarım ortasında yeni `FOTO`. 160 MHz'te kare bozuluyor mu? KAM_EN kapanınca 2,8 V hattı
+   gerçekten 0'a iniyor mu, LED sönüyor mu?
+6. **Müzik:** eşleşme, 1 saat kesintisiz çalma, BLE bağlıyken takılma, telefondan ses ayarı.
+7. **Arama:** gelen/giden, aç/reddet/kapat, iki yönde ses, yankı.
+8. **Geçişler:** müzik çalarken Remi'yle konuş, fotoğraf çek, arama al. Müzik geri geliyor mu?
+9. **Dokunma:** kasanın içinden `PED` değerleri, eşik, kaydırma yönü, yanlış tetik (saç, ter, şarj kablosu).
+10. **Takma:** tak/çıkar, takılıyken açma.
+11. **Uyku:** akım, üç pad'den uyanma, uyanınca açılışta takılmama (IO0, IO12).
+12. **Pil:** multimetreyle karşılaştır; müzik ve fotoğraf sırasında gerilim düşüp kart sıfırlanıyor mu.

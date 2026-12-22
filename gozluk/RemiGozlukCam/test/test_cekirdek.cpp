@@ -1,4 +1,4 @@
-// Masaüstü birim testleri: remi_cekirdek.h (ADPCM, CRC-32, parçalama/birleştirme, komut, pil, sigma-delta)
+// Masaüstü birim testleri: remi_cekirdek.h (ADPCM, CRC-32, parçalama/birleştirme, komut, pil, mikrofon, PCM halkası, dokunma)
 // Çalıştır: gozluk/RemiGozlukCam/test/calistir.sh
 #include "../remi_cekirdek.h"
 #include <cmath>
@@ -172,8 +172,8 @@ static void testKomut() {
 
 static void testPil() {
   std::printf("Pil\n");
-  KONTROL(pilMv(2308, 82, 100) == 4200);
-  KONTROL(pilMv(0, 82, 100) == 0);
+  KONTROL(pilMv(2100, 100, 100) == 4200);
+  KONTROL(pilMv(0, 100, 100) == 0);
   KONTROL(pilYuzde(4200) == 100);
   KONTROL(pilYuzde(4150) == 100);
   KONTROL(pilYuzde(3300) == 0);
@@ -187,25 +187,115 @@ static void testPil() {
   KONTROL(ortanca(c, 0) == 0);
 }
 
-static void testYogunluk() {
-  std::printf("Sigma-delta yoğunluğu\n");
-  // sabit girişte ortalama tam doğru (hata geri beslemesi kaymaz)
-  const int16_t sabitler[] = {0, 1, 100, -100, 12345, -20000, 32767, -32768};
-  for (int16_t s : sabitler) {
-    int hata = 0; long top = 0; const int N = 65536;
-    for (int i = 0; i < N; i++) top += yogunluga(s, hata);
-    double ort = (double)top / N * 256;
-    double hedef = std::min(std::max((double)s, -32768.0), 127.0 * 256);
-    KONTROL(std::fabs(ort - hedef) < 1.0 || (s == 32767 && std::fabs(ort - 127 * 256) < 1.0));
+static void testMikrofon() {
+  std::printf("Mikrofon süzgeci\n");
+  MikSuzgec m; int enBuyuk = 0;
+  for (int i = 0; i < 16000; i++) { int o = m.isle(200000 * 256, 2); enBuyuk = std::max(enBuyuk, std::abs(o)); }
+  KONTROL(enBuyuk == 0);                                           // sabit DC baştan sona sıfır
+  MikSuzgec k; int tepe = 0;
+  for (int i = 0; i < 16000; i++) {
+    int o = k.isle((int32_t)((100000 + 256 * 1000 * std::sin(2 * M_PI * 440 * i / 16000.0)) * 256), 2);
+    if (i > 8000) tepe = std::max(tepe, std::abs(o));
   }
-  int hata = 0; bool aralik = true;
-  for (int i = 0; i < 100000; i++) { yogunluga((int16_t)(rastgele() & 0xFFFF), hata);
-    if (hata < -256 || hata > 256) aralik = false; }
-  KONTROL(aralik);
+  KONTROL(std::abs(tepe - 4000) < 100);                            // 1000 birimlik sinüs × 4
+  MikSuzgec t; t.isle(0, 4);
+  KONTROL(t.isle(0x7FFFFF00, 4) == 32767); KONTROL(t.isle((int32_t)0x80000000, 4) == -32768);   // taşma kesilir
+}
+
+static void testHalka() {
+  std::printf("PCM halkası\n");
+  int16_t t[256], g[200], c[256]; PcmHalka h; h.kur(t, 256);
+  KONTROL(h.dolu() == 0 && h.bos() == 256);
+  h.yazS = h.okuS = 0xFFFFFF80u;                                   // sayaç taşmasında da doğru çalışmalı
+  int16_t s = 0, b = 0; bool dogru = true;
+  for (int tur = 0; tur < 2000; tur++) {
+    uint32_t n = 1 + rastgele() % 200;
+    int16_t geri = s;
+    for (uint32_t i = 0; i < n; i++) g[i] = s++;
+    uint32_t bos = h.bos(); bool yazildi = h.yaz(g, n);
+    if (yazildi != (n <= bos)) dogru = false;
+    if (!yazildi) s = geri;
+    uint32_t m = h.oku(c, rastgele() % 256);
+    for (uint32_t i = 0; i < m; i++) if (c[i] != b++) dogru = false;
+  }
+  KONTROL(dogru);
+  h.bosalt(); KONTROL(h.dolu() == 0 && h.oku(c, 10) == 0);
+  int16_t st[6] = {100, 200, -32768, -32768, 32767, 32767};
+  KONTROL(h.yaz(st, 3, 2) && h.oku(c, 3) == 3 && c[0] == 150 && c[1] == -32768 && c[2] == 32767);   // stereo → mono
+  PcmHalka bosH; KONTROL(!bosH.yaz(g, 1));                          // bellek ayrılamadıysa sessizce reddeder
+  KONTROL(kaymaDuzelt(1000, 1000) == 0 && kaymaDuzelt(1600, 1000) == 1 && kaymaDuzelt(400, 1000) == -1);
+}
+
+// ---- dokunma benzetimi: her adım 10 ms ----
+struct Sahne {
+  Ped ped[3]; HareketAlgila h; uint32_t ms = 1000; std::vector<Hareket> olay; int sonSayi = 0;
+  void sur(bool a, bool b, bool c, int sure) {
+    const bool d[3] = {a, b, c};
+    for (int i = 0; i < sure / 10; i++, ms += 10) {
+      bool p[3]; for (int k = 0; k < 3; k++) p[k] = ped[k].guncelle((d[k] ? 800 : 1000) + (int)(rastgele() % 21) - 10, ms);
+      Hareket x = h.guncelle(p, ms); if (x != H_YOK) { olay.push_back(x); if (x == H_DOKUNUS) sonSayi = h.sayi; }
+    }
+  }
+  bool tek(Hareket x) { bool r = olay.size() == 1 && olay[0] == x; olay.clear(); return r; }
+};
+
+static void testDokunma() {
+  std::printf("Dokunma, kaydırma, takma\n");
+  for (int hiz = 40; hiz <= 200; hiz += 20) {                      // hızlı ve yavaş kaydırma, üst üste binen pad'lerle
+    Sahne s; s.sur(0, 0, 0, 500); KONTROL(s.olay.empty());
+    s.sur(0, 0, 1, hiz); s.sur(0, 1, 1, 30); s.sur(0, 1, 0, hiz); s.sur(1, 1, 0, 30); s.sur(1, 0, 0, hiz); s.sur(0, 0, 0, 600);
+    KONTROL(s.tek(H_ILERI));
+    s.sur(1, 0, 0, hiz); s.sur(0, 0, 0, 20); s.sur(0, 1, 0, hiz); s.sur(0, 0, 0, 20); s.sur(0, 0, 1, hiz); s.sur(0, 0, 0, 600);
+    KONTROL(s.tek(H_GERI));                                        // pad'ler arasında kısa boşlukla
+    s.sur(0, 1, 0, hiz); s.sur(1, 1, 0, 30); s.sur(1, 0, 0, hiz); s.sur(0, 0, 0, 600); KONTROL(s.tek(H_ILERI));   // iki pad
+    s.sur(0, 1, 0, hiz); s.sur(0, 1, 1, 30); s.sur(0, 0, 1, hiz); s.sur(0, 0, 0, 600); KONTROL(s.tek(H_GERI));
+  }
+  for (int n = 1; n <= 4; n++) for (int pad = 0; pad < 3; pad++) { // 1-3 dokunuş, 4 dokunuş 3 sayılır
+    Sahne s; s.sur(0, 0, 0, 300);
+    for (int i = 0; i < n; i++) { s.sur(pad == 0, pad == 1, pad == 2, 100); s.sur(0, 0, 0, 150); }
+    s.sur(0, 0, 0, 500);
+    KONTROL(s.tek(H_DOKUNUS) && s.sonSayi == std::min(n, 3));
+  }
+  { Sahne s; s.sur(0, 0, 0, 300); s.sur(1, 1, 0, 120); s.sur(0, 0, 0, 600);          // geniş parmak: kaydırma değil
+    KONTROL(s.tek(H_DOKUNUS) && s.sonSayi == 1);
+    s.sur(1, 0, 0, 40); s.sur(1, 1, 0, 80); s.sur(1, 0, 0, 40); s.sur(0, 0, 0, 600);
+    KONTROL(s.tek(H_DOKUNUS)); }
+  { Sahne s; s.sur(0, 0, 0, 300); s.sur(0, 1, 0, 340); KONTROL(s.olay.empty()); s.sur(0, 1, 0, 60); KONTROL(s.tek(H_BASILI));
+    s.sur(0, 1, 0, 20000); s.sur(1, 1, 1, 2000); KONTROL(s.olay.empty());            // 20 sn'lik konuşmada kopmaz
+    s.sur(0, 0, 0, 200); KONTROL(s.tek(H_BIRAKTI)); s.sur(0, 0, 0, 1000); KONTROL(s.olay.empty()); }
+  { Sahne s; s.h.yoksay = true; s.h.sonTemas = s.ms;                                 // uyandıran dokunuş
+    for (auto &p : s.ped) p.taban = 1000;
+    s.sur(0, 1, 0, 800); s.sur(0, 0, 0, 600); KONTROL(s.olay.empty());
+    s.sur(0, 1, 0, 100); s.sur(0, 0, 0, 600); KONTROL(s.tek(H_DOKUNUS)); }
+  { Ped p; uint32_t t = 0; bool d = false;                                           // su damlası: 30 sn sonra kendini toparlar
+    for (int i = 0; i < 100; i++, t += 10) p.guncelle(1000, t);
+    for (int i = 0; i < 2900; i++, t += 10) d = p.guncelle(850, t);
+    KONTROL(d);
+    for (int i = 0; i < 200; i++, t += 10) d = p.guncelle(850, t);
+    KONTROL(!d);
+    for (int i = 0; i < 100; i++, t += 10) d = p.guncelle(1000, t);
+    KONTROL(!d && p.taban > 990); }
+  { Ped p; uint32_t t = 0; bool d = false;                                           // sıcaklıkla yavaş kayma dokunma sayılmaz
+    for (int i = 0; i < 60000; i++, t += 10) if (p.guncelle(1000 - i / 200, t)) d = true;
+    KONTROL(!d); }
+  { Ped p; p.kalici = true; p.onayN = 100; uint32_t t = 0; bool d = false;           // takma pad'i
+    for (int i = 0; i < 200; i++, t += 10) p.guncelle(1000, t);
+    for (int i = 0; i < 50; i++, t += 10) d = p.guncelle(700, t);
+    KONTROL(!d);                                                                     // kısa temas: takılı değil
+    for (int i = 0; i < 3600 * 100; i++, t += 10) d = p.guncelle(700, t);
+    KONTROL(d);                                                                      // 1 saat takılı kalır
+    for (int i = 0; i < 150; i++, t += 10) d = p.guncelle(1000, t);
+    KONTROL(!d); }
+  { Ped p; p.kalici = true; uint32_t t = 0; bool d = true;                           // takılıyken açıldı: çıkarınca taban düzelir
+    for (int i = 0; i < 200; i++, t += 10) p.guncelle(700, t);
+    for (int i = 0; i < 100; i++, t += 10) d = p.guncelle(1000, t);
+    KONTROL(!d);
+    for (int i = 0; i < 10; i++, t += 10) d = p.guncelle(700, t);
+    KONTROL(d); }
 }
 
 int main() {
-  testCrc(); testAdpcm(); testParcalama(); testKomut(); testPil(); testYogunluk();
+  testCrc(); testAdpcm(); testParcalama(); testKomut(); testPil(); testMikrofon(); testHalka(); testDokunma();
   std::printf("\n%d/%d kontrol geçti\n", toplam - basarisiz, toplam);
   return basarisiz ? 1 : 0;
 }
