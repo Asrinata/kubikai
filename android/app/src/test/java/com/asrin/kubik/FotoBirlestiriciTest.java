@@ -190,7 +190,7 @@ public class FotoBirlestiriciTest {
     }
 
     @Test public void foto_hata_nedenleri() {
-        for (String n : new String[]{"ABONE", "BOYUT", "PIL", "BELLEK", "KAMERA", "CEKIM", "ZAMAN"}) {
+        for (String n : new String[]{"ABONE", "BOYUT", "PIL", "BELLEK", "KAMERA", "CEKIM", "ZAMAN", "ARAMA"}) {
             String c = FotoBirlestirici.hataCumlesi(n);
             assertTrue(n, c.endsWith(".") && !c.contains("(" + n + ")"));
         }

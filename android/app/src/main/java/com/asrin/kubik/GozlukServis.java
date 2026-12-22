@@ -89,7 +89,9 @@ import java.util.regex.Pattern;
  *
  * Kameralı gözlük (v2, gozluk/KAMERA_PLAN.md bölüm 5): 0005 karakteristiği varsa kamera vardır. Telefon FOTO[:QVGA|:SVGA] yazar,
  * gözlük FOTO+ bayt crc32 → 0005'ten parçalar → FOTO. (ya da FOTO! neden) gönderir. Telefon FOTODOKUN:n ile "Fotoğraf çek"
- * atanmış dokunuşu bildirir; o dokunuşta gözlük DOKUN:n yerine FOTO:DOKUN + FOTO+ gönderir. 0005 yoksa (eski gözlük) kamera özellikleri
+ * atanmış dokunuşu bildirir; o dokunuşta gözlük DOKUN:n yerine FOTO:DOKUN + FOTO+ gönderir.
+ * Yeni kart (müzik + arama): KAYDIR:ILERI|GERI|ses (ses gözlükte değişti), TAKILI:0|1, ESLES (kulaklık eşleşmesi),
+ * FOTO! ARAMA, KAYIT:BITTI|ARAMA|HATA. Eski gözlük bunları göndermez. 0005 yoksa (eski gözlük) kamera özellikleri
  * gizlenir, "ne görüyorsun" gibi sözler eskisi gibi Remi'ye yazı olarak gider.
  */
 public class GozlukServis extends Service {
@@ -110,6 +112,17 @@ public class GozlukServis extends Service {
     private static final UUID SES_DN = UUID.fromString("5e3a0004-7265-6d69-2d67-6f7a6c756b00");
     private static final UUID FOTO = UUID.fromString("5e3a0005-7265-6d69-2d67-6f7a6c756b00");
     /** Kamera ayarları: kamera (varsayılan kapalı), çözünürlük QVGA/VGA/SVGA, fotoğrafları telefonda sakla (varsayılan kapalı). */
+    /** Yeni kart (TAKILI/KAYDIR gönderen): kulaklık eşleşmesi düğmesi için. Çıkarınca sustur: varsayılan açık. */
+    static final String YENI_KART = "yeni_kart", CIKARINCA_SUS = "cikarinca_sus";
+    private Boolean takili;                       // null: bilinmiyor (eski gözlük)
+    private long sesGosterSonu, eslesmeSonu;
+    private void yeniKart() { if (!acik(YENI_KART, false)) ayar().edit().putBoolean(YENI_KART, true).apply(); }
+    /** "Müzik ve arama için eşleştir": gözlük 2 dakika kulaklık olarak görünür. */
+    boolean eslesmeBaslat() {
+        if (!bagli || sanal) return false;
+        yaz("ESLES"); eslesmeSonu = System.currentTimeMillis() + GozlukSatir.ESLESME_MS;
+        return true;
+    }
     static final String KAMERA = "kamera", KAMERA_COZ = "kamera_coz", FOTO_SAKLA = "foto_sakla", KAMERALI = "kamerali_gozluk";
     private static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
     static final String SUNUCU = "https://kubik-ai.asrinatayilmazok.workers.dev";
@@ -206,7 +219,7 @@ public class GozlukServis extends Service {
         Intent ac = new Intent(this, GozlukAyar.class);
         PendingIntent pi = PendingIntent.getActivity(this, 0, ac, PendingIntent.FLAG_IMMUTABLE);
         PendingIntent baglanPi = PendingIntent.getService(this, 1, new Intent(this, GozlukServis.class).setAction(EYLEM_BAGLAN), PendingIntent.FLAG_IMMUTABLE);
-        String metin = durumYazi + (bagli && gozPil >= 0 ? " · pil %" + gozPil : "");
+        String metin = durumYazi + (bagli && Boolean.FALSE.equals(takili) ? " · çıkarıldı" : "") + (bagli && gozPil >= 0 ? " · pil %" + gozPil : "");
         return new Notification.Builder(this, KANAL).setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
                 .setContentTitle("Remi Gözlük").setContentText(metin).setContentIntent(pi).setOngoing(true)
                 .addAction(new Notification.Action.Builder(null, "Yeniden bağlan", baglanPi).build()).build();
@@ -236,7 +249,7 @@ public class GozlukServis extends Service {
     private void kapat() {
         if (sanal) { sanalKayitta = false; sanalDur(); sanal = false; }
         isler.clear(); isMesgul = false; bagli = false;
-        kontrolKar = sesUpKar = sesDnKar = fotoKar = null; kameraVar = false;
+        kontrolKar = sesUpKar = sesDnKar = fotoKar = null; kameraVar = false; takili = null; eslesmeSonu = 0;
         if (fotoIs != null) { fotoIs = null; ana.removeCallbacks(fotoBekci); }
         if (gatt != null) { try { gatt.disconnect(); gatt.close(); } catch (SecurityException ignored) { } gatt = null; }
     }
@@ -346,12 +359,23 @@ public class GozlukServis extends Service {
             durum("Dinliyor…");
         } else if (s.startsWith("KAYIT:BITTI")) {
             ByteArrayOutputStream k = kayit; kayit = null; kayitTelefondan = false;
-            if (s.endsWith("|FOTO")) return;                  // kayıt fotoğraf için kesildi: yarım sesi yazıya çevirme
+            String neden = GozlukSatir.kayitCumlesi(GozlukSatir.kayitNedeni(s));
+            if (neden != null) {                              // FOTO: fotoğraf için kesildi; ARAMA/HATA: yeni kart, yarım sesi yazıya çevirme
+                durum("Bağlı");
+                if (!neden.isEmpty()) { yaz("BIP:3"); konus(neden); }
+                return;
+            }
             durum("Bağlı");
             if (k == null || k.size() < 16000 * 2 * 4 / 10) { yaz("BIP:3"); return; }   // 0.4 sn'den kısa
             byte[] b = k.toByteArray(); short[] pcm = new short[b.length / 2];
             java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(pcm);
             yaziyaCevir(pcm);
+        } else if (s.startsWith("KAYDIR:")) {               // yeni kart: kaydırınca ses gözlükte değişti, telefon yalnız kaydeder
+            int[] k = GozlukSatir.kaydir(s);
+            if (k != null) { yeniKart(); ayar().edit().putInt("ses", k[1]).apply(); sesGosterSonu = System.currentTimeMillis() + 2500; GozlukAyar.yenile(); }
+        } else if (s.startsWith("TAKILI:")) {
+            Boolean t = GozlukSatir.takili(s);
+            if (t != null) { yeniKart(); takili = t; if (!t && acik(CIKARINCA_SUS, true) && (caliyor || !bekleyenKonusma.isEmpty())) sustur(false); durum(durumYazi); }
         } else if (s.startsWith("FOTO+")) fotoBasladi(s);
         else if (s.equals("FOTO.")) ana.postDelayed(this::fotoBitti, 120);   // kuyrukta kalmış son parçalar önce işlensin
         else if (s.startsWith("FOTO!")) fotoGozlukHatasi(FotoBirlestirici.hataNedeni(s));
@@ -732,6 +756,7 @@ public class GozlukServis extends Service {
         ana.post(() -> {
             bildirimler.addLast(b); while (bildirimler.size() > 10) bildirimler.pollFirst();
             if (!bagli || !acik("bildirim_oku", true) || acik("rahatsiz_etme", false) || aramaVar) return;
+            if (Boolean.FALSE.equals(takili) && acik(CIKARINCA_SUS, true)) return;   // gözlük çıkarılmış: okuma
             Set<String> izinli = ozAcik(87) ? ayar().getStringSet("okunan_uygulamalar", MESAJ_UYGULAMALARI) : MESAJ_UYGULAMALARI;
             if (!izinli.contains(b.paket)) return;
             String s = uygulama + ", " + kim + ": " + kirp(metin, 220);
@@ -1201,7 +1226,10 @@ public class GozlukServis extends Service {
         JSONObject j = new JSONObject();
         try { j.put("bagli", bagli).put("durum", durumYazi).put("pil", gozPil).put("mv", gozMv).put("surum", gozSurum)
                 .put("cevirli", ceviriDil == null ? "" : ceviriDil).put("caliyor", caliyor)
-                .put("sanal", sanal).put("kayitta", kayit != null).put("kamera", kameraliMi()).put("foto", fotoIs != null).put("adim", yetenek == null ? -1 : yetenek.bugunkuAdim()); } catch (Exception ignored) { }
+                .put("sanal", sanal).put("kayitta", kayit != null).put("kamera", kameraliMi()).put("foto", fotoIs != null)
+                .put("takili", takili == null ? -1 : takili ? 1 : 0).put("yeni_kart", acik(YENI_KART, false))
+                .put("ses_goster", System.currentTimeMillis() < sesGosterSonu ? ayar().getInt("ses", 80) : -1)
+                .put("esles_kalan", Math.max(0, (eslesmeSonu - System.currentTimeMillis()) / 1000)).put("adim", yetenek == null ? -1 : yetenek.bugunkuAdim()); } catch (Exception ignored) { }
         return j;
     }
     void bul() { if (bagli && ozAcik(74)) yaz("BUL"); }

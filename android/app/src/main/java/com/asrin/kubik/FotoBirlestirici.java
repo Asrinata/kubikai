@@ -108,7 +108,7 @@ final class FotoBirlestirici {
 
     /** FOTO! nedenleri (KAMERA_PLAN.md bölüm 5). Bunlarda yeniden istemek işe yaramaz. */
     static boolean yenidenDenenmez(String neden) {
-        return "ABONE".equals(neden) || "PIL".equals(neden) || "BOYUT".equals(neden) || "BELLEK".equals(neden);
+        return "ABONE".equals(neden) || "PIL".equals(neden) || "ARAMA".equals(neden) || "BOYUT".equals(neden) || "BELLEK".equals(neden);
     }
     /** Kullanıcıya söylenecek cümle. */
     static String hataCumlesi(String neden) {
@@ -119,6 +119,7 @@ final class FotoBirlestirici {
             case "BELLEK": return "Gözlüğün belleği fotoğraf için yetmedi. Daha düşük çözünürlük seç.";
             case "KAMERA": return "Gözlüğün kamerası açılamadı. Biraz sonra tekrar dene; sürerse gözlüğü kapatıp aç.";
             case "CEKIM": return "Gözlük fotoğrafı çekemedi. Tekrar dene.";
+            case "ARAMA": return "Telefon görüşmesi sürerken fotoğraf çekilemiyor. Görüşme bitince tekrar dene.";
             case "ZAMAN": return "Fotoğraf gözlükten zamanında gelmedi. Telefonu gözlüğe yaklaştırıp tekrar dene.";
             default: return "Gözlük fotoğraf çekemedi (" + neden + ").";
         }

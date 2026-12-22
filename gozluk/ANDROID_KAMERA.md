@@ -39,6 +39,24 @@ Dal: `claude/gozluk-android`. Protokol: `KAMERA_PLAN.md` bölüm 5.
   hex, baştaki sıfırlarla okunur.
 - `KAYIT:BITTI|FOTO`: fotoğraf için kesilen yarım kayıt yazıya çevrilmez.
 
+### Yeni kart (müzik + arama) satırları
+
+Kaynak: KAMERA_PLAN.md bölüm 5 "Yeni kartla eklenenler", firmware README "BLE'ye eklenenler". Çözümleme `GozlukSatir.java`
+(birim testli, `GozlukSatirTest`).
+
+- `TAKILI:0|1`: durum satırında ve bildirimde "takılı" / "çıkarıldı". Çıkarınca o an okunan bildirim ya da cevap durur,
+  yeni bildirim okunmaz. Ayarlar → Özellikler → "Çıkarınca sustur" (varsayılan açık) ile kapatılır. Kart bu satırı her
+  bağlanışta gönderdiği için `yeni_kart` işareti de buradan konur.
+- `KAYDIR:ILERI|<ses>` / `KAYDIR:GERI|<ses>`: ses gözlükte zaten değişti (firmware 10'ar adım, 0–100, kendi hafızasına
+  yazar); telefon `SES:` **yazmaz**, yalnız değeri saklar, ayar kaydırıcısını günceller, durum satırında 2.5 sn "ses %n" gösterir.
+- "Müzik ve arama için eşleştir" düğmesi (Gözlük sekmesi, yalnız yeni kart bağlıyken): gözlüğe `ESLES` yazar, telefonun
+  Bluetooth ayarlarını açar, düğmede 2 dakikalık sayaç görünür.
+- `FOTO! ARAMA`: "görüşme sürerken fotoğraf çekilemiyor"; yeniden istenmez. `KAYIT:BITTI|ARAMA` ve `KAYIT:BITTI|HATA`:
+  yarım kayıt yazıya çevrilmez, Türkçe açıklama söylenir (ARAMA'da otomatik deneme yok).
+- `BELLEK` / `PED` (ölçüm komutları) uygulamada kullanılmıyor; gelen cevapları yok sayılıyor.
+
+**Denenmedi:** gerçek yeni kart yok; yalnız derleme, birim testleri ve sayfanın sahte köprüyle tarayıcıda açılışı denendi.
+
 ### Eski (kamerasız) gözlük
 
 0005 karakteristiği yoksa `kameraVar = false`: Ayarlar'daki Kamera bölümü, galeri ve "Fotoğraf çek" eylemi gizlenir,

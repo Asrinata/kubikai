@@ -215,6 +215,10 @@ body.kameraYok .kameraBolum{display:none!important}
     <p class="ipucu">Ses telefonun hoparlöründen, fotoğraf telefonun arka kamerasından gelir.</p>
   </div>
   <div class="kurulum" id="kurulum" hidden></div>
+  <div id="eslesBlok" hidden>
+    <button class="ana ikincil" id="eslesDug" onclick="eslestir()">Müzik ve arama için eşleştir</button>
+    <p class="ipucu" id="eslesNot">Gözlük telefonun Bluetooth ayarlarında kulaklık olarak da görünür. İlk kez ya da yeni telefonda bir kez gerekir.</p>
+  </div>
   <div class="izgara" id="hizli">
     <button class="dug" onclick="Gozluk.dinle()"><span class="ik"><svg class="i"><use href="#i-mik"/></svg></span>Dinle</button>
     <button class="dug" onclick="Gozluk.testSes()"><span class="ik"><svg class="i"><use href="#i-ses"/></svg></span>Test sesi</button>
@@ -500,7 +504,11 @@ function cihazCiz() {
   fotoCiz(d);
   const hap = $('#hap'); hap.classList.toggle('bagli', !!d.bagli);
   $('#hero').classList.toggle('kopuk', !d.bagli);
-  $('#durumYazi').textContent = !d.eslendi ? 'Eşli değil' : (d.durum || (d.bagli ? 'Bağlı' : 'Bağlantı yok')) + (d.cevirli ? ' · çeviri: ' + d.cevirli : '');
+  $('#durumYazi').textContent = !d.eslendi ? 'Eşli değil' : (d.durum || (d.bagli ? 'Bağlı' : 'Bağlantı yok')) + (d.cevirli ? ' · çeviri: ' + d.cevirli : '')
+    + (d.bagli && d.takili === 0 ? ' · çıkarıldı' : d.bagli && d.takili === 1 ? ' · takılı' : '') + (d.bagli && d.ses_goster >= 0 ? ' · ses %' + d.ses_goster : '');
+  // yeni kart: kaydırınca ses gözlükte değişir, kaydırıcı da güncellensin
+  if (d.ses_goster >= 0 && document.activeElement !== $('#ses')) { $('#ses').value = d.ses_goster; $('#sesDeger').textContent = '%' + d.ses_goster; }
+  eslesCiz(d);
   const p = d.pil ?? -1; $('#pil').hidden = !(d.bagli && p >= 0);
   if (p >= 0) { $('#pilCubuk').style.width = p + '%'; $('#pilYazi').textContent = '%' + p; }
   $('#cihazBilgi').innerHTML = `<div class="satir"><div class="m">Yazılım<small>${esc(d.surum || '—')}</small></div></div>
@@ -599,6 +607,7 @@ const OZELLIK = [
   ['sunucu_stt', 'Remi ile konuşma tanıma', 'Kapalıysa Android’in tanıyıcısı (Android 13+)'],
   ['pil_uyari', 'Düşük pil uyarısı', 'Gözlük pili %15’e inince söyler'],
   ['unutma', 'Unutma uyarısı', 'Bağlantı uzun süre sonra koparsa telefona bildirim'],
+  ['cikarinca_sus', 'Çıkarınca sustur', 'Gözlüğü çıkarınca okunan bildirim ya da cevap durur, yeni bildirim okunmaz (takmayı algılayan gözlükte)'],
 ];
 const EYLEM = [['tekrar', 'Son cevabı tekrarla'], ['dinle', 'Dinle (dokun-konuş)'], ['muzik', 'Müzik oynat/durdur'], ['ozet', 'Saat, pil ve sıradaki etkinlik'], ['bildirim', 'Son bildirimleri oku'], ['foto', 'Fotoğraf çek, ne gördüğünü söyle (kamera)'], ['yok', 'Hiçbir şey']];
 function ayarCiz() {
@@ -684,6 +693,24 @@ function fotoAc(ad) {
   $('#fotoPerde').classList.add('on');
 }
 function fotoKapat() { $('#fotoPerde').classList.remove('on'); $('#fotoBuyuk').removeAttribute('src'); }
+// ---- yeni kart: müzik ve arama için kulaklık eşleşmesi (gözlük 2 dk görünür)
+let eslesBitis = 0, eslesSayac = null;
+function eslesCiz(d) {
+  d = d || J(Gozluk.durum, {});
+  if (d.esles_kalan > 0) eslesBitis = Date.now() + d.esles_kalan * 1000;
+  $('#eslesBlok').hidden = !(d.yeni_kart && d.bagli && !d.sanal);
+  const kalan = Math.max(0, Math.round((eslesBitis - Date.now()) / 1000)), b = $('#eslesDug');
+  b.disabled = kalan > 0;
+  b.textContent = kalan > 0 ? `Eşleşmeye açık · ${Math.floor(kalan / 60)}:${String(kalan % 60).padStart(2, '0')}` : 'Müzik ve arama için eşleştir';
+  $('#eslesNot').textContent = kalan > 0 ? 'Telefonun Bluetooth ayarlarında “Remi Gozluk”u seç. Şifre sorulmaz.'
+    : 'Gözlük telefonun Bluetooth ayarlarında kulaklık olarak da görünür. İlk kez ya da yeni telefonda bir kez gerekir.';
+  if (kalan > 0 && !eslesSayac) eslesSayac = setInterval(() => eslesCiz(), 1000);
+  if (kalan <= 0 && eslesSayac) { clearInterval(eslesSayac); eslesSayac = null; }
+}
+function eslestir() {
+  if (!Gozluk.eslestir()) { alert('Önce gözlüğün bağlanmasını bekle.'); return; }
+  eslesBitis = Date.now() + 120000; eslesCiz();
+}
 window.izinYenile = () => { izinCiz(); kurulumCiz(); acilCiz(); kameraCiz(); };
 window.guncelle = () => { cihazCiz(); listelerCiz(); $('#testAnah').checked = !!J(Gozluk.hesap, {}).test; if ($('#s-remi').classList.contains('on')) sohbetCiz(false); };
 cihazCiz(); kurulumCiz(); listelerCiz(); ayarCiz(); hesapGuncelle(); ozUygula();

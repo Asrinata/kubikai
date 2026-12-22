@@ -262,7 +262,7 @@ public class GozlukAyar extends Activity {
             SharedPreferences a = ayar(); JSONObject j = new JSONObject();
             try {
                 for (String k : new String[]{"bildirim_oku", "arama_anons", "takvim_anons", "unutma", "pil_uyari", "remi_sesi", "sunucu_stt"}) j.put(k, a.getBoolean(k, true));
-                for (String k : new String[]{"sabah_ozeti", "tel_pil_uyari", "baglam"}) j.put(k, a.getBoolean(k, true));
+                for (String k : new String[]{"sabah_ozeti", "tel_pil_uyari", "baglam", GozlukServis.CIKARINCA_SUS}) j.put(k, a.getBoolean(k, true));
                 j.put("rahatsiz_etme", a.getBoolean("rahatsiz_etme", false)).put("mola_hatirlat", a.getBoolean("mola_hatirlat", false));
                 j.put("acil_kisi", a.getString("acil_kisi", "")).put("acil_sms", a.getBoolean("acil_sms", true)).put("acil_ara", a.getBoolean("acil_ara", true));
                 j.put("dokun1", a.getString("dokun1", "tekrar")).put("dokun2", a.getString("dokun2", "muzik")).put("dokun3", a.getString("dokun3", "ozet"));
@@ -289,6 +289,20 @@ public class GozlukAyar extends Activity {
             if (s != null) runOnUiThread(s::fotoDokunGonder);
             if (ac && s != null && s.sanalMi() && !izinVar(android.Manifest.permission.CAMERA))
                 runOnUiThread(() -> requestPermissions(new String[]{android.Manifest.permission.CAMERA}, IZIN + 1));
+        }
+        /** Yeni kart: gözlük 2 dk kulaklık olarak görünür, telefonun Bluetooth ayarları açılır (ilk eşleşme oradan). */
+        @JavascriptInterface public boolean eslestir() {
+            GozlukServis s = GozlukServis.aktif;
+            if (s == null) return false;
+            boolean[] tamam = {false};
+            java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> { tamam[0] = s.eslesmeBaslat(); l.countDown(); });
+            try { l.await(2, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
+            if (tamam[0]) runOnUiThread(() -> {
+                try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); } catch (Exception ignored) { }
+                Toast.makeText(GozlukAyar.this, "Listeden \"Remi Gozluk\"u seç", Toast.LENGTH_LONG).show();
+            });
+            return tamam[0];
         }
         @JavascriptInterface public void fotoSakla(boolean ac) { ayar().edit().putBoolean(GozlukServis.FOTO_SAKLA, ac).apply(); }
         @JavascriptInterface public String galeri() { return FotoGaleri.liste(GozlukAyar.this); }
