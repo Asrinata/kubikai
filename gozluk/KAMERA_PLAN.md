@@ -98,13 +98,16 @@ Kullanıcı görünümü onayladı (22 Aralık 2026): `gozluk/kasa_govde/on_govd
 
 - Köprü derinliği en az 8 mm. Cam kanalı ve kamera cebi açıldıktan sonra hiçbir taşıyıcı duvar 2 mm'nin altına inmez.
 - Hesap yükü: menteşeden 100 mm geride yana **20 N**. Hiçbir kesitte 35 MPa aşılmaz (PETG için).
-- **Katlanma "asıl Remi" gibi** (kullanıcı isteği, 22 Aralık 2026): dışarıdan düz yüz ve tek ince dikey derz, kulak ya da vida
-  görünmez. Örnek geometri ve test: `gozluk/kasa_govde/mentese.py`, görüntü `mentese.png`.
-  - İlk Remi'nin (v1) menteşesi içe katlanamıyordu: iç durdurucu 90°'de 329 mm³ çakışıyor. Bu yüzden pim **iç yüze** alındı.
-  - Sap açılınca dış yüzler alın alına dayanır, durdurucu budur (dışa 1,5°'de temas). İçe 0–90° çakışma yok.
-  - Sol menteşe 6,5 mm geride: sağ sap 90°, sol sap 85° katlanınca üst üste yatar, değmez.
-  - Her yanda üstten ve alttan iki kısa **çelik** pim (Ø2 mm), ortada kablo penceresi (sağda 8,7 mm, solda 3 mm).
-  - Pim filament olmaz. Boğum duvarı en az 2 mm. Sağ menteşe sınırda: 20 N'da duvar 37 MPa, pim yatağı 46 MPa; kasa güçlendirecek.
+- **Katlanma "asıl Remi" gibi, pim plastik** (kullanıcı kararı, 22 Aralık 2026): dışarıda düz yüz ve tek ince derz; pim 1,75 mm
+  **filament parçası**, metal yok. Geometri `gozluk/kasa_govde/mentese.py`, testler `katlanma_testi.py`, `baski_testi.py`, `sanal_baski.py`.
+  - Pim iç yüzde; dış yüzler alın alına dayanınca durdurucu olur (dışa 2,5°). İlk Remi'nin (v1) menteşesi içe katlanamıyordu.
+  - Her yanda üstten ve alttan birer pim: sağda 4,7 mm, solda 7,5 mm. Boğum sırası çerçeve, sap, çerçeve (toplam 4 kesme yüzeyi).
+  - Pim sap ucundan (100 mm) dışa ~10 N'da (~1 kg) kesilir. O anda gövde gerilmeleri düşük: **pim sigorta gibi önce o gider**, yenisi takılır.
+  - Ortada kablo penceresi (sağda 8,7 mm, solda 3 mm). Sol menteşe 7,2 mm geride: sağ sap 90°, sol sap 87° üst üste yatar.
+  - Delikler: çerçevede 1,95 (sıkar), sapta 2,3 (döner). Dilimleyici çizgilerinden sanal baskıda ~1,7 ve ~2,05 mm çıkıyor.
+  - Ön yüz düzleştirildi (kaynakta 9,5 mm bombe vardı), kalınlık korundu: yüzüstü **desteksiz** basılır. Önden görünüş aynı.
+  - Sağ sapın yerel ekseni aynadır; basılacak dosya gözlük ekseninden alınır.
+  - Tam baskıdan önce `deneme_mentese.stl` basılır.
 - İçi boş sağ sap: duvar en az 1,4 mm (yalnız dokunma ve algılama pad'lerinin önünde 1 mm), kapak vidalı ya da yapıştırmalı.
 - İç köşelerde en az 1 mm yuvarlatma. Malzeme PETG ya da naylon (PA12); **PLA değil**, kırılgan.
 - Ön gövde ön yüzü tablaya, saplar yan yatık basılır ki katmanlar yük yönünde ayrılmasın.
