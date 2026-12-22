@@ -70,12 +70,18 @@ Seçim sırası: Türkiye'de var mı → bacakları dışarıda mı (SOT-23, SOP
 | Kart | en çok **14,5 × 46 mm**, 2 kat, 0,8 mm |
 | Üst yüz (modül tarafı) / alt yüz parça yüksekliği | modül yüksekliği / en çok 1,4 mm |
 | Sağ sap, elektronik bölgesi | dıştan en çok **17,5 mm yüksek, 7,5 mm kalın**; arkaya doğru ~10 mm'ye incelir |
-| Sol sap | normal, elektroniksiz (v3'teki gibi) |
+| Sol sap | pil burada: en çok 7,5 mm kalın × 15 mm yüksek, kulağa doğru ~10 mm'ye incelir. Kendi kapağı var |
 | Anten ucu | altında ve çevresinde bakır, pil ve hoparlör yok |
 
-**Kablo yok:** kart, pil ve hoparlör sağ sapta. Sap boyunca sıra: menteşe → kart → pil → kulak ucu; hoparlör kulağa en yakın yere.
-Menteşeden yalnız kameranın yassı kablosu geçer. Sığmazsa Blink'teki gibi pil sol sapa alınır ve çerçevenin içinden 2 hatlı
-yassı kablo geçer; kart değişmesin diye BAT+/BAT− pad'leri kartın **iki ucunda da** olsun.
+**Yerleşim (22 Aralık 2026, kasa ölçümüyle kesinleşti):** kart ve hoparlör sağ sapta, **pil sol sapta**. Üçü tek sapa
+sığmıyor: 111,4 mm gerekiyor, kulak kıvrımına kadar 96 mm var. Sağda sıra: menteşe → kart → hoparlör (kulağın yanında).
+
+- Dışarıda kablo yok. Sağ menteşeden kameranın yassı kablosu ve pil hattı, sol menteşeden yalnız pil hattı geçer.
+- Pil hattı 2 damarlı, çok telli, silikon kılıflı ince kablo; çerçevenin arkasında gömülü kanalda. Menteşede her katlamada
+  büküldüğü için tek telli ya da emaye tel **kullanılmaz**, iki yanda kabloya gerilme payı bırakılır.
+- Pil **kendi koruma devresi olan** (PCM) hücre olacak: hat çerçevede ezilip kısa devre olursa akımı pilin yanında keser.
+- Kablo kanalı köprünün derinliğini 8 mm'nin altına indirmez; gerekirse köprü kanal kadar kalınlaştırılır.
+- Kartta BAT+/BAT− pad'leri **menteşe tarafındaki uçta** şart, öbür uçta da durabilir.
 
 **Kamera ve LED** sağ ön köşede. LED kartın ön kenarında, ışığı 2–3 mm şeffaf çubukla öne taşınır (tel yok). Kamera
 ve LED tek yuvada, köşe tasarımı bize özgü; sol köşede sahte halka yok.
@@ -87,7 +93,7 @@ Kullanıcı görünümü onayladı (22 Aralık 2026): `gozluk/kasa_govde/on_govd
 
 - Köprü derinliği en az 8 mm. Cam kanalı ve kamera cebi açıldıktan sonra hiçbir taşıyıcı duvar 2 mm'nin altına inmez.
 - Hesap yükü: menteşeden 100 mm geride yana **20 N**. Hiçbir kesitte 35 MPa aşılmaz (PETG için).
-- Menteşe pimi **çelik** (Ø1,5–2 mm mil ya da M2 vida), filament değil. Boğum duvarı en az 2 mm, açılma durdurucusu bu yükü taşır.
+- Menteşe pimi **çelik** (Ø1,5–2 mm mil ya da M2 vida), filament değil. Ortadan kablo geçtiği için üstten ve alttan iki kısa vida olabilir. Boğum duvarı en az 2 mm, açılma durdurucusu bu yükü taşır.
 - İçi boş sağ sap: duvar en az 1,4 mm (yalnız dokunma ve algılama pad'lerinin önünde 1 mm), kapak vidalı ya da yapıştırmalı.
 - İç köşelerde en az 1 mm yuvarlatma. Malzeme PETG ya da naylon (PA12); **PLA değil**, kırılgan.
 - Ön gövde ön yüzü tablaya, saplar yan yatık basılır ki katmanlar yük yönünde ayrılmasın.
