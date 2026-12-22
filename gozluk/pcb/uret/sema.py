@@ -20,7 +20,7 @@ BOLUM = [
     ("Regülatörler (kamera beslemesi KAM_EN ile)", 245, 30, ["U3", "C3", "C4", "U4", "C9", "U5", "C10", "C8", "R6"]),
     ("Uyarı LED'i: kamera beslemesine donanımla bağlı", 245, 265, ["R12", "D1"]),
     ("Kamera soketi (OV2640, 24 pin 0,5 mm)", 345, 30, ["J1", "R7", "R8"]),
-    ("Ses", 345, 180, ["U6", "MK1", "C13", "LS1", "LS2"]),
+    ("Ses", 345, 180, ["U6", "MK1", "C13", "R13", "LS1", "LS2"]),
     ("Dokunma ve takınca algılama", 445, 30, ["DP1", "DP2", "DP3", "DP4"]),
     ("Programlama pedleri", 445, 125, ["TP1", "TP2", "TP3", "TP4", "TP5", "TP6"]),
 ]

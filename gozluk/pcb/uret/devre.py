@@ -43,8 +43,8 @@ PARCALAR = {
         "10": ("IO25", "SIOD"), "11": ("IO26", "XCLK"), "12": ("IO27", "DOKUN1"), "13": ("IO14", "TAKINCA"),
         "14": ("IO12", "DOKUN2"), "15": ("GND", "GND"),
         "16": ("IO13", "VSYNC"), "17": ("IO37", "HREF"), "18": ("IO38", "Y6"),
-        "21": ("IO7", "AMFI_DIN"), "22": ("IO8", "I2S_BCK"), "23": ("IO15", "I2S_WS"),
-        "24": ("IO2", "AMFI_AC"), "25": ("IO0", "IO0"), "26": ("IO4", "KAM_EN"), "27": ("NC", None),
+        "21": ("IO7", "MIK_SD"), "22": ("IO8", "I2S_BCK"), "23": ("IO15", "I2S_WS"),
+        "24": ("IO2", "KAM_EN"), "25": ("IO0", "IO0"), "26": ("IO4", "AMFI_AC"), "27": ("NC", None),
         "28": ("IO20", "Y2"), "29": ("IO5", "PCLK"), "30": ("NC", None), "31": ("IO19", "Y5"),
         "32": ("VDD_SDIO", None), "33": ("IO21", "SIOC"), "34": ("IO3_RX", "RX"), "35": ("IO1_TX", "TX"),
         "36": ("IO22", "Y7"), "37": ("NC", None), "38": ("GND", "GND")}),
@@ -54,12 +54,12 @@ PARCALAR = {
     "U4": ldo("ME6211C28M5G-N", "VBAT", "KAM_EN", "CAM_2V8", "Kamera 2,8 V (KAM_EN ile açılır)", "C53099"),
     "U5": ldo("ME6211C12M5G-N", "VBAT", "KAM_EN", "CAM_1V2", "Kamera 1,2 V (KAM_EN ile açılır)", "C236672"),
     "U6": dict(deger="NS4168", fp="gozluk:ESOP-8_Elle", aciklama="I2S D sınıfı amfi", lcsc="C910588", h=1.75, pinler={
-        "1": ("CTRL", "AMFI_AC"), "2": ("LRCLK", "I2S_WS"), "3": ("BCLK", "I2S_BCK"), "4": ("SDATA", "AMFI_DIN"),
+        "1": ("CTRL", "AMFI_AC"), "2": ("LRCLK", "I2S_WS"), "3": ("BCLK", "I2S_BCK"), "4": ("SDATA", "IO0"),
         "5": ("VON", "HOP_N"), "6": ("VDD", "VBAT"), "7": ("GND", "GND"), "8": ("VOP", "HOP_P"), "9": ("EP", "GND")}),
     "MK1": dict(deger="ICS-43434", fp="gozluk:ICS-43434", aciklama="I2S mikrofon, alttan delikli (dizgiyi fabrika yapar)",
                 lcsc="C5656610", h=0.98, pinler={
         "1": ("WS", "I2S_WS"), "2": ("LR", "GND"), "3": ("GND", "GND"), "4": ("SCK", "I2S_BCK"),
-        "5": ("VDD", "3V3"), "6": ("SD", "IO0")}),
+        "5": ("VDD", "3V3"), "6": ("SD", "MIK_SD")}),
     "J1": dict(deger="FPC 24P 0.5 cift temas", fp="gozluk:FPC_24P_0.5_XY-FB", aciklama="Kamera soketi XY-FPC-0.5-FB-24P",
                lcsc="C53244632", h=2.0, pinler={**{str(k): v for k, v in FPC.items()}, "MP1": ("MP", None), "MP2": ("MP", None)}),
     "J2": dict(deger="USB-C 6P", fp="gozluk:USB_C_6P_TYPE-C-31-M-17", aciklama="Yalnız şarj", lcsc="C283540", h=3.16, pinler={
@@ -76,6 +76,7 @@ PARCALAR = {
     "R8": r("4.7k", "CAM_2V8", "SIOC", "SCCB yukarı çekme", "C23162"),
     "R10": r("100k", "VBAT", "PIL_OLC", "Pil ölçümü üst", "C25803"),
     "R11": r("100k", "PIL_OLC", "GND", "Pil ölçümü alt", "C25803"),
+    "R13": r("100k", "MIK_SD", "GND", "Mikrofon veri hattı aşağı çekme (ICS-43434 belgesi)", "C25803"),
     "R12": r("220", "CAM_2V8", "LED_A", "LED akımı ~4 mA", "C22962"),
     "C1": c("10u", "5V", "Şarj girişi"),
     "C2": c("10u", "VBAT", "Şarj çıkışı ve amfi beslemesi"),

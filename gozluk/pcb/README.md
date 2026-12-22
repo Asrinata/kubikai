@@ -23,9 +23,11 @@
 ## Sipariş vermeden önce (atlama)
 
 1. **Modülü al, 1:1 PDF'i "gerçek boyut" ayarıyla bas, modülü üstüne koy.** Modülün pad ölçüleri ürün fotoğrafından çıkarıldı; üretici çizimi bulunamadı. Kâğıtta kart 46,0 mm ölçülmeli ve bütün kenar pad'leri oturmalı.
-2. Modülün yüksekliğini kumpasla ölç. Çizimdeki 2,6 mm **tahmindir**.
+2. **ÖLÇ:** modülün yüksekliğini kumpasla ölç. Çizimdeki 2,6 mm **tahmindir**, kasayı kesinleştirmeden önce şart.
 3. FPC soketini ve USB-C'yi de aynı kâğıtta dene.
 4. Mikrofonun (ICS-43434) bacakları altındadır, havyayla olmaz. Fabrikaya dizdir ya da sıcak hava + krem lehim kullan.
+   - **Üretimi bitmiş bir parça.** DigiKey 22.12.2026'da "Obsolete" gösteriyor, 42.285 adet kalmış (3,92 $). LCSC'de o gün 4.461 adet vardı. Aynı ayak izine uyduğu doğrulanmış bir yedek **bulamadım**; birkaç yedekle birlikte al.
+   - Pratik PCB sitesinde prototipten seri üretime SMD dizgi yaptığını yazıyor. En az adet, yalnız tek parça dizme, müşterinin getirdiği parçayı kabul etme ve dizgi fiyatı **sitede yazmıyor**; siparişten önce sorulmalı.
 
 Sipariş ayarı: 2 kat, 0,8 mm, en küçük iz/aralık 0,20, delik 0,35, via pad 0,70. Yerli üretim 0,90 via pad isterse bu kart uymaz; yurt dışı üretim seçilmeli.
 
@@ -79,12 +81,15 @@ Testi kablo **sokete takılı değilken** yap (sokette 2 ve 15 kartın üstünde
    ```
    esptool.py --port /dev/ttyUSB0 flash_id
    ```
-6. **Bir kez, başka her şeyden önce** (GPIO12 bu kartta dokunma pad'i; bu ayar olmazsa parmak açılışı bozabilir):
+6. **Flaş gerilimini sabitle. DİKKAT: BU KOMUT GERİ ALINAMAZ.** Çipin içinde bir sigorta yakar; yanlış komut modülü çöpe atar. Hiçbir betik bunu kendiliğinden çalıştırmaz, elle yazılır. Önce 3V3 pad'inde **en az 3,3 V** ölç (çip belgesi sigorta yakarken bunu ister; regülatör ±%2 oynayabilir, 3,3'ün altındaysa bu adımı atla ve sor).
    ```
-   espefuse.py --port /dev/ttyUSB0 set_flash_voltage 3.3V
+   espefuse.py --port /dev/ttyUSB0 summary                 # yalnız okur, zararsız
+   espefuse.py --port /dev/ttyUSB0 set_flash_voltage 3.3V  # KALICI
    ```
-   Kalıcıdır, geri alınmaz. Onay için `BURN` yazman istenir. Windows'ta port `COM3` gibidir.
-7. Yazılımı yükle, KAM_EN'i (IO4) aç: kırmızı LED yanmalı, C9'da 2,8 V, C10'da 1,2 V ölçülmeli. **Bu iki gerilimi görmeden kamerayı takma.**
+   Onay için `BURN` yazman istenir. Windows'ta port `COM3` gibidir.
+   - *Neden:* GPIO12 (orta dokunma) açılışta yüksek okunursa flaş 1,8 V'la beslenir ve kart açılmaz.
+   - *Sigorta yakılmadan önce ilk açılış:* pad'e yalnız çipin kendi aşağı çekmesi bağlı, hiçbir şey onu yukarı çekmez; bu yüzden düşük kalması beklenir. Parmak değse bile hesaba göre eşiğe (0,8 V) ulaşmaz. Yine de ilk açılışta pad'e dokunma. Bu bir hesap, kartta denenmedi.
+7. Yazılımı yükle, KAM_EN'i (IO2) aç: kırmızı LED yanmalı, C9'da 2,8 V, C10'da 1,2 V ölçülmeli. **Bu iki gerilimi görmeden kamerayı takma.**
 8. Enerjiyi kes, kamerayı ve hoparlörü tak, tekrar dene.
 9. En son pil. Kutupları kabloda **ölçerek** bağla; kablo rengine güvenme. Ters pil kartı yakar.
 10. USB'yi tak: şarj akımı yaklaşık 100 mA. İlk şarjda pilin başında dur; ısınırsa çek.
@@ -96,17 +101,48 @@ Testi kablo **sokete takılı değilken** yap (sokette 2 ve 15 kartın üstünde
 | Kamera XCLK / SIOD / SIOC / PCLK / VSYNC / HREF | 26 / 25 / 21 / 5 / 13 / 37 |
 | Kamera Y2…Y9 | 20, 32, 39, 19, 38, 22, 34, 36 |
 | Kamera PWDN / RESET | yok (-1 / -1) |
-| Kamera beslemesi (KAM_EN) | 4, 1 = açık (LED de yanar) |
-| I2S BCK / WS / amfi verisi / mikrofon verisi | 8 / 15 / 7 / 0 |
-| Amfi aç | 2, 1 = açık |
+| Kamera beslemesi (KAM_EN) | **2**, 1 = açık (LED de yanar) |
+| I2S BCK / WS | 8 / 15 |
+| Mikrofon verisi (giriş) | **7** |
+| Amfi verisi (çıkış) | **0** |
+| Amfi aç | **4**, 1 = açık |
 | Dokunma ön / orta / arka / takınca | 27 / 12 / 33 / 14 |
 | Pil gerilimi | 35, ölçülen × 2 |
 | Seri TX / RX | 1 / 3 |
 
 - Mikrofon **sol** kanalda, amfi **sağ** kanalı çalar.
-- Uykuya geçerken IO2 = 0 yap; açık amfi boşta yaklaşık 13 mA çeker.
+- IO0 açılışta okunur ve düşükse çip yükleme kipinde kalır. Bu yüzden ona hattı sürebilen mikrofon değil, yalnız dinleyen amfi girişi bağlıdır. Mikrofon hattında (IO7) 100k aşağı çekme var (R13).
+- IO2 ve IO4 açılışta düşüktür: kamera ve amfi kapalı başlar. IO2'de ayrıca 100k aşağı çekme var (R6).
+- Uykuya geçerken IO2 ve IO4'ü 0 yap ve `gpio_hold_en` ile tut; açık amfi boşta yaklaşık 13 mA çeker.
 - Kamerayı kapatmadan önce kamera bacaklarını giriş ya da 0 yap; yoksa kapalı kameraya bacaklardan akım sızar.
 - LED donanımla kamera beslemesine bağlıdır, yazılım LED'i söndürüp kamerayı açık tutamaz.
+
+## Pil hattı ve kapanma gerilimi (yazılım için)
+
+Pil sol sapta, hat gidiş-dönüş yaklaşık 2 × 25 cm. Kartta 3 × 10 uF + 1 uF var; bunlar yalnız mikrosaniyelik tepeleri karşılar, uzun akımı kablo taşır.
+
+| Varsayım (ölçülmedi) | Değer |
+|---|---|
+| Kablo, AWG30 (0,34 ohm/m) × 0,5 m | 0,17 ohm |
+| Pil + koruma devresi + lehimler | ~0,33 ohm |
+| **Toplam** | **~0,5 ohm** |
+| ESP32 + Bluetooth tepe | 200 mA |
+| Kamera | 80 mA |
+| Hoparlör yüksek seste tepe | 320 mA |
+
+| Durum | Akım | Hatta düşüm | Kartta kalması gereken | Pilin boştaki gerilimi en az |
+|---|---|---|---|---|
+| Fotoğraf + Bluetooth | 280 mA | 0,14 V | 3,26 V | **3,40 V** |
+| Hepsi birden, yüksek ses | 600 mA | 0,30 V | 3,26 V | **3,56 V** |
+
+3,26 V'un nedeni: çip en az 3,0 V ister, ME6211C33 200 mA'de 0,26 V düşürür (tipik). Pil 3,56 V'un altına inince 3V3 hattı artık tam 3,3 V olmaz ama çip 3,0 V'a kadar çalışır.
+
+Yazılım kuralı (IO35, kamera ve ses kapalıyken, birkaç ölçümün ortalaması):
+- **3,60 V altı:** ses ile kamerayı aynı anda çalıştırma, sesi kıs.
+- **3,50 V altı:** fotoğraf çekme, "pil az" de.
+- **3,40 V altı:** kapan (derin uyku). Yeniden açılma 3,60 V üstünde; yoksa aç-kapa döngüsüne girer.
+
+AWG28 kablo (0,21 ohm/m) düşümü 0,065 ohm azaltır. Gerçek düşümü ilk kartta ölçüp eşikleri düzelt.
 
 ## Bilinen sınırlar
 
