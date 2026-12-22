@@ -8,8 +8,8 @@ Bu belge bütün bulut oturumlarının ortak sözleşmesidir. **Tek sahibi ana o
 > Kart büyük ihtimalle **Pratik PCB**'de basılacak. Eski plan: `git show 185a8dd:gozluk/KAMERA_PLAN.md`
 
 > **Tasarım kuralı (kullanıcı kararı):** Kasa yasal ve bize ait olacak. Meta, Ray-Ban ya da Blink'in çerçevesi
-> **kopyalanmaz, izlenmez, modeli kullanılmaz**; yükleyen "CC BY" yazsa bile. Yalnız CC0/MIT gibi gerçekten serbest
-> kaynaklar ve kendi çizimimiz. Her biçimin kaynağı ve lisansı `gozluk/kasa/README.md`'ye yazılır.
+> **kopyalanmaz, izlenmez, modeli kullanılmaz**; yükleyen "CC BY" yazsa bile. Yalnız CC0, MIT ya da atıflı CC BY gibi serbest
+> kaynaklardan, marka kopyası olmayanlar ve kendi çizimimiz. Her biçimin kaynağı ve lisansı `gozluk/kasa/README.md`'ye yazılır.
 
 Aşağıda **[doğrulandı]** yazmayan ölçü ve pinler öneridir; ilgili oturum veri sayfasından kontrol eder.
 
@@ -80,6 +80,19 @@ yassı kablo geçer; kart değişmesin diye BAT+/BAT− pad'leri kartın **iki u
 **Kamera ve LED** sağ ön köşede. LED kartın ön kenarında, ışığı 2–3 mm şeffaf çubukla öne taşınır (tel yok). Kamera
 ve LED tek yuvada, köşe tasarımı bize özgü; sol köşede sahte halka yok.
 
+### Ön gövde ve sağlamlık
+
+Kullanıcı görünümü onayladı (22 Aralık 2026): `gozluk/kasa_govde/on_govde.stl`. Kaynağı Marius.Eder, CC BY 4.0; atıf
+şartı `gozluk/kasa_govde/KAYNAK.md`'de. Kullanıcı isteği: **"kalın ve kaliteli olsun, çıt diye kırılmasın."**
+
+- Köprü derinliği en az 8 mm. Cam kanalı ve kamera cebi açıldıktan sonra hiçbir taşıyıcı duvar 2 mm'nin altına inmez.
+- Hesap yükü: menteşeden 100 mm geride yana **20 N**. Hiçbir kesitte 35 MPa aşılmaz (PETG için).
+- Menteşe pimi **çelik** (Ø1,5–2 mm mil ya da M2 vida), filament değil. Boğum duvarı en az 2 mm, açılma durdurucusu bu yükü taşır.
+- İçi boş sağ sap: duvar en az 1,4 mm (yalnız dokunma ve algılama pad'lerinin önünde 1 mm), kapak vidalı ya da yapıştırmalı.
+- İç köşelerde en az 1 mm yuvarlatma. Malzeme PETG ya da naylon (PA12); **PLA değil**, kırılgan.
+- Ön gövde ön yüzü tablaya, saplar yan yatık basılır ki katmanlar yük yönünde ayrılmasın.
+- Kart siparişinden bağımsız ilk deneme: yalnız köprü parçası basılıp elle bükülerek denenir.
+
 ### Pratik PCB kuralları **[doğrulandı: pratikpcb.com/pcb-tasarim-sablonu]**
 
 | | Yurt dışı üretim | Yerli üretim (en çok 2 kat) | Bizim hedef |
@@ -134,7 +147,7 @@ Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 | # | Oturum | Dal | Şimdi ne yapıyor |
 |---|---|---|---|
 | 1 | PCB (KiCad) | `claude/gozluk-pcb` | Yeni kart: bölüm 1–4. ERC/DRC temiz, gerber, BOM (mağaza bağlantılı), STEP, `dis_hat.svg` |
-| 2 | Kasa | `claude/gozluk-kasa` | Kasa v4: v3'teki CC0 cam biçimi (OpenGameArt) + kendi çizimimiz, içi boş sağ sap |
+| 2 | Kasa | `claude/gozluk-kasa` | Kasa v4: onaylanan ön gövde (`gozluk/kasa_govde/`), çelik pimli menteşe, içi boş sağ sap |
 | 3 | Firmware | `claude/gozluk-firmware` | **Bekliyor**: kesin pin tablosu gelince T-Micro32 Plus'a taşıma, A2DP ve HFP |
 | 4 | Android | `claude/gozluk-android` | Bitti, BLE protokolü aynı kaldığı için değişiklik yok |
 
