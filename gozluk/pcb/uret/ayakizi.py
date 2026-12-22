@@ -43,7 +43,7 @@ def modul():
     s += kutu(-6.5, -10.37, 6.5, 8.43, "F.Fab") + kutu(-7.05, -10.4, 7.05, 9.3, "F.CrtYd", 0.05)
     s += kutu(-5.0, -5.6, 5.1, 7.4, "F.Fab") + kutu(0.2, -10.1, 5.6, -8.0, "F.Fab")
     s += '  (fp_text user "ANTEN" (at 2.9 -9 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))\n'
-    s += model("${KIPRJMOD}/3d/t_micro32.step")
+    s += model("${KIPRJMOD}/3d/t_micro32.step", (0, 0.97, 0))
     bas("T-Micro32_Plus", "LilyGO T-Micro32 Plus, kenar delikli, 1.0 mm aralik", s)
 
 
@@ -51,7 +51,7 @@ def fpc():
     """XY-FPC-0.5-FB-24P (XYECONN çizimi F-RD-18A): C=11.5 D=14.6 A=15.5. Kablo girişi +y tarafında.
     Bacak pad'i dışa 0,4 mm uzatıldı."""
     s = "".join(pad(25 - (i + 1), -5.75 + 0.5 * i, -0.2, 0.3, 1.6, "rect") for i in range(24))
-    s += pad("MP", -7.3, 3.25, 2.0, 1.8) + pad("MP", 7.3, 3.25, 2.0, 1.8)
+    s += pad("MP1", 7.3, 3.25, 2.0, 1.8) + pad("MP2", -7.3, 3.25, 2.0, 1.8)
     s += kutu(-7.75, 0.2, 7.75, 5.1, "F.Fab") + kutu(-8.4, -1.1, 8.4, 5.2, "F.CrtYd", 0.05)
     s += model("${KIPRJMOD}/3d/fpc24.step")
     bas("FPC_24P_0.5_XY-FB", "24P 0.5 mm FPC, H2.0, arka kapakli, cift temas", s)

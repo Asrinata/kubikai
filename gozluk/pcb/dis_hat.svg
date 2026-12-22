@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="92mm" height="74mm" viewBox="-14 -12 92 74" font-family="sans-serif" font-size="1.5">
+<rect x="-14" y="-12" width="92" height="74" fill="#fff"/>
+<text x="-12.00" y="-7.00" font-size="2" text-anchor="start">ŞAKAK YÜZÜ (modül tarafı), önünden bakış</text>
+<rect id="kart_F" x="0" y="0" width="46.0" height="14.5" rx="1" fill="none" stroke="#000" stroke-width=".15"/>
+<rect id="J2" x="2.98" y="8.05" width="9.04" height="6.90" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="7.50" y="11.90" font-size="1.2" text-anchor="middle">USB-C h3,16</text>
+<rect id="DP4" x="20.50" y="0.35" width="5.40" height="2.40" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="23.20" y="1.95" font-size="1.2" text-anchor="middle">takınca</text>
+<rect id="MK1" x="13.20" y="10.42" width="3.60" height="2.75" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="15.00" y="12.20" font-size="0.9" text-anchor="middle">mik.</text>
+<rect id="U6" x="20.35" y="8.30" width="4.00" height="5.00" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="22.35" y="11.20" font-size="0.9" text-anchor="middle">amfi h1,75</text>
+<rect id="J1" x="2.50" y="0.65" width="15.60" height="5.00" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="10.30" y="3.55" font-size="1.2" text-anchor="middle">kamera soketi h2,0</text>
+<rect id="U1" x="27.12" y="0.70" width="18.90" height="13.10" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="36.57" y="7.65" font-size="1.2" text-anchor="middle">modül h2,6 (tahmin)</text>
+<rect id="D1" x="0.65" y="9.15" width="0.90" height="1.70" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="1.10" y="10.40" font-size="0.9" text-anchor="middle">LED</text>
+<rect id="LS1" x="17.97" y="11.92" width="1.35" height="1.35" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="18.65" y="13.00" font-size="0.9" text-anchor="middle">H+</text>
+<rect id="LS2" x="17.72" y="8.17" width="1.35" height="1.35" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="18.40" y="9.25" font-size="0.9" text-anchor="middle">H-</text>
+<circle cx="14.29" cy="11.80" r="0.25" fill="#c00"/>
+<rect x="43.3" y="0" width="2.7" height="14.5" fill="#0a0" fill-opacity=".15"/>
+<text x="44.80" y="7.25" font-size="1" text-anchor="middle" transform="rotate(-90 44.80 7.25)">anten: bakır yok</text>
+<path d="M0 -2.5L46.0 -2.5" stroke="#06c" stroke-width=".12"/>
+<path d="M-0.4 -2.1L0.4 -2.9" stroke="#06c" stroke-width=".2"/>
+<path d="M45.6 -2.1L46.4 -2.9" stroke="#06c" stroke-width=".2"/>
+<text x="23.00" y="-2.90" font-size="1.5" text-anchor="middle">46,0</text>
+<path d="M-3 0L-3 14.5" stroke="#06c" stroke-width=".12"/>
+<path d="M-3.4 0.4L-2.6 -0.4" stroke="#06c" stroke-width=".2"/>
+<path d="M-3.4 14.9L-2.6 14.1" stroke="#06c" stroke-width=".2"/>
+<text x="-3.50" y="7.25" font-size="1.5" text-anchor="middle" transform="rotate(-90 -3.50 7.25)">14,5</text>
+<text x="-12.00" y="23.00" font-size="2" text-anchor="start">DIŞ YÜZ (dokunma tarafı), önünden bakış; menteşe sağda</text>
+<rect id="kart_B" x="0" y="30" width="46.0" height="14.5" rx="1" fill="none" stroke="#000" stroke-width=".15"/>
+<rect id="C13" x="29.53" y="37.95" width="1.70" height="0.90" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="C6" x="6.55" y="34.45" width="1.70" height="0.90" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="BT3" x="3.20" y="30.70" width="1.60" height="1.60" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="4.00" y="31.90" font-size="0.9" text-anchor="middle">+</text>
+<rect id="C1" x="21.30" y="38.50" width="1.70" height="0.90" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="C4" x="6.55" y="32.85" width="1.70" height="0.90" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="R3" x="18.34" y="40.25" width="0.92" height="1.70" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="C10" x="33.75" y="35.85" width="1.70" height="0.90" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="BT1" x="43.80" y="42.40" width="1.60" height="1.60" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="44.60" y="43.60" font-size="0.9" text-anchor="middle">+</text>
+<rect id="BT4" x="3.20" y="32.80" width="1.60" height="1.60" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="4.00" y="34.00" font-size="0.9" text-anchor="middle">-</text>
+<rect id="R10" x="10.15" y="38.19" width="1.70" height="0.92" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="C8" x="32.35" y="41.55" width="0.90" height="1.70" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="R7" x="40.55" y="35.84" width="1.70" height="0.92" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="C9" x="39.55" y="37.75" width="1.70" height="0.90" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="R8" x="37.15" y="35.84" width="1.70" height="0.92" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="DP2" x="28.60" y="30.35" width="8.00" height="2.60" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="32.60" y="32.05" font-size="1.2" text-anchor="middle">dokunma orta</text>
+<rect id="TP5" x="15.45" y="42.45" width="1.50" height="1.50" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="BT2" x="43.80" y="40.40" width="1.60" height="1.60" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="44.60" y="41.60" font-size="0.9" text-anchor="middle">-</text>
+<rect id="U4" x="38.75" y="40.90" width="3.00" height="1.70" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="LS1" x="26.67" y="41.92" width="1.35" height="1.35" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="27.35" y="43.00" font-size="0.9" text-anchor="middle">H+</text>
+<rect id="DP3" x="20.40" y="30.35" width="8.00" height="2.60" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="24.40" y="32.05" font-size="1.2" text-anchor="middle">dokunma arka</text>
+<rect id="R2" x="32.49" y="38.00" width="0.92" height="1.70" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="C14" x="13.50" y="39.55" width="1.70" height="0.90" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="U2" x="21.30" y="40.05" width="1.70" height="3.00" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="TP3" x="11.45" y="42.45" width="1.50" height="1.50" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="R12" x="44.14" y="37.75" width="0.92" height="1.70" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="TP1" x="7.25" y="42.45" width="1.50" height="1.50" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="R6" x="13.50" y="41.14" width="1.70" height="0.92" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="R11" x="10.15" y="39.74" width="1.70" height="0.92" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="TP2" x="13.55" y="42.45" width="1.50" height="1.50" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="R4" x="6.55" y="36.04" width="1.70" height="0.93" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="R1" x="36.05" y="37.74" width="1.70" height="0.92" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="TP6" x="5.15" y="42.45" width="1.50" height="1.50" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="U5" x="35.30" y="40.90" width="3.00" height="1.70" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="U3" x="10.55" y="32.90" width="1.70" height="3.00" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="DP1" x="36.80" y="30.35" width="8.00" height="2.60" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="40.80" y="32.05" font-size="1.2" text-anchor="middle">dokunma ön</text>
+<rect id="LS2" x="26.92" y="38.17" width="1.35" height="1.35" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<text x="27.60" y="39.25" font-size="0.9" text-anchor="middle">H-</text>
+<rect id="C2" x="24.95" y="39.75" width="0.90" height="1.70" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="C7" x="6.55" y="37.65" width="1.70" height="0.90" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="C3" x="10.15" y="36.65" width="1.70" height="0.90" fill="#ddd" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<rect id="TP4" x="9.35" y="42.45" width="1.50" height="1.50" fill="#fe9" fill-opacity=".6" stroke="#333" stroke-width=".08"/>
+<circle cx="31.71" cy="41.80" r="0.25" fill="#c00"/>
+<rect x="0.0" y="30" width="2.7" height="14.5" fill="#0a0" fill-opacity=".15"/>
+<text x="1.50" y="37.25" font-size="1" text-anchor="middle" transform="rotate(-90 1.50 37.25)">anten: bakır yok</text>
+<path d="M0 27.5L46.0 27.5" stroke="#06c" stroke-width=".12"/>
+<path d="M-0.4 27.9L0.4 27.1" stroke="#06c" stroke-width=".2"/>
+<path d="M45.6 27.9L46.4 27.1" stroke="#06c" stroke-width=".2"/>
+<text x="23.00" y="27.10" font-size="1.5" text-anchor="middle">46,0</text>
+<path d="M-3 30L-3 44.5" stroke="#06c" stroke-width=".12"/>
+<path d="M-3.4 30.4L-2.6 29.6" stroke="#06c" stroke-width=".2"/>
+<path d="M-3.4 44.9L-2.6 44.1" stroke="#06c" stroke-width=".2"/>
+<text x="-3.50" y="37.25" font-size="1.5" text-anchor="middle" transform="rotate(-90 -3.50 37.25)">14,5</text>
+<path d="M0 17.5L7.5 17.5" stroke="#06c" stroke-width=".12"/>
+<path d="M-0.4 17.9L0.4 17.1" stroke="#06c" stroke-width=".2"/>
+<path d="M7.1 17.9L7.9 17.1" stroke="#06c" stroke-width=".2"/>
+<text x="3.75" y="19.30" font-size="1.5" text-anchor="middle">USB merkezi 7,5</text>
+<path d="M20.4 47.5L44.8 47.5" stroke="#06c" stroke-width=".12"/>
+<path d="M20.0 47.9L20.799999999999997 47.1" stroke="#06c" stroke-width=".2"/>
+<path d="M44.4 47.9L45.199999999999996 47.1" stroke="#06c" stroke-width=".2"/>
+<text x="32.60" y="49.30" font-size="1.5" text-anchor="middle">dokunma 24,4</text>
+<text x="-12.00" y="52.00" font-size="1.6" text-anchor="start">Kart kalınlığı 0,8. Soket kapağı açıkken 3,0. Köşe R1. Ölçek 1:1 mm. Kırmızı: mikrofon deliği (dış yüze).</text>
+<text x="-12.00" y="54.80" font-size="1.6" text-anchor="start">Kamera kablosu şakak yüzünde ÜST kenardan çıkar, 1-1,5 mm taşıp kıvrılır. USB alt kenardan 0,4 taşar.</text>
+<text x="-12.00" y="57.60" font-size="1.6" text-anchor="start">Dış yüzde en yüksek parça SOT-23-5: tipik 1,15, en çok 1,45. x menteşeden arkaya, y üst kenardan aşağı.</text>
+</svg>

@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "gozluk")(type "KiCad")(uri "${KIPRJMOD}/gozluk.kicad_sym")(options "")(descr "Gözlük sembolleri"))
+)

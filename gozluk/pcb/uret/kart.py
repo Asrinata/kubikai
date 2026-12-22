@@ -1,6 +1,7 @@
 """gozluk_kart.kicad_pcb dosyasını üretir: yerleşim, izler, bakır dolgu. Kullanım: python3 kart.py [--yerlesim]"""
 import os, subprocess, sys
 import pcbnew
+import sema
 from devre import PARCALAR, GUC
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOSYA = os.path.join(KOK, "gozluk_kart.kicad_pcb")
@@ -78,9 +79,9 @@ def yerlestir(b):
             if q.GetNumber() in p["pinler"]:
                 n = p["pinler"][q.GetNumber()][1]
                 if n: q.SetNet(nets[n])
-            if p["fp"].endswith("Plus") or ref in ("BT1",):
-                pass
         f.Value().SetVisible(False)
+        f.SetPath(pcbnew.KIID_PATH(f"/{sema.KOKID}/{sema.uid('s' + ref)}"))          # şemadaki sembolle eşle
+        if ref[:2] in ("DP", "BT", "LS", "TP"): f.SetAttributes(f.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM)
     return nets
 
 
@@ -217,6 +218,30 @@ def dik(b, gnd):
     print("toprak diken via:", n, "ada:", {b.GetLayerName(l): len(v) for l, v in ada.items()})
 
 
+def bos_hatlar(b):
+    """Bağlantısız pad'lere KiCad'in şemadan verdiği adı yazar (şema-kart karşılaştırması temiz çıksın)."""
+    for f in b.GetFootprints():
+        p = PARCALAR[f.GetReference()]
+        for q in f.Pads():
+            no = q.GetNumber()
+            if no in p["pinler"] and p["pinler"][no][1] is None:
+                n = pcbnew.NETINFO_ITEM(b, f"unconnected-({f.GetReference()}-{p['pinler'][no][0]}-Pad{no})"); b.Add(n); q.SetNet(n)
+
+
+YAZILAR = [  # yazı, x, y, yüz, açı
+    ("+", 2.75, 13.95, "B", 0), ("-", 2.65, 10.6, "B", 0), ("+", 40.6, 1.2, "B", 0), ("-", 40.6, 3.9, "B", 0),
+    ("TX", 33.8, 11.85, "B", 0), ("RX", 35.9, 11.85, "B", 0), ("3V3", 38.2, 11.85, "B", 0), ("EN", 40.3, 11.85, "B", 0),
+    ("IO0", 28.35, 13.1, "B", 90), ("H+", 17.1, 12.9, "B", 90), ("H-", 19.75, 8.3, "B", 90),
+    ("REMI v3", 34.6, 1.2, "B", 0), ("1", 3.75, 6.35, "F", 0), ("24", 17.2, 6.35, "F", 0),
+]
+
+
+def yazilar(b):
+    for t, x, y, yuz, aci in YAZILAR:
+        k = pcbnew.PCB_TEXT(b); k.SetText(t); k.SetPosition(V(x, y)); k.SetTextSize(pcbnew.VECTOR2I(mm(0.8), mm(0.8))); k.SetTextThickness(mm(0.13))
+        k.SetLayer(pcbnew.B_SilkS if yuz == "B" else pcbnew.F_SilkS); k.SetMirrored(yuz == "B"); k.SetTextAngleDegrees(aci); b.Add(k)
+
+
 def dolgu(b, nets):
     for kat in (pcbnew.F_Cu, pcbnew.B_Cu):
         z = pcbnew.ZONE(b); z.SetLayer(kat); z.SetNet(nets["GND"]); z.SetLocalClearance(mm(DOLGU)); z.SetMinThickness(mm(0.2))
@@ -240,6 +265,7 @@ def main():
         t = [int(x) for x in sys.argv[1:] if x.isdigit()] or [1]
         k = yonlendir(b, nets, serbest="--serbest" in sys.argv, tohum=t[0], tur=t[1] if len(t) > 1 else 60)
         if not k:
+            bos_hatlar(b); yazilar(b)
             pcbnew.SaveBoard(DOSYA, b); b = pcbnew.LoadBoard(DOSYA)      # dolgu yalnız yüklenmiş kartta çalışıyor
             dolgu(b, {"GND": b.FindNet("GND")})
     pcbnew.SaveBoard(DOSYA, b)

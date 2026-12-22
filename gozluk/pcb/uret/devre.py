@@ -61,7 +61,7 @@ PARCALAR = {
         "1": ("WS", "I2S_WS"), "2": ("LR", "GND"), "3": ("GND", "GND"), "4": ("SCK", "I2S_BCK"),
         "5": ("VDD", "3V3"), "6": ("SD", "IO0")}),
     "J1": dict(deger="FPC 24P 0.5 cift temas", fp="gozluk:FPC_24P_0.5_XY-FB", aciklama="Kamera soketi XY-FPC-0.5-FB-24P",
-               lcsc="C53244632", h=2.0, pinler={**{str(k): v for k, v in FPC.items()}, "MP": ("MP", None)}),
+               lcsc="C53244632", h=2.0, pinler={**{str(k): v for k, v in FPC.items()}, "MP1": ("MP", None), "MP2": ("MP", None)}),
     "J2": dict(deger="USB-C 6P", fp="gozluk:USB_C_6P_TYPE-C-31-M-17", aciklama="Yalnız şarj", lcsc="C283540", h=3.16, pinler={
         "A5": ("CC1", "CC1"), "B5": ("CC2", "CC2"), "A9": ("VBUS", "5V"), "B9": ("VBUS", "5V"),
         "A12": ("GND", "GND"), "B12": ("GND", "GND"), "S1": ("KASA", "GND")}),
