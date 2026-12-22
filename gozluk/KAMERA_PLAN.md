@@ -180,9 +180,9 @@ Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 | # | Oturum | Dal | Şimdi ne yapıyor |
 |---|---|---|---|
 | 1 | PCB (KiCad) | `claude/gozluk-pcb` | Bitti (**88358a1**): ERC/DRC 0, gerber, BOM, STEP, 1:1 PDF. Basılmadı, denenmedi |
-| 2 | Kasa | `claude/gozluk-kasa` | v6 (6c8c1d3): plastik menteşe ve kapaklar, denetlendi. `deneme_kapak.stl` hatalıydı, düzeltiliyor; kamera kablosunun yolu işleniyor |
+| 2 | Kasa | `claude/gozluk-kasa` | a9b65d2: gerçek kart STEP'iyle çarpma yok ama U2-U5 altında 0,04 mm; **her yerde en az 0,30 mm** olacak. Kamera kablosu ve `deneme_kapak.stl` düzeltmesi sürüyor. **Çerçeve ve sağ sap henüz basılmaz** |
 | 3 | Firmware | `claude/gozluk-firmware` | T-Micro32 Plus, kesin pinler ve düşük pilde kapanma (0bf26b6); derleniyor, kartta denenmedi |
-| 4 | Android | `claude/gozluk-android` | Bitti (9e3aaf4): eşleştirme düğmesi, kaydırma, takılı bilgisi; gerçek kartla denenmedi |
+| 4 | Android | `claude/gozluk-android` | Bitti (7d9243e), 27 test; gerçek kartla denenmedi |
 
 **Sipariş verilmeden önce:** ERC ve DRC temiz, kart STEP'i sapın içinde çakışmasız, kartın 1:1 kâğıt çıktısı gerçek
 parçalarla denenmiş olmalı. Klasik Bluetooth + BLE + kameranın 2 MB PSRAM ile birlikte çalışması **kanıtlanmadı**; ilk kart bunun denemesi.
