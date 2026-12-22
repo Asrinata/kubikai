@@ -178,7 +178,7 @@ Telefon tarafı (Android oturumu, ayrıntı `gozluk/ANDROID_KAMERA.md`):
 | 1 | PCB (KiCad) | `claude/gozluk-pcb` | Kart çizildi (7ac7a9c); IO0/IO7 değişikliği sürüyor. **7ac7a9c gerber'i basılmaz** |
 | 2 | Kasa | `claude/gozluk-kasa` | İçi boş saplar ve kapaklar (b054d8f), filament pimli menteşeye ve gerçek karta uyarlama |
 | 3 | Firmware | `claude/gozluk-firmware` | T-Micro32 Plus'a taşındı (ac72f21), derleniyor; kartta denenmedi |
-| 4 | Android | `claude/gozluk-android` | Kamera bitti; eşleştirme düğmesi, kaydırma ve takılı bilgisi ekleniyor |
+| 4 | Android | `claude/gozluk-android` | Bitti (9e3aaf4): eşleştirme düğmesi, kaydırma, takılı bilgisi; gerçek kartla denenmedi |
 
 **Sipariş verilmeden önce:** ERC ve DRC temiz, kart STEP'i sapın içinde çakışmasız, kartın 1:1 kâğıt çıktısı gerçek
 parçalarla denenmiş olmalı. Klasik Bluetooth + BLE + kameranın 2 MB PSRAM ile birlikte çalışması **kanıtlanmadı**; ilk kart bunun denemesi.
