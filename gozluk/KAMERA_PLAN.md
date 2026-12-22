@@ -99,6 +99,7 @@ Kullanıcı görünümü onayladı (22 Aralık 2026): `gozluk/kasa_govde/on_govd
   - Sap açılınca dış yüzler alın alına dayanır, durdurucu budur (dışa 1,5°'de temas). İçe 0–90° çakışma yok.
   - Sol menteşe 6,5 mm geride: sağ sap 90°, sol sap 85° katlanınca üst üste yatar, değmez.
   - Her yanda üstten ve alttan iki kısa **çelik** pim (Ø2 mm), ortada kablo penceresi (sağda 8,7 mm, solda 3 mm).
+  - Pim filament olmaz. Boğum duvarı en az 2 mm. Sağ menteşe sınırda: 20 N'da duvar 37 MPa, pim yatağı 46 MPa; kasa güçlendirecek.
 - İçi boş sağ sap: duvar en az 1,4 mm (yalnız dokunma ve algılama pad'lerinin önünde 1 mm), kapak vidalı ya da yapıştırmalı.
 - İç köşelerde en az 1 mm yuvarlatma. Malzeme PETG ya da naylon (PA12); **PLA değil**, kırılgan.
 - Ön gövde ön yüzü tablaya, saplar yan yatık basılır ki katmanlar yük yönünde ayrılmasın.
