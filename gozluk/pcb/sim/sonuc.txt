@@ -1,0 +1,55 @@
+sınama 100 mA, Vin=3.359: Vout=3.229 (belge 3.239)
+sınama 200 mA, Vin=3.499: Vout=3.239 (belge 3.239)
+
+Tepe anında en düşük 3V3 (V) [parantez: karttaki pil gerilimi]
+pil  4.2 | 4.0 | 3.8 | 3.7 | 3.6 | 3.5 | 3.4
+BLE + kamera: 3.27 (3.86) | 3.27 (3.66) | 3.27 (3.46) | 3.27 (3.36) | 3.24 (3.27) | 3.20 (3.17) | 3.10 (3.08)
+BLE + kamera + yüksek ses: 3.27 (3.86) | 3.27 (3.66) | 3.27 (3.46) | 3.23 (3.36) | 3.13 (3.27) | 3.03 (3.17) | 2.93 (3.08)
+WiFi + kamera: 3.21 (3.86) | 3.21 (3.66) | 3.05 (3.46) | 2.95 (3.36) | 2.85 (3.27) | 2.75 (3.17) | 2.65 (3.08)
+WiFi + kamera + yüksek ses: 3.21 (3.78) | 3.08 (3.58) | 2.88 (3.38) | 2.78 (3.28) | 2.68 (3.18) | 2.58 (3.08) | 2.48 (2.98)
+kamera açılış anı, en düşük 3V3: 3.291 | 3.291 | 3.291 | 3.287 | 3.240 | 3.203 | 3.165  pil akımı tepe 0.68 A
+
+Boştaki pil gerilimi en az kaç olmalı: 3V3>=3,0 V | >=2,43 V
+BLE + kamera: 3.30 | 2.90
+BLE + kamera + yüksek ses: 3.47 | 2.90
+WiFi + kamera: 3.75 | 3.18
+WiFi + kamera + yüksek ses: 3.92 | 3.35
+
+Seçenekler, WiFi + kamera: pil 3,6 V'ta en düşük 3V3 | 3,0 V için en az pil
+bugünkü kart, tepe 3.0 ms: 2.85 | 3.75
+bugünkü kart, tepe 0.3 ms: 2.85 | 3.75
+3V3'e +22 uF, tepe 3.0 ms: 2.85 | 3.75
+3V3'e +22 uF, tepe 0.3 ms: 2.85 | 3.75
+3V3'e +100 uF, tepe 3.0 ms: 2.85 | 3.75
+3V3'e +100 uF, tepe 0.3 ms: 2.92 | 3.70
+3V3'e +470 uF, tepe 3.0 ms: 2.86 | 3.75
+3V3'e +470 uF, tepe 0.3 ms: 3.14 | 3.42
+pil hattına +100 uF, tepe 3.0 ms: 2.85 | 3.75
+pil hattına +100 uF, tepe 0.3 ms: 2.85 | 3.75
+kablo AWG26, tepe 3.0 ms: 2.90 | 3.70
+kablo AWG26, tepe 0.3 ms: 2.90 | 3.70
+AP2112K (0,42 ohm tipik), tepe 3.0 ms: 3.18 | 3.42
+AP2112K (0,42 ohm tipik), tepe 0.3 ms: 3.18 | 3.42
+AP2112K en kötü (0,67 ohm), tepe 3.0 ms: 3.08 | 3.52
+AP2112K en kötü (0,67 ohm), tepe 0.3 ms: 3.08 | 3.52
+AP2112K en kötü + AWG26, tepe 3.0 ms: 3.13 | 3.47
+AP2112K en kötü + AWG26, tepe 0.3 ms: 3.13 | 3.47
+
+Varsayım duyarlılığı, pil 3,6 V (WiFi+kamera | BLE+kamera)
+nominal: 2.85 | 3.24
+eski/soğuk pil (0,6 ohm): 2.72 | 3.21
+iyi pil (0,2 ohm): 2.91 | 3.26
+kondansatör 4 uF: 2.85 | 3.20
+kondansatör 10 uF: 2.85 | 3.27
+regülatör 5 us: 2.85 | 3.24
+regülatör 10 us: 2.85 | 3.24
+düşme %30 kötü: 2.71 | 3.24
+dolu pil, yalnız geçiş çukuru: 1 us 3.21, 10 us 3.05
+
+Şarj, %0'dan (akım, kesme eşiğine kadar süre)
+MCP73831, 10k (karttaki): 2.7 saat, C oranı 0.40
+TP4056, 10k (mesajdaki): 2.3 saat, C oranı 0.48
+
+Boşalma, %100'den, sabit akım: 4,2 V'tan belirtilen boştaki gerilime kadar geçen süre
+50 mA: 3.75 V'a 3.8 sa (kalan %25), 3.60 V'a 4.8 sa (kalan %5), 3.50 V'a 4.8 sa (kalan %3), 3.40 V'a 4.9 sa (kalan %2)
+110 mA: 3.75 V'a 1.7 sa (kalan %25), 3.60 V'a 2.2 sa (kalan %5), 3.50 V'a 2.2 sa (kalan %3), 3.40 V'a 2.2 sa (kalan %2)
